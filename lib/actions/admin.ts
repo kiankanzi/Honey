@@ -1,7 +1,7 @@
 "use server";
 
 import { and, eq, gte, ne, notInArray, sql } from "drizzle-orm";
-import { refresh, updateTag } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { articleSchema, categorySchema, productSchema, recipeSchema } from "@/lib/admin/schemas";
@@ -25,6 +25,7 @@ import {
   wishlist,
   type OrderStatus,
 } from "@/lib/db";
+import { changed } from "@/lib/data/changed";
 import { slugify } from "@/lib/format";
 import { settingsSchema, type Settings } from "@/lib/settings";
 import { fieldErrors, formValues, type FormState } from "@/lib/validation";
@@ -95,7 +96,7 @@ export async function saveProduct(id: string | null, _: FormState, data: FormDat
     if (taken(error)) return { at, values, errors: { variants: "One of these SKUs belongs to another product" }, message: CHECK };
     throw error;
   }
-  updateTag("catalog");
+  changed("catalog");
   redirect(`/admin/products?saved=${Date.now()}`);
 }
 
@@ -109,7 +110,7 @@ export async function deleteProduct(id: string): Promise<Result> {
     await tx.delete(reviews).where(eq(reviews.productId, id));
     await tx.delete(products).where(eq(products.id, id));
   });
-  updateTag("catalog");
+  changed("catalog");
   refresh();
   return saved("Product deleted");
 }
@@ -133,7 +134,7 @@ export async function saveStock(_: FormState, data: FormData): Promise<FormState
   await db().transaction(async (tx) => {
     for (const c of changes) await tx.update(variants).set({ stock: c.stock }).where(eq(variants.id, c.id));
   });
-  updateTag("catalog");
+  changed("catalog");
   refresh();
   return { at, ok: true, message: changes.length === 1 ? "Stock saved for 1 size" : `Stock saved for ${changes.length} sizes` };
 }
@@ -155,7 +156,7 @@ export async function saveCategory(id: string | null, _: FormState, data: FormDa
     if (taken(error)) return { at, values, errors: { slug: "Another category already uses this address" }, message: CHECK };
     throw error;
   }
-  updateTag("catalog");
+  changed("catalog");
   refresh();
   return { at, ok: true, message: "Category saved" };
 }
@@ -166,7 +167,7 @@ export async function deleteCategory(id: string): Promise<Result> {
   const [used] = await db().select({ id: products.id }).from(products).where(eq(products.categoryId, id)).limit(1);
   if (used) return failed("Move its products to another category first");
   await db().delete(categories).where(eq(categories.id, id));
-  updateTag("catalog");
+  changed("catalog");
   refresh();
   return saved("Category deleted");
 }
@@ -202,7 +203,7 @@ export async function setOrderStatus(id: string, status: OrderStatus): Promise<R
     if (error instanceof NotEnough) return failed(`There isn't enough ${error.message}, in stock to reopen this order`);
     throw error;
   }
-  updateTag("catalog");
+  changed("catalog");
   refresh();
   return saved("Order updated");
 }
@@ -229,7 +230,7 @@ export async function saveArticle(id: string | null, _: FormState, data: FormDat
     if (taken(error)) return { at, values, errors: { slug: "Another article already uses this address" }, message: CHECK };
     throw error;
   }
-  updateTag("articles");
+  changed("articles");
   redirect(`/admin/articles?saved=${Date.now()}`);
 }
 
@@ -237,7 +238,7 @@ export async function deleteArticle(id: string): Promise<Result> {
   const blocked = await open();
   if (blocked) return blocked;
   await db().delete(articles).where(eq(articles.id, id));
-  updateTag("articles");
+  changed("articles");
   refresh();
   return saved("Article deleted");
 }
@@ -261,7 +262,7 @@ export async function saveRecipe(id: string | null, _: FormState, data: FormData
     if (taken(error)) return { at, values, errors: { slug: "Another recipe already uses this address" }, message: CHECK };
     throw error;
   }
-  updateTag("recipes");
+  changed("recipes");
   redirect(`/admin/recipes?saved=${Date.now()}`);
 }
 
@@ -269,7 +270,7 @@ export async function deleteRecipe(id: string): Promise<Result> {
   const blocked = await open();
   if (blocked) return blocked;
   await db().delete(recipes).where(eq(recipes.id, id));
-  updateTag("recipes");
+  changed("recipes");
   refresh();
   return saved("Recipe deleted");
 }
@@ -281,7 +282,7 @@ export async function setReviewStatus(id: string, status: "approved" | "rejected
   if (blocked) return blocked;
   if (status !== "approved" && status !== "rejected") return failed("Choose approve or reject");
   await db().update(reviews).set({ status }).where(eq(reviews.id, id));
-  updateTag("catalog");
+  changed("catalog");
   refresh();
   return saved(status === "approved" ? "Review approved" : "Review rejected");
 }
@@ -331,7 +332,7 @@ export async function saveSettings(_: FormState, data: FormData): Promise<FormSt
     .insert(settings)
     .values(rows)
     .onConflictDoUpdate({ target: settings.key, set: { value: sql`excluded.value` } });
-  updateTag("settings");
+  changed("settings");
   refresh();
   return { at, ok: true, values, message: "Settings saved" };
 }

@@ -2,10 +2,10 @@
 
 import { randomBytes, randomInt } from "node:crypto";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
-import { updateTag } from "next/cache";
 import { currentUser } from "@/lib/auth";
 import type { CartLine } from "@/lib/cart";
 import { getSettings } from "@/lib/data/catalog";
+import { changed } from "@/lib/data/changed";
 import { db, isReadOnly, orderItems, orders, products, READ_ONLY_MESSAGE, users, variants } from "@/lib/db";
 import { clientIp, withinLimit } from "@/lib/rate-limit";
 import { shippingOptions } from "@/lib/settings";
@@ -158,6 +158,6 @@ export async function placeOrder(_: CheckoutState, data: FormData): Promise<Chec
 
   if (user && data.get("remember") === "on")
     await db().update(users).set({ address, phone: phone || null }).where(eq(users.id, user.id));
-  updateTag("catalog");
+  changed("catalog");
   return { ok: true, at, token };
 }

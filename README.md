@@ -80,7 +80,7 @@ lib/honey.ts       The Pfund colour scale used for swatches and filters
 public/images      Photographs
 ```
 
-Pages are cached and refresh as soon as something is saved in the admin area. If you change the database some other way, the shop can take up to an hour to notice.
+Pages are cached and refresh when something is saved in the admin area or an order is placed (`lib/data/changed.ts`). If a customer opens a page at the moment of a save, it can show the old details for about three seconds. Checkout always uses the database. If you change the database some other way, the shop can take up to an hour to notice.
 
 ## Images
 
