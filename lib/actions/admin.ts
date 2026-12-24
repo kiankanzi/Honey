@@ -96,7 +96,7 @@ export async function saveProduct(id: string | null, _: FormState, data: FormDat
     throw error;
   }
   updateTag("catalog");
-  redirect("/admin/products?saved=1");
+  redirect(`/admin/products?saved=${Date.now()}`);
 }
 
 export async function deleteProduct(id: string): Promise<Result> {
@@ -230,7 +230,7 @@ export async function saveArticle(id: string | null, _: FormState, data: FormDat
     throw error;
   }
   updateTag("articles");
-  redirect("/admin/articles?saved=1");
+  redirect(`/admin/articles?saved=${Date.now()}`);
 }
 
 export async function deleteArticle(id: string): Promise<Result> {
@@ -262,7 +262,7 @@ export async function saveRecipe(id: string | null, _: FormState, data: FormData
     throw error;
   }
   updateTag("recipes");
-  redirect("/admin/recipes?saved=1");
+  redirect(`/admin/recipes?saved=${Date.now()}`);
 }
 
 export async function deleteRecipe(id: string): Promise<Result> {

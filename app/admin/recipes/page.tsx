@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteButton, SavedNote } from "@/components/admin/actions";
-import { AdminHeader, Nothing, Panel, Tag } from "@/components/admin/bits";
+import { AdminHeader, Nothing, Panel, Tag, one } from "@/components/admin/bits";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { deleteRecipe } from "@/lib/actions/admin";
@@ -17,7 +17,7 @@ export default async function RecipesPage({ searchParams }: PageProps<"/admin/re
   const rows = await listRecipes();
   return (
     <>
-      <SavedNote show={!!saved} path="/admin/recipes" what="Recipe" />
+      <SavedNote saved={one(saved)} path="/admin/recipes" what="Recipe" />
       <AdminHeader title="Recipes" note={plural(rows.length, "recipe")}>
         <Button asChild>
           <Link href="/admin/recipes/new">Add recipe</Link>

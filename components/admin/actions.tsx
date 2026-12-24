@@ -69,15 +69,14 @@ export function DeleteButton({ what, detail, action, label = "Delete" }: { what:
 }
 
 /** Saving a product, article or recipe returns to its list. This says that it worked, once per save. */
-export function SavedNote({ show, path, what }: { show: boolean; path: string; what: string }) {
+export function SavedNote({ saved, path, what }: { saved: string | undefined; path: string; what: string }) {
   const router = useRouter();
-  const done = useRef(false);
+  const shown = useRef("");
   useEffect(() => {
-    if (!show) done.current = false;
-    if (!show || done.current) return;
-    done.current = true;
+    if (!saved || shown.current === saved) return;
+    shown.current = saved;
     toast.success(`${what} saved`);
     router.replace(path);
-  }, [show, path, what, router]);
+  }, [saved, path, what, router]);
   return null;
 }

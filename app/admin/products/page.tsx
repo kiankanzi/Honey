@@ -19,7 +19,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
   const rows = await listProducts(q);
   return (
     <>
-      <SavedNote show={!!params.saved} path="/admin/products" what="Product" />
+      <SavedNote saved={one(params.saved)} path="/admin/products" what="Product" />
       <AdminHeader title="Products" note={plural(rows.length, "product")}>
         <Button asChild>
           <Link href="/admin/products/new">Add product</Link>

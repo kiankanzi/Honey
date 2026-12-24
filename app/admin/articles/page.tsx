@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeleteButton, SavedNote } from "@/components/admin/actions";
-import { AdminHeader, Nothing, Panel, Tag } from "@/components/admin/bits";
+import { AdminHeader, Nothing, Panel, Tag, one } from "@/components/admin/bits";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { deleteArticle } from "@/lib/actions/admin";
@@ -17,7 +17,7 @@ export default async function ArticlesPage({ searchParams }: PageProps<"/admin/a
   const rows = await listArticles();
   return (
     <>
-      <SavedNote show={!!saved} path="/admin/articles" what="Article" />
+      <SavedNote saved={one(saved)} path="/admin/articles" what="Article" />
       <AdminHeader title="Articles" note={plural(rows.length, "article")}>
         <Button asChild>
           <Link href="/admin/articles/new">Add article</Link>
