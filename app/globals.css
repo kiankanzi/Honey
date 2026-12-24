@@ -1,0 +1,268 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Brand palette */
+  --color-cream: #f7f4ec;
+  --color-ivory: #efe9dc;
+  --color-forest: #263d30;
+  --color-forest-deep: #1d3026;
+  --color-gold: #c99a45;
+  --color-gold-ink: #80591a; /* gold dark enough to read as text on cream */
+  --color-olive: #899078;
+  --color-olive-ink: #5b624c; /* olive dark enough to read as text on cream */
+  --color-charcoal: #252820;
+
+  /* The last families only matter for scripts the first ones don't cover, Persian included. */
+  --font-sans: var(--font-hanken), "Vazirmatn", system-ui, sans-serif;
+  --font-heading: var(--font-goudy), "Vazirmatn", Georgia, serif;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 12px;
+  --radius-4xl: 14px;
+
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --text-d1: clamp(2.75rem, 1.5rem + 5vw, 5.75rem);
+  --text-d1--line-height: 0.98;
+  --text-d1--letter-spacing: -0.02em;
+  --text-d2: clamp(2.125rem, 1.45rem + 2.7vw, 3.75rem);
+  --text-d2--line-height: 1.04;
+  --text-d2--letter-spacing: -0.015em;
+  --text-d3: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);
+  --text-d3--line-height: 1.14;
+  --text-d3--letter-spacing: -0.008em;
+  --text-d4: clamp(1.25rem, 1.18rem + 0.3vw, 1.4375rem);
+  --text-d4--line-height: 1.25;
+}
+
+:root {
+  --background: #f7f4ec;
+  --foreground: #252820;
+  --card: #fbf9f4;
+  --card-foreground: #252820;
+  --popover: #fbf9f4;
+  --popover-foreground: #252820;
+  --primary: #263d30;
+  --primary-foreground: #f7f4ec;
+  --secondary: #efe9dc;
+  --secondary-foreground: #252820;
+  --muted: #efe9dc;
+  --muted-foreground: #5b624c;
+  --accent: #e8e0cf;
+  --accent-foreground: #252820;
+  --destructive: #9b3524;
+  --border: rgb(37 40 32 / 0.14);
+  --input: rgb(37 40 32 / 0.32);
+  --ring: #263d30;
+  --radius: 6px;
+}
+
+/* Anything placed on forest green flips its neutrals. */
+.on-forest {
+  --background: #263d30;
+  --foreground: #f7f4ec;
+  --muted-foreground: #bcc3ae;
+  --primary: #f7f4ec;
+  --primary-foreground: #263d30;
+  --secondary: #1d3026;
+  --secondary-foreground: #f7f4ec;
+  --muted: #1d3026;
+  --accent: #1d3026;
+  --accent-foreground: #f7f4ec;
+  --border: rgb(247 244 236 / 0.18);
+  --input: rgb(247 244 236 / 0.4);
+  --ring: #f7f4ec;
+  --destructive: #f0b4a2;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "kern", "liga";
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading font-normal text-balance;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: #ecd5a4;
+    color: #252820;
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 3rem;
+  }
+}
+
+/* Space above and below a page section. */
+@utility section {
+  padding-block: clamp(3.5rem, 2.25rem + 4.5vw, 7rem);
+}
+
+/* Quiet underline for text links that sit alone. */
+@utility textlink {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  transition: text-decoration-color 160ms var(--ease-settle);
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Makes the whole card clickable through its heading link. */
+@utility cover-link {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The home page opens on forest green, and the header joins it. */
+body:has([data-forest-hero]) [data-site-header] {
+  --background: #263d30;
+  --foreground: #f7f4ec;
+  --muted: #1d3026;
+  --border: transparent;
+  --ring: #f7f4ec;
+}
+
+/* Long-form text: journal articles, product descriptions, policies. */
+.prose-hiven {
+  font-size: 1.125rem;
+  line-height: 1.7;
+  & > * + * {
+    margin-top: 1.25em;
+  }
+  & > h2 {
+    margin-top: 2em;
+    font-size: var(--text-d3);
+    line-height: var(--text-d3--line-height);
+    letter-spacing: var(--text-d3--letter-spacing);
+  }
+  & > h3 {
+    margin-top: 1.75em;
+    font-size: var(--text-d4);
+    line-height: var(--text-d4--line-height);
+  }
+  & > h2 + *,
+  & > h3 + * {
+    margin-top: 0.7em;
+  }
+  & a {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  & strong {
+    font-weight: 600;
+  }
+  & ul,
+  & ol {
+    padding-inline-start: 1.4em;
+    display: grid;
+    gap: 0.6em;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li::marker {
+    color: var(--color-gold-ink);
+  }
+  & blockquote {
+    margin-block: 2.25em;
+    font-family: var(--font-heading);
+    font-size: var(--text-d3);
+    line-height: 1.25;
+    color: var(--color-forest);
+    text-wrap: balance;
+  }
+}
+
+/* The home page has its own sign-up right above the footer, so the footer doesn't ask twice. */
+body:has([data-home-letter]) [data-footer-letter] {
+  display: none;
+}
+body:has([data-home-letter]) [data-footer-line] {
+  display: block;
+}

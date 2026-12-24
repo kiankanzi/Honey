@@ -1,23 +1,87 @@
-# Honey
+# HIVEN
 
-A single-page, full-screen product story for **HIVEN**, a fictional raw-honey brand. One jar stays on screen while four scenes change around it: a misty lake, the ingredients, the benefits, and a dark kitchen.
+An online shop for a raw honey brand: catalogue, cart, checkout, customer accounts, recipes, a journal and an admin area. Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui and a SQLite-compatible database through Drizzle.
+
+The original four-scene product page lives on at `/experience`. It's one file, `public/experience/index.html`, and still loads its images and video from their original addresses.
 
 ## Run it
 
-Everything is in `index.html`. There is no build step and nothing to install. Open the file in a browser, or serve the folder:
+You need Node 20.9 or newer.
 
 ```bash
-python3 -m http.server 8000
+npm install
+cp .env.example .env.local
+npm run db:setup
+npm run dev
 ```
 
-Then go to <http://localhost:8000>. The page needs an internet connection, because its images, video and fonts load from their original URLs.
+Before `db:setup`, put an email address and a password of at least 12 characters into `.env.local` as `ADMIN_EMAIL` and `ADMIN_PASSWORD`. That creates your administrator account. Only a hash of the password is stored, so remove both from the file afterwards. Then open <http://localhost:3000> and sign in; the admin area is at `/admin`.
 
-## Controls
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build`, `npm start` | Production build, then serve it. The build runs `db:setup` first |
+| `npm run lint`, `npm run typecheck` | Checks |
+| `npm run db:setup` | Applies migrations, adds sample content to an empty database, creates the administrator |
+| `npm run db:generate` | Writes a migration after you change `lib/db/schema.ts` |
 
-- **Wheel, trackpad or swipe:** one gesture moves one scene.
-- **Down, Page Down, Space:** next scene. **Up, Page Up, Shift+Space:** previous scene. **Home, End:** first and last scene.
-- **Nav links** jump straight to a scene.
+## Settings
 
-With reduced motion turned on, scenes change instantly and the water stays still.
+Environment variables are listed in `.env.example`. Never commit the filled-in file.
 
-For testing, `hiven.go(n)` moves to scene 0–3, `hiven.go(n, true)` skips the animation, and `hiven.state` is the current scene.
+| Variable | Needed | What for |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | In production | Public address, used in metadata, the sitemap and share images |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | On hosts without a disk | The hosted database |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Once | The first administrator |
+
+Contact email, social links, shipping prices and the sample notice are edited at `/admin/settings`.
+
+## Put it online
+
+**On a server with a disk**, the default SQLite file (`data/hiven.db`) is enough. Back it up: it holds the orders, and uploaded images too.
+
+**On Vercel** or another serverless host, files don't persist, so create a database at [Turso](https://turso.tech) and set the two `TURSO_` variables before the first build. Without them the site still deploys, as a read-only preview: people can browse and fill a cart, and every form explains that it can't save yet.
+
+## Before you open
+
+- **Payments.** None are connected. See below.
+- **Email.** Nothing is sent. Contact messages, newsletter sign-ups and orders appear in the admin area. That also means there is no address verification and no password reset by email.
+- **Products.** The twelve products, their prices, colour readings, origins and tasting notes are samples, marked as such on each page. Replace them, or check them against real batches and switch off "Sample listing" on each one. Then switch off the sample notice in settings.
+- **Policies.** Privacy, terms, and shipping and returns are drafts that describe how this site behaves. Have them checked for the places you sell in.
+- **Sales tax** isn't calculated.
+
+### Taking payments
+
+`placeOrder` in `lib/actions/cart.ts` checks prices and stock against the database, reserves the stock and saves the order as "Awaiting payment". It never charges anyone and never marks an order as paid. An administrator can do that by hand on the order's page.
+
+To connect a provider such as Stripe:
+
+1. After the order is saved, create a payment session for `order.totalCents` and send the customer to it.
+2. Add a webhook route that verifies the provider's signature, then sets that order's status to `paid`. Don't trust the browser's return trip for this.
+3. Cancel orders that are never paid, so their stock goes back on sale.
+4. Change the "Payment" step in `components/store/checkout-form.tsx` and the wording in `components/store/order-detail.tsx`.
+
+## Where things are
+
+```
+app/(store)        Pages customers see
+app/admin          Admin pages. Each one checks for an administrator itself
+app/media/[id]     Serves images uploaded in the admin area
+components/store   Shop components
+components/admin   Admin components
+components/ui      shadcn/ui, adjusted to the brand
+components/Counter.tsx  Rolling price digits, from React Bits
+lib/actions        Everything that writes data (server actions)
+lib/data           Everything the shop reads, cached
+lib/admin          What the admin area reads, uncached, and its form rules
+lib/db             Schema, connection and sample content
+lib/honey.ts       The Pfund colour scale used for swatches and filters
+public/images      Photographs
+```
+
+Pages are cached and refresh as soon as something is saved in the admin area. If you change the database some other way, the shop can take up to an hour to notice.
+
+## Images
+
+Jar pictures were made from the brand's own jar render. Two images, the propolis bottle and the gift box, are AI generated. The rest are stock photographs from Unsplash and Freepik, credited at `/credits`. Freepik's free licence asks for that credit, so keep the page, or replace those photographs.
