@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { StoreFrame } from "@/components/store/frame";
 import { NotFound } from "@/components/store/not-found";
 
-export const metadata: Metadata = { title: "Page not found" };
+export const metadata: Metadata = { title: "Page not found", robots: { index: false } };
 
-/** Used outside the shop's own pages, for example by the admin. */
+/** Every address that matches no page. */
 export default function RootNotFound() {
   return (
-    <main className="flex-1">
+    <StoreFrame>
       <NotFound />
-    </main>
+    </StoreFrame>
   );
 }
