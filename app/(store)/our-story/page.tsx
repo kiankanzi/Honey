@@ -143,8 +143,7 @@ export default async function OurStoryPage() {
               <Link href="/shop?sort=colour">Shop by colour</Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              {/* A separate document outside the app, so it needs a full page load. */}
-              <a href="/experience">See the jar in four scenes</a>
+              <Link href="/experience">See the jar in four scenes</Link>
             </Button>
           </div>
         </div>

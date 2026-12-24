@@ -2,7 +2,7 @@
 
 An online shop for a raw honey brand: catalogue, cart, checkout, customer accounts, recipes, a journal and an admin area. Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui and a SQLite-compatible database through Drizzle.
 
-The original four-scene product page lives on at `/experience`. It's one file, `public/experience/index.html`, and still loads its images and video from their original addresses.
+The original four-scene product page is at `/experience`. Its images and video still load from their original addresses.
 
 ## Run it
 
@@ -67,10 +67,12 @@ To connect a provider such as Stripe:
 ```
 app/(store)        Pages customers see
 app/admin          Admin pages. Each one checks for an administrator itself
+app/experience     The four-scene product page, full screen
 app/media/[id]     Serves images uploaded in the admin area
 components/store   Shop components
 components/admin   Admin components
 components/ui      shadcn/ui, adjusted to the brand
+components/experience  The four-scene page: markup, styles and the animation (`story.ts`)
 components/Counter.tsx  Rolling price digits, from React Bits
 lib/actions        Everything that writes data (server actions)
 lib/data           Everything the shop reads, cached
