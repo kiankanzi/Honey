@@ -539,24 +539,29 @@
 }
 /* On a phone some pages have their own bar at the bottom, and what follows makes room for it. */
 @media (width < 64rem) {
-  body:has(#main > [data-own-bar]:not([style*="display: none"])) {
+  body:has(#main [data-own-bar]:not([style*="display: none"], [style*="display: none"] *)) {
     --dock-h: calc(5.75rem + env(safe-area-inset-bottom));
   }
 }
 
 /* ---------- moving between pages ---------- */
+
+/*
+ * React shrinks this layer to nothing so that it can't catch clicks. Chrome then leaves out everything
+ * drawn in it, and the header and the new page go missing until the end. It keeps its size here, and
+ * lets clicks through.
+ */
 ::view-transition {
+  width: 100% !important;
+  height: 100% !important;
   pointer-events: none;
 }
-::view-transition-group(.morph) {
-  animation-duration: 460ms;
-  animation-timing-function: var(--ease-settle);
-}
+/* The old page is still leaving when the new one shows, so the screen is never empty in between. */
 ::view-transition-old(.page) {
-  animation: 120ms ease-out both page-out;
+  animation: 130ms linear both page-out;
 }
 ::view-transition-new(.page) {
-  animation: 280ms var(--ease-settle) 60ms both page-in;
+  animation: 260ms var(--ease-settle) 30ms both page-in;
 }
 @keyframes page-out {
   to {
@@ -566,8 +571,34 @@
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
+}
+/* Over the new page, which would cover it otherwise. */
+::view-transition-group(.morph) {
+  z-index: 10;
+  animation-duration: 340ms;
+  animation-timing-function: var(--ease-settle);
+}
+/* What lies over the page stays over it, and goes on closing, while the page below changes. */
+:is([data-slot="sheet-overlay"], [data-slot="sheet-content"], [data-slot="dialog-overlay"], [data-slot="dialog-content"], [data-sonner-toaster], [data-over-pages]) {
+  view-transition-name: match-element;
+  view-transition-class: over-pages;
+}
+::view-transition-group(.over-pages) {
+  z-index: 200;
+  animation: none;
+}
+::view-transition-old(.over-pages) {
+  display: none;
+}
+/* It closed in the same moment. */
+::view-transition-old(.over-pages):only-child {
+  display: block;
+  animation: 130ms linear both page-out;
+}
+::view-transition-new(.over-pages) {
+  animation: none;
 }
 ::view-transition-group(site-header) {
   z-index: 100;

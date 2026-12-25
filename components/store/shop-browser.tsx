@@ -19,7 +19,7 @@ import { useAddress } from "./address";
 import { FinderTile } from "./finder";
 import { useLang, useTwo } from "./lang";
 import { LiveSearch } from "./live-search";
-import { settle } from "./motion";
+import { settle, useShowing } from "./motion";
 import { Empty } from "./page-notes";
 import { Pills } from "./pills";
 import { ProductCard, productGrid } from "./product-card";
@@ -45,6 +45,7 @@ const move = { duration: 0.6, ease: settle } as const;
 
 export function ShopBrowser({ products, categories }: { products: CardProduct[]; categories: CategoryView[] }) {
   const lang = useLang();
+  const showing = useShowing();
   const t = useTwo();
   const { params, set } = useFilters();
   const shown = applyFilters(products, params);
@@ -84,7 +85,7 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
                 onClick={() => set({ category: c.slug || null })}
                 className={cn("relative flex h-10 items-center justify-between rounded-[10px] px-3 text-start text-[0.9375rem] transition-colors duration-300", on ? "font-bold" : "hover:bg-muted")}
               >
-                {on && <m.span layoutId="shop-side" aria-hidden transition={{ duration: 0.5, ease: settle }} className="absolute inset-0 rounded-[10px] bg-secondary" />}
+                {on && <m.span key={showing} layoutId={`shop-side-${showing}`} aria-hidden transition={{ duration: 0.5, ease: settle }} className="absolute inset-0 rounded-[10px] bg-secondary" />}
                 <span className="relative">{c.name}</span>
                 <span className="relative text-sm text-muted-foreground tabular-nums">{number(lang, c.count)}</span>
               </button>

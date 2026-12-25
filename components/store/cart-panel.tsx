@@ -102,7 +102,7 @@ export function CartNotice({ freeOver }: { freeOver: number }) {
   }, [added, held]);
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock-h)+0.5rem)] z-50 px-3 lg:top-[calc(var(--header-h)+0.625rem)] lg:bottom-auto lg:px-0">
+    <div role="status" data-over-pages className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock-h)+0.5rem)] z-50 px-3 lg:top-[calc(var(--header-h)+0.625rem)] lg:bottom-auto lg:px-0">
       <div className="shell max-lg:px-0">
         <AnimatePresence mode="popLayout">
           {added && (

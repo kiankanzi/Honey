@@ -60,7 +60,7 @@ export default function QuickView({
                 onAdded={() => onOpenChange(false)}
               />
             </div>
-            <Link href={`/shop/${product.slug}`} className="textlink mt-4 self-start py-1">
+            <Link href={`/shop/${product.slug}`} onClick={() => onOpenChange(false)} className="textlink mt-4 self-start py-1">
               {t("همهٔ جزئیات", "Full details")}
             </Link>
           </div>

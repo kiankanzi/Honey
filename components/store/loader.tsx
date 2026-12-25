@@ -27,7 +27,7 @@ const ready = (img: HTMLImageElement) => {
  */
 async function unfold() {
   const pictures = new Set<HTMLImageElement>();
-  const parts = [...document.querySelectorAll<HTMLElement>("[data-site-header], #main > :not(.later), .held, .later")];
+  const parts = [...document.querySelectorAll<HTMLElement>("[data-site-header], :is(#main, [data-page]) > :not(.later, [data-page]), .held, .later")];
   for (const part of parts) {
     if (part.matches(".held")) part.style.contentVisibility = "visible";
     if (part.matches(".later")) part.style.contentVisibility = "auto";
@@ -74,12 +74,13 @@ export function Loader() {
       show(1);
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!still) await wait(120);
-      if (gone) return;
+      const veil = el.querySelector("[data-veil]");
+      if (gone || !veil || !count.current) return;
       el.dataset.leaving = "";
       delete root.dataset.loading;
       undo();
       const options = { duration: still ? 150 : 540, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" } as const;
-      const moves = [el.querySelector("[data-veil]")!.animate({ opacity: [1, 0] }, { ...options, easing: "ease-out" }), count.current!.animate({ opacity: [1, 0] }, { ...options, duration: 160 })];
+      const moves = [veil.animate({ opacity: [1, 0] }, { ...options, easing: "ease-out" }), count.current.animate({ opacity: [1, 0] }, { ...options, duration: 160 })];
       const home = [...document.querySelectorAll("[data-site-header] [data-logo-tile]")].find((x) => x.getClientRects().length);
       if (tile.current && home && !still && scrollY < 200) {
         const a = tile.current.getBoundingClientRect();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { LazyMotion, MotionConfig } from "motion/react";
 import * as m from "motion/react-m";
 import { rolling } from "./price";
@@ -33,6 +33,17 @@ export function Motion({ children }: { children: React.ReactNode }) {
       </MotionConfig>
     </LazyMotion>
   );
+}
+
+/**
+ * For the layoutId of a highlight that slides within a page. It's another number each time the page is
+ * shown, because the library loses track of a page that was put away, and the highlight would come
+ * flying in from far below when someone goes back.
+ */
+export function useShowing() {
+  const [showing, setShowing] = useState(0);
+  useEffect(() => () => setShowing((n) => n + 1), []);
+  return showing;
 }
 
 /** Opens and closes in place. What's inside stays in the document, so a form keeps what was typed. */

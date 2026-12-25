@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
+import { Arrivals } from "@/components/arrivals";
 import { LangProvider } from "@/components/store/lang";
 import { Toasts } from "@/components/ui/toasts";
 import { dirOf, langs } from "@/lib/i18n";
@@ -36,6 +38,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script dangerouslySetInnerHTML={{ __html: showLoader }} />
         <LangProvider lang={lang}>
           {children}
+          <Suspense>
+            <Arrivals />
+          </Suspense>
           <Toasts position={lang === "fa" ? "bottom-right" : "bottom-left"} mobileOffset={{ bottom: "calc(var(--dock-h) + 0.75rem)" }} dir={dirOf(lang)} />
         </LangProvider>
       </body>
