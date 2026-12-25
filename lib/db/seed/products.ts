@@ -70,7 +70,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Yogurt, dressings, roast vegetables" },
     ],
     images: [
-      img("jar-wildflower", "Jar of HIVEN wildflower honey, clear light amber, with a wooden lid"),
+      img("fa/jar-wildflower", "Jar of HIVEN wildflower honey, clear light amber, with a wooden lid"),
       img("meadow", "Poppies standing above a pale summer meadow"),
       img("dipper", "A hand lifting a wooden dipper out of an open jar of honey"),
     ],
@@ -100,7 +100,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Fresh cheese, green tea, fruit" },
     ],
     images: [
-      img("jar-acacia", "Jar of HIVEN acacia honey, pale straw gold, with a wooden lid"),
+      img("fa/jar-acacia", "Jar of HIVEN acacia honey, pale straw gold, with a wooden lid"),
       img("acacia-blossom", "White black locust blossom hanging among new leaves"),
     ],
     sizes: [
@@ -128,7 +128,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Toast, goat's cheese, shortbread" },
     ],
     images: [
-      img("jar-lavender", "Jar of HIVEN lavender honey, clear gold, with a wooden lid"),
+      img("fa/jar-lavender", "Jar of HIVEN lavender honey, clear gold, with a wooden lid"),
       img("lavender", "Lavender stems in soft evening light"),
     ],
     sizes: [
@@ -145,7 +145,7 @@ export const seedProducts: Product[] = [
     rank: 5,
     summary: "Deep amber and properly bitter at the edges. For people who like dark chocolate.",
     description:
-      "Sweet chestnut trees flower in June and give a honey that tastes nothing like the nut. It's woody, tannic and a little bitter, closer to strong tea or burnt sugar.\n\nPeople either finish the jar in a week or give it away. Try it on something fatty and salty first: aged cheese, roast pork, a slab of buttered rye.",
+      "Sweet chestnut trees flower in June and give a honey that tastes nothing like the nut. It's woody, tannic and a little bitter, closer to strong tea or burnt sugar.\n\nPeople either finish the jar in a week or give it away. Try it on something fatty and salty first: aged cheese, grilled lamb, a slab of buttered rye.",
     tasting: "Burnt sugar, walnut skin, strong black tea",
     origin:
       "Taken in early July from hives placed inside chestnut woodland. Bees gather both nectar and sap there, and the honey is high in pollen, which is where the bitterness comes from.",
@@ -153,10 +153,10 @@ export const seedProducts: Product[] = [
     specs: [
       ingredients("Raw honey"),
       { label: "Texture", value: "Runny, slow to set" },
-      { label: "Good with", value: "Aged cheese, pork, rye bread" },
+      { label: "Good with", value: "Aged cheese, lamb, rye bread" },
     ],
     images: [
-      img("jar-chestnut", "Jar of HIVEN chestnut honey, deep reddish amber, with a wooden lid"),
+      img("fa/jar-chestnut", "Jar of HIVEN chestnut honey, deep reddish amber, with a wooden lid"),
       img("chestnuts", "Sweet chestnuts in a lined basket beside their burrs and leaves"),
     ],
     sizes: [
@@ -184,7 +184,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Porridge, marinades, blue cheese" },
     ],
     images: [
-      img("jar-forest", "Jar of HIVEN forest honey, almost black with a red glow, with a wooden lid"),
+      img("fa/jar-forest", "Jar of HIVEN forest honey, almost black with a red glow, with a wooden lid"),
       img("fir-forest", "Mist lifting off a dark conifer forest"),
     ],
     sizes: [
@@ -213,7 +213,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Hot water and lemon, glazes, stir-fries" },
     ],
     images: [
-      img("jar-ginger", "Jar of HIVEN honey and ginger blend, warm gold, with a wooden lid"),
+      img("fa/jar-ginger", "Jar of HIVEN honey and ginger blend, warm gold, with a wooden lid"),
       img("ginger-lemon", "A bowl of honey with ginger root and sliced lemon on pale wood"),
     ],
     sizes: [{ id: "var-ginger-250", label: "250 g", sku: "HV-GIN-250", priceCents: 1300, stock: 45, position: 1 }],
@@ -295,7 +295,7 @@ export const seedProducts: Product[] = [
       { label: "Allergy advice", value: "Not for anyone allergic to bee products" },
     ],
     images: [
-      img("propolis", "Amber dropper bottle labelled HIVEN propolis extract on pale stone"),
+      img("fa/propolis", "Amber dropper bottle labelled HIVEN propolis extract on pale stone"),
       img("propolis-raw", "Rough pieces of raw propolis resin"),
     ],
     sizes: [{ id: "var-propolis-30", label: "30 ml", sku: "HV-PRO-30", priceCents: 1900, stock: 0, position: 1 }],
@@ -319,7 +319,7 @@ export const seedProducts: Product[] = [
     ],
     contents: ["Acacia honey, 250 g", "Wildflower raw honey, 250 g", "Forest honey, 250 g", "A plain card with your note"],
     images: [
-      img("gift-box", "Open forest green gift box holding three jars of HIVEN honey in cream paper"),
+      img("fa/gift-box", "Open forest green gift box holding three jars of HIVEN honey in cream paper"),
       img("honey-ribbon", "Honey folding into itself as it pours"),
     ],
     sizes: [{ id: "var-gift-box", label: "3 × 250 g", sku: "HV-GFT-BOX", priceCents: 4900, stock: 24, position: 1 }],
@@ -345,7 +345,7 @@ export const seedProducts: Product[] = [
     ],
     contents: ["Chestnut honey, 250 g", "Forest honey, 250 g", "Honey and ginger blend, 250 g"],
     images: [
-      img("set-winter", "Three HIVEN jars together: chestnut, forest, and honey and ginger"),
+      img("fa/set-winter", "Three HIVEN jars together: chestnut, forest, and honey and ginger"),
       img("winter-table", "A jar of honey with mandarin segments and pale flowers on a dark table"),
     ],
     sizes: [{ id: "var-winter", label: "3 × 250 g", sku: "HV-SET-WIN", priceCents: 3900, stock: 19, position: 1 }],
@@ -376,8 +376,8 @@ export const seedProducts: Product[] = [
       "Tasting card",
     ],
     images: [
-      img("set-tasting", "Five HIVEN jars in a line running from pale acacia to dark forest honey"),
-      img("lineup", "Five HIVEN jars side by side, ordered from light to dark"),
+      img("fa/set-tasting", "Five HIVEN jars in a line running from pale acacia to dark forest honey"),
+      img("fa/lineup", "Five HIVEN jars side by side, ordered from light to dark"),
     ],
     sizes: [{ id: "var-tasting", label: "5 × 60 g", sku: "HV-SET-TAS", priceCents: 3400, stock: 26, position: 1 }],
   },

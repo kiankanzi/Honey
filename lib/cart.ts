@@ -1,21 +1,25 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { Both } from "./i18n";
 import { MAX_PER_LINE } from "./site";
 
 export type CartLine = {
   variantId: string;
   slug: string;
-  name: string;
-  label: string;
-  priceCents: number;
+  /** Both languages, so the cart survives a change of language. */
+  name: Both;
+  label: Both;
+  /** Whole toman. */
+  price: number;
   image: string;
   /** Stock when the line was last checked. */
   stock: number;
   qty: number;
 };
 
-const KEY = "hiven.cart.v1";
+// v1 held dollar prices.
+const KEY = "hiven.cart.v2";
 const empty: CartLine[] = [];
 let lines = empty;
 let loaded = false;
@@ -26,8 +30,9 @@ const isLine = (l: unknown): l is CartLine => {
   return (
     !!x &&
     typeof x.variantId === "string" &&
-    typeof x.name === "string" &&
-    typeof x.priceCents === "number" &&
+    typeof x.name?.fa === "string" &&
+    typeof x.label?.fa === "string" &&
+    typeof x.price === "number" &&
     Number.isInteger(x.qty) &&
     x.qty > 0
   );
@@ -110,7 +115,7 @@ export const cart = {
 };
 
 export const subtotalOf = (items: CartLine[]) =>
-  items.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
+  items.reduce((sum, l) => sum + l.price * l.qty, 0);
 
 /** A value outside React that any component can set and read. */
 function shared<T>(first: T) {

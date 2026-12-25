@@ -1,3 +1,5 @@
+import type { Both } from "./i18n";
+
 const host =
   process.env.NEXT_PUBLIC_SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
@@ -5,58 +7,70 @@ const host =
     : "http://localhost:3000");
 
 export const site = {
-  name: "HIVEN",
+  /** «هایون» is how the name is written in Persian, here and on the drawn logo (lib/lettering.ts). */
+  name: { fa: "هایون", en: "HIVEN" } satisfies Both,
   url: host.replace(/\/$/, ""),
-  title: "HIVEN, raw honey from light to dark",
-  description:
-    "Raw honey, honeycomb and hive goods, sold by flower and by colour, from pale acacia to dark forest honey.",
+  title: { fa: "هایون، عسل خام از روشن تا تیره", en: "HIVEN, raw honey from light to dark" } satisfies Both,
+  description: {
+    fa: "عسل خام، شانهٔ عسل و فراورده‌های کندو؛ هر عسل با گل و رنگ خودش، از اقاقیای روشن تا عسل تیرهٔ جنگل.",
+    en: "Raw honey, honeycomb and hive goods, sold by flower and by colour, from pale acacia to dark forest honey.",
+  } satisfies Both,
 };
-
-/** Countries the checkout accepts. Add to this list once shipping there is arranged. */
-export const shipsTo = ["United States"] as const;
 
 /** The most of one size a single order can hold. */
 export const MAX_PER_LINE = 99;
 
-export const mainNav = [
-  { href: "/shop", label: "Shop" },
-  { href: "/find", label: "Find yours" },
-  { href: "/our-story", label: "Our story" },
-  { href: "/recipes", label: "Recipes" },
-  { href: "/journal", label: "Journal" },
-  { href: "/contact", label: "Contact" },
+type Item = { href: string; label: Both };
+
+export const mainNav: Item[] = [
+  { href: "/shop", label: { fa: "فروشگاه", en: "Shop" } },
+  { href: "/find", label: { fa: "کدام عسل؟", en: "Which honey?" } },
+  { href: "/our-story", label: { fa: "داستان ما", en: "Our story" } },
+  { href: "/recipes", label: { fa: "آشپزی", en: "Recipes" } },
+  { href: "/journal", label: { fa: "یادداشت‌ها", en: "Journal" } },
+  { href: "/contact", label: { fa: "تماس", en: "Contact" } },
 ];
 
-export const footerNav = [
+export const footerNav: { id: string; title: Both; links: Item[] }[] = [
   {
-    title: "Shop",
+    id: "shop",
+    title: { fa: "فروشگاه", en: "Shop" },
     links: [
-      { href: "/shop", label: "All products" },
-      { href: "/find", label: "Find your honey" },
-      { href: "/shop?category=raw-honey", label: "Raw honey" },
-      { href: "/shop?category=floral-honey", label: "Floral honey" },
-      { href: "/shop?category=honeycomb", label: "Honeycomb" },
-      { href: "/shop?category=bee-products", label: "Bee products" },
-      { href: "/gift-sets", label: "Gift sets" },
+      { href: "/shop", label: { fa: "همهٔ محصولات", en: "All products" } },
+      { href: "/find", label: { fa: "کدام عسل؟", en: "Which honey?" } },
+      { href: "/shop?category=raw-honey", label: { fa: "عسل خام", en: "Raw honey" } },
+      { href: "/shop?category=floral-honey", label: { fa: "عسل تک‌گل", en: "Floral honey" } },
+      { href: "/shop?category=honeycomb", label: { fa: "شانهٔ عسل", en: "Honeycomb" } },
+      { href: "/shop?category=bee-products", label: { fa: "فراورده‌های کندو", en: "Bee products" } },
+      { href: "/gift-sets", label: { fa: "بسته‌های هدیه", en: "Gift sets" } },
     ],
   },
   {
-    title: "Read",
+    id: "read",
+    title: { fa: "خواندنی", en: "Read" },
     links: [
-      { href: "/our-story", label: "Our story" },
-      { href: "/recipes", label: "Recipes" },
-      { href: "/journal", label: "Journal" },
-      { href: "/experience", label: "The jar in four scenes" },
+      { href: "/our-story", label: { fa: "داستان ما", en: "Our story" } },
+      { href: "/recipes", label: { fa: "آشپزی با عسل", en: "Recipes" } },
+      { href: "/journal", label: { fa: "یادداشت‌ها", en: "Journal" } },
+      { href: "/experience", label: { fa: "شیشهٔ عسل در چهار پرده", en: "The jar in four scenes" } },
     ],
   },
   {
-    title: "Help",
+    id: "help",
+    title: { fa: "راهنما", en: "Help" },
     links: [
-      { href: "/contact", label: "Contact" },
-      { href: "/faq", label: "Questions" },
-      { href: "/shipping-returns", label: "Shipping and returns" },
-      { href: "/account", label: "Your account" },
-      { href: "/wishlist", label: "Wishlist" },
+      { href: "/contact", label: { fa: "تماس با ما", en: "Contact" } },
+      { href: "/faq", label: { fa: "پرسش‌ها", en: "Questions" } },
+      { href: "/shipping-returns", label: { fa: "ارسال و بازگشت", en: "Shipping and returns" } },
+      { href: "/account", label: { fa: "حساب شما", en: "Your account" } },
+      { href: "/wishlist", label: { fa: "پسندیده‌ها", en: "Wishlist" } },
     ],
   },
+];
+
+export const smallPrint: Item[] = [
+  { href: "/privacy", label: { fa: "حریم خصوصی", en: "Privacy" } },
+  { href: "/terms", label: { fa: "شرایط", en: "Terms" } },
+  { href: "/shipping-returns", label: { fa: "ارسال و بازگشت", en: "Shipping and returns" } },
+  { href: "/credits", label: { fa: "منبع عکس‌ها", en: "Photo credits" } },
 ];

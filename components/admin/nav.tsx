@@ -1,7 +1,5 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import {
   BookOpen,
   Boxes,
@@ -17,34 +15,39 @@ import {
   Users,
 } from "lucide-react";
 import { useState } from "react";
+import { LangSwitch, Link, useLang, usePath, useTwo } from "@/components/store/lang";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { signOut } from "@/lib/actions/account";
 import { cn } from "@/lib/utils";
+import { wishlist } from "@/lib/wishlist";
+import { Latin } from "./bits";
 
 const groups = [
   [
-    { href: "/admin", label: "Overview", icon: LayoutDashboard },
-    { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
-    { href: "/admin/customers", label: "Customers", icon: Users },
+    { href: "/admin", label: { fa: "نمای کلی", en: "Overview" }, icon: LayoutDashboard },
+    { href: "/admin/orders", label: { fa: "سفارش‌ها", en: "Orders" }, icon: ShoppingBag },
+    { href: "/admin/customers", label: { fa: "مشتری‌ها", en: "Customers" }, icon: Users },
   ],
   [
-    { href: "/admin/products", label: "Products", icon: Package },
-    { href: "/admin/categories", label: "Categories", icon: Tags },
-    { href: "/admin/inventory", label: "Inventory", icon: Boxes },
+    { href: "/admin/products", label: { fa: "محصولات", en: "Products" }, icon: Package },
+    { href: "/admin/categories", label: { fa: "دسته‌ها", en: "Categories" }, icon: Tags },
+    { href: "/admin/inventory", label: { fa: "موجودی", en: "Inventory" }, icon: Boxes },
   ],
   [
-    { href: "/admin/articles", label: "Articles", icon: BookOpen },
-    { href: "/admin/recipes", label: "Recipes", icon: ChefHat },
-    { href: "/admin/reviews", label: "Reviews", icon: Star },
-    { href: "/admin/messages", label: "Messages", icon: Mail },
+    { href: "/admin/articles", label: { fa: "یادداشت‌ها", en: "Articles" }, icon: BookOpen },
+    { href: "/admin/recipes", label: { fa: "دستورهای آشپزی", en: "Recipes" }, icon: ChefHat },
+    { href: "/admin/reviews", label: { fa: "نظرها", en: "Reviews" }, icon: Star },
+    { href: "/admin/messages", label: { fa: "پیام‌ها", en: "Messages" }, icon: Mail },
   ],
-  [{ href: "/admin/settings", label: "Settings", icon: Settings }],
+  [{ href: "/admin/settings", label: { fa: "تنظیمات", en: "Settings" }, icon: Settings }],
 ];
 
 export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
-  const path = usePathname();
+  const lang = useLang();
+  const path = usePath();
   return (
-    <nav aria-label="Admin" className="grid gap-4">
+    <nav aria-label={lang === "fa" ? "مدیریت" : "Admin"} className="grid gap-4">
       {groups.map((group, i) => (
         <ul key={i} className="grid gap-0.5">
           {group.map(({ href, label, icon: Icon }) => {
@@ -56,12 +59,12 @@ export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "flex h-9 items-center gap-3 rounded-md px-3 text-[0.9375rem] text-muted-foreground transition-colors hover:bg-charcoal/5 hover:text-foreground max-lg:h-11",
+                    "flex h-10 items-center gap-3 rounded-full px-4 text-[0.9375rem] text-muted-foreground transition-colors hover:bg-bark/6 hover:text-foreground max-lg:h-11",
                     on && "bg-card font-medium text-foreground hover:bg-card",
                   )}
                 >
                   <Icon className="size-[1.125rem]" strokeWidth={1.5} aria-hidden />
-                  {label}
+                  {label[lang]}
                 </Link>
               </li>
             );
@@ -72,21 +75,47 @@ export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function AdminMenu() {
+/** Who is signed in, the way back to the shop, the other language and signing out. */
+export function AdminFoot({ email }: { email: string }) {
+  const lang = useLang();
+  const t = useTwo();
+  return (
+    <div className="grid justify-items-start gap-3 px-4 pt-8 text-sm">
+      <Link href="/" className="textlink">
+        {t("دیدن فروشگاه", "View shop")}
+      </Link>
+      <LangSwitch className="textlink" />
+      <p className="max-w-full text-muted-foreground">
+        <Latin className="break-all">{email}</Latin>
+      </p>
+      <form action={signOut} onSubmit={() => wishlist.forget()}>
+        <input type="hidden" name="lang" value={lang} />
+        <Button type="submit" variant="outline" size="sm">
+          {t("خروج از حساب", "Sign out")}
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+export function AdminMenu({ email }: { email: string }) {
+  const lang = useLang();
+  const t = useTwo();
   const [open, setOpen] = useState(false);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Admin menu" className="-ms-2.5">
+        <Button variant="ghost" size="icon" aria-label={t("منوی مدیریت", "Admin menu")} className="-ms-2.5">
           <Menu strokeWidth={1.5} />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" aria-describedby={undefined} className="w-72 gap-0 bg-ivory p-0">
-        <SheetHeader className="h-16 justify-center px-6">
-          <SheetTitle className="text-d4">Shop admin</SheetTitle>
+      <SheetContent side={lang === "fa" ? "right" : "left"} aria-describedby={undefined} className="w-76 gap-0 bg-muted p-0">
+        <SheetHeader className="h-18 justify-center px-7">
+          <SheetTitle className="text-d4">{t("مدیریت فروشگاه", "Shop admin")}</SheetTitle>
         </SheetHeader>
         <div className="overflow-y-auto px-3 pb-6">
           <AdminNav onNavigate={() => setOpen(false)} />
+          <AdminFoot email={email} />
         </div>
       </SheetContent>
     </Sheet>

@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { FormState } from "@/lib/validation";
 import { cn } from "@/lib/utils";
+import { Say, useTwo } from "./lang";
 
 type Shared = { name: string; label: string; state: FormState; hint?: string; optional?: boolean; className?: string };
 
@@ -31,10 +32,12 @@ export function TextField({
   multiline,
   rows = 5,
   defaultValue,
+  latin,
   ...props
-}: Shared & { multiline?: boolean; rows?: number } & Omit<React.ComponentProps<"input">, "name">) {
+}: Shared & { /** For what is typed in Latin letters and digits whatever the language: an email, a phone number. */ latin?: boolean; multiline?: boolean; rows?: number } & Omit<React.ComponentProps<"input">, "name">) {
   // The page you came from stays in the document, hidden, so a plain name could appear twice.
   const id = `${name}-${useId()}`;
+  const t = useTwo();
   const error = state.errors?.[name];
   const describedBy = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   const common = {
@@ -48,12 +51,12 @@ export function TextField({
     <Field data-invalid={error ? true : undefined} className={cn("gap-1.5", className)}>
       <FieldLabel htmlFor={id} className="text-[0.9375rem]">
         {label}
-        {optional && <span className="font-normal text-muted-foreground">Optional</span>}
+        {optional && <span className="font-normal text-muted-foreground">{t("اختیاری", "Optional")}</span>}
       </FieldLabel>
       {multiline ? (
-        <Textarea {...common} rows={rows} maxLength={props.maxLength} className="field-sizing-fixed bg-card px-3.5 py-2.5 text-base md:text-base" />
+        <Textarea {...common} rows={rows} maxLength={props.maxLength} {...(latin && { dir: "ltr" })} className="field-sizing-fixed rounded-2xl bg-card px-4.5 py-3 text-base leading-relaxed md:text-base" />
       ) : (
-        <Input {...common} {...props} />
+        <Input {...common} {...(latin && { dir: "ltr" })} {...props} className={cn(latin && "rtl:text-end")} />
       )}
       {hint && (
         <FieldDescription id={`${id}-hint`} className="text-sm">
@@ -62,7 +65,7 @@ export function TextField({
       )}
       {error && (
         <FieldError id={`${id}-error`} className="text-sm">
-          {error}
+          <Say>{error}</Say>
         </FieldError>
       )}
     </Field>
@@ -84,11 +87,11 @@ export function FormNote({ state }: { state: FormState }) {
       tabIndex={-1}
       role={state.ok ? "status" : "alert"}
       className={cn(
-        "rounded-md border px-4 py-3 text-[0.9375rem] outline-none",
-        state.ok ? "border-forest/30 bg-forest/5" : "border-destructive/40 bg-destructive/5 text-destructive",
+        "rounded-2xl px-5 py-3.5 text-base outline-none",
+        state.ok ? "bg-primary/10" : "bg-destructive/8 text-destructive",
       )}
     >
-      {state.message}
+      <Say>{state.message}</Say>
     </p>
   );
 }

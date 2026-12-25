@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 import { toast } from "sonner";
+import { useLang, useTwo } from "@/components/store/lang";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,18 +17,18 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import type { Result } from "@/lib/actions/admin";
+import { localPath } from "@/lib/i18n";
+import { say } from "@/lib/messages";
 
-function useResult() {
+/** Runs an action, says how it went, and hands the answer back. */
+export function useResult() {
+  const lang = useLang();
   const [pending, start] = useTransition();
-  const run = (action: () => Promise<Result>) =>
+  const run = (action: () => Promise<Result>, then?: (r: Result) => void) =>
     start(async () => {
-      try {
-        const r = await action();
-        if (r.ok) toast.success(r.message);
-        else toast.error(r.message);
-      } catch {
-        toast.error("That didn't work. Reload the page and try again.");
-      }
+      const r = await action().catch((): Result => ({ ok: false, message: "admin.failed" }));
+      (r.ok ? toast.success : toast.error)(say(lang, r.message), { description: r.detail });
+      then?.(r);
     });
   return { pending, run };
 }
@@ -41,26 +42,25 @@ export function ActionButton({ action, children, ...props }: { action: () => Pro
   );
 }
 
-export function DeleteButton({ what, detail, action, label = "Delete" }: { what: string; detail: string; action: () => Promise<Result>; label?: string }) {
+export function DeleteButton({ what, detail, action }: { what: string; detail: string; action: () => Promise<Result> }) {
+  const t = useTwo();
   const { pending, run } = useResult();
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button size="sm" variant="ghost" disabled={pending} aria-label={`${label} ${what}`}>
-          {label}
+        <Button size="sm" variant="ghost" disabled={pending} aria-label={t(`حذف ${what}`, `Delete ${what}`)}>
+          {t("حذف", "Delete")}
         </Button>
       </AlertDialogTrigger>
-      <AlertDialogContent>
+      <AlertDialogContent className="p-6">
         <AlertDialogHeader>
-          <AlertDialogTitle>
-            {label} {what}?
-          </AlertDialogTitle>
-          <AlertDialogDescription>{detail}</AlertDialogDescription>
+          <AlertDialogTitle>{t(`«${what}» حذف شود؟`, `Delete ${what}?`)}</AlertDialogTitle>
+          <AlertDialogDescription className="text-[0.9375rem]">{detail}</AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Keep it</AlertDialogCancel>
+        <AlertDialogFooter className="-mx-6 -mb-6 px-6">
+          <AlertDialogCancel>{t("نه، بماند", "Keep it")}</AlertDialogCancel>
           <AlertDialogAction variant="destructive" onClick={() => run(action)}>
-            {label}
+            {t("حذف", "Delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -69,14 +69,15 @@ export function DeleteButton({ what, detail, action, label = "Delete" }: { what:
 }
 
 /** Saving a product, article or recipe returns to its list. This says that it worked, once per save. */
-export function SavedNote({ saved, path, what }: { saved: string | undefined; path: string; what: string }) {
+export function SavedNote({ saved, path, message }: { saved: string; path: string; message: string }) {
+  const lang = useLang();
   const router = useRouter();
   const shown = useRef("");
   useEffect(() => {
     if (!saved || shown.current === saved) return;
     shown.current = saved;
-    toast.success(`${what} saved`);
-    router.replace(path);
-  }, [saved, path, what, router]);
+    toast.success(say(lang, message));
+    router.replace(localPath(lang, path));
+  }, [saved, path, message, lang, router]);
   return null;
 }

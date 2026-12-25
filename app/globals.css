@@ -24,82 +24,128 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
 
-  /* Brand palette */
-  --color-cream: #f7f4ec;
-  --color-ivory: #efe9dc;
-  --color-forest: #263d30;
-  --color-forest-deep: #1d3026;
-  --color-gold: #c99a45;
-  --color-gold-ink: #80591a; /* gold dark enough to read as text on cream */
-  --color-olive: #899078;
-  --color-olive-ink: #5b624c; /* olive dark enough to read as text on cream */
-  --color-charcoal: #252820;
+  /* Milk and wax for the surfaces, bark for the text, turquoise glaze for what you press. */
+  --color-milk: #fdf8ee;
+  --color-cream: #f9f0df;
+  --color-wax: #f2dfba;
+  --color-honey: #e8a838;
+  --color-amber: #c4780f;
+  --color-amber-ink: #8a4d08; /* amber dark enough to read as text on cream */
+  --color-glaze: #1b5f5d;
+  --color-glaze-deep: #134745;
+  --color-glaze-pale: #cfe0d6;
+  --color-bark: #33200f;
+  --color-bark-soft: #6b5238;
+  --color-night: #1c100a;
 
-  /* The last families only matter for scripts the first ones don't cover, Persian included. */
-  --font-sans: var(--font-hanken), "Vazirmatn", system-ui, sans-serif;
-  --font-heading: var(--font-goudy), "Vazirmatn", Georgia, serif;
+  --font-sans: var(--sans);
+  --font-heading: var(--heading);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --radius-3xl: 28px;
-  --radius-4xl: 32px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-2xl: 36px;
+  --radius-3xl: 44px;
+  --radius-4xl: 56px;
 
   --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
 
-  --text-d1: clamp(2.75rem, 1.5rem + 5vw, 5.75rem);
-  --text-d1--line-height: 0.98;
-  --text-d1--letter-spacing: -0.02em;
-  --text-d2: clamp(2.125rem, 1.45rem + 2.7vw, 3.75rem);
-  --text-d2--line-height: 1.04;
-  --text-d2--letter-spacing: -0.015em;
-  --text-d3: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);
-  --text-d3--line-height: 1.14;
-  --text-d3--letter-spacing: -0.008em;
-  --text-d4: clamp(1.25rem, 1.18rem + 0.3vw, 1.4375rem);
-  --text-d4--line-height: 1.25;
+/* Not inline, so each language can set its own leading. Persian letters reach further up and down. */
+@theme {
+  --text-d1: clamp(2.5rem, 1.45rem + 4.4vw, 5.25rem);
+  --text-d1--line-height: 1.24;
+  --text-d2: clamp(2rem, 1.4rem + 2.5vw, 3.5rem);
+  --text-d2--line-height: 1.3;
+  --text-d3: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  --text-d3--line-height: 1.4;
+  --text-d4: clamp(1.1875rem, 1.12rem + 0.28vw, 1.375rem);
+  --text-d4--line-height: 1.5;
 }
 
 :root {
-  --background: #f7f4ec;
-  --foreground: #252820;
-  --card: #fbf9f4;
-  --card-foreground: #252820;
-  --popover: #fbf9f4;
-  --popover-foreground: #252820;
-  --primary: #263d30;
-  --primary-foreground: #f7f4ec;
-  --secondary: #efe9dc;
-  --secondary-foreground: #252820;
-  --muted: #efe9dc;
-  --muted-foreground: #5b624c;
-  --accent: #e8e0cf;
-  --accent-foreground: #252820;
-  --destructive: #9b3524;
-  --border: rgb(37 40 32 / 0.14);
-  --input: rgb(37 40 32 / 0.32);
-  --ring: #263d30;
-  --radius: 12px;
+  --sans: var(--font-vazirmatn), var(--font-hanken), system-ui, sans-serif;
+  --heading: var(--font-estedad), var(--font-vazirmatn), system-ui, sans-serif;
+  --heading-weight: 750;
+
+  --background: #f9f0df;
+  --foreground: #33200f;
+  --card: #fdf8ee;
+  --card-foreground: #33200f;
+  --popover: #fdf8ee;
+  --popover-foreground: #33200f;
+  --primary: #1b5f5d;
+  --primary-foreground: #fdf8ee;
+  --secondary: #f2dfba;
+  --secondary-foreground: #33200f;
+  --muted: #f3e6cd;
+  --muted-foreground: #6b5238;
+  --accent: #eed9b0;
+  --accent-foreground: #33200f;
+  --destructive: #a3301c;
+  --border: rgb(82 50 20 / 0.16);
+  --input: rgb(82 50 20 / 0.3);
+  --ring: #1b5f5d;
+  --radius: 16px;
+  --primary-deep: #134745;
+}
+:root:lang(en) {
+  --sans: var(--font-hanken), var(--font-vazirmatn), system-ui, sans-serif;
+  --heading: var(--font-goudy), Georgia, serif;
+  --heading-weight: 400;
+  --text-d1: clamp(2.75rem, 1.5rem + 5vw, 5.75rem);
+  --text-d1--line-height: 1;
+  --text-d2: clamp(2.125rem, 1.45rem + 2.7vw, 3.75rem);
+  --text-d2--line-height: 1.06;
+  --text-d3: clamp(1.625rem, 1.35rem + 1.1vw, 2.25rem);
+  --text-d3--line-height: 1.16;
+  --text-d4: clamp(1.25rem, 1.18rem + 0.3vw, 1.4375rem);
+  --text-d4--line-height: 1.28;
 }
 
-/* Anything placed on forest green flips its neutrals. */
-.on-forest {
-  --background: #263d30;
-  --foreground: #f7f4ec;
-  --muted-foreground: #bcc3ae;
-  --primary: #f7f4ec;
-  --primary-foreground: #263d30;
-  --secondary: #1d3026;
-  --secondary-foreground: #f7f4ec;
-  --muted: #1d3026;
-  --accent: #1d3026;
-  --accent-foreground: #f7f4ec;
-  --border: rgb(247 244 236 / 0.18);
-  --input: rgb(247 244 236 / 0.4);
-  --ring: #f7f4ec;
-  --destructive: #f0b4a2;
+/* Surfaces that turn the text cream: the turquoise glaze, and the dark of a winter evening. */
+.on-glaze,
+.on-night {
+  --background: #1b5f5d;
+  --foreground: #fdf6e8;
+  --card: #134745;
+  --muted-foreground: #c6dcd2;
+  --primary: #f3c25f;
+  --primary-foreground: #33200f;
+  --secondary: #134745;
+  --secondary-foreground: #fdf6e8;
+  --muted: rgb(253 246 232 / 0.12);
+  --accent: rgb(253 246 232 / 0.18);
+  --accent-foreground: #fdf6e8;
+  --border: rgb(253 246 232 / 0.2);
+  --input: rgb(253 246 232 / 0.42);
+  --ring: #fdf6e8;
+  --destructive: #f6bda9;
+  --primary-deep: #e8a838;
+  background-color: var(--background);
+  color: var(--foreground);
+}
+.on-night {
+  --background: #1c100a;
+  --card: #2e1b10;
+  --secondary: #2e1b10;
+  --muted-foreground: #dcc3a2;
+}
+
+/* The pool at the foot of every page. */
+.on-honey {
+  --background: #e9ae45;
+  --foreground: #33200f;
+  --card: #f3c25f;
+  --muted-foreground: #4d3115;
+  --primary: #33200f;
+  --primary-foreground: #fdf6e8;
+  --primary-deep: #1c100a;
+  --border: rgb(51 32 15 / 0.18);
+  --input: rgb(51 32 15 / 0.4);
+  --ring: #33200f;
+  --destructive: #7a1c0c;
   background-color: var(--background);
   color: var(--foreground);
 }
@@ -130,7 +176,7 @@
   h1,
   h2,
   h3 {
-    @apply font-heading font-normal text-balance;
+    @apply heading text-balance;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled),
@@ -142,9 +188,18 @@
     outline-offset: 3px;
   }
   ::selection {
-    background: #ecd5a4;
-    color: #252820;
+    background: #f3c25f;
+    color: #33200f;
   }
+  :lang(fa) body {
+    line-height: 1.75;
+  }
+}
+
+/* Everything set in the display face, in the weight that suits its language. */
+@utility heading {
+  font-family: var(--heading);
+  font-weight: var(--heading-weight);
 }
 
 @utility shell {
@@ -160,11 +215,44 @@
   }
 }
 
-/* The outline of the jar: square shoulders, round base. Everything we sell sits in one of these. */
-@utility jar-shape {
-  border-radius: 14px 14px 36px 36px;
+/*
+ * The shapes. A bowl is flat on top and round below, like the letter ن and like the thing honey is
+ * poured into. A pebble has no straight side at all.
+ */
+@utility bowl {
+  border-radius: 1.75rem 1.75rem 50% 50% / 1.75rem 1.75rem 34% 34%;
   @media (width >= 64rem) {
-    border-radius: 16px 16px 48px 48px;
+    border-radius: 2.5rem 2.5rem 50% 50% / 2.5rem 2.5rem 38% 38%;
+  }
+}
+@utility bowl-shallow {
+  border-radius: 1.75rem 1.75rem 50% 50% / 1.75rem 1.75rem 16% 16%;
+  @media (width >= 64rem) {
+    border-radius: 2.75rem 2.75rem 50% 50% / 2.75rem 2.75rem 20% 20%;
+  }
+}
+@utility pebble {
+  border-radius: 57% 43% 46% 54% / 48% 55% 45% 52%;
+}
+@utility pebble-2 {
+  border-radius: 44% 56% 58% 42% / 55% 46% 54% 45%;
+}
+@utility pebble-3 {
+  border-radius: 51% 49% 41% 59% / 58% 44% 56% 42%;
+}
+@utility pebble-4 {
+  border-radius: 62% 38% 53% 47% / 47% 52% 48% 53%;
+}
+@utility leaf {
+  border-start-start-radius: 5rem;
+  border-start-end-radius: 1.75rem;
+  border-end-end-radius: 5rem;
+  border-end-start-radius: 1.75rem;
+  @media (width >= 64rem) {
+    border-start-start-radius: 9rem;
+    border-start-end-radius: 2.5rem;
+    border-end-end-radius: 9rem;
+    border-end-start-radius: 2.5rem;
   }
 }
 
@@ -175,32 +263,33 @@
 @property --wall {
   syntax: "<color>";
   inherits: true;
-  initial-value: #f7f4ec;
+  initial-value: #f9f0df;
 }
 @property --glow {
   syntax: "<color>";
   inherits: true;
-  initial-value: #fbf9f4;
+  initial-value: #fdf8ee;
 }
 @utility room {
   --background: var(--wall);
-  --foreground: #252820;
-  --muted-foreground: #473f25;
-  --primary: #263d30;
-  --primary-foreground: #f7f4ec;
-  --muted: rgb(37 40 32 / 0.08);
-  --accent: rgb(37 40 32 / 0.12);
-  --accent-foreground: #252820;
-  --border: rgb(37 40 32 / 0.2);
-  --input: rgb(37 40 32 / 0.42);
-  --ring: #252820;
+  --foreground: #33200f;
+  --muted-foreground: #543a1c;
+  --primary: #1b5f5d;
+  --primary-foreground: #fdf8ee;
+  --muted: rgb(82 50 20 / 0.1);
+  --accent: rgb(82 50 20 / 0.15);
+  --accent-foreground: #33200f;
+  --border: rgb(82 50 20 / 0.22);
+  --input: rgb(82 50 20 / 0.42);
+  --ring: #33200f;
   background-color: var(--wall);
   color: var(--foreground);
   &[data-tone="dark"] {
     --foreground: #fbf4e6;
     --muted-foreground: #e6d3bb;
     --primary: #fbf4e6;
-    --primary-foreground: #34170f;
+    --primary-foreground: #371710;
+    --primary-deep: #f2dfba;
     --muted: rgb(251 244 230 / 0.12);
     --accent: rgb(251 244 230 / 0.18);
     --accent-foreground: #fbf4e6;
@@ -220,9 +309,38 @@
   background-image: radial-gradient(ellipse 55% 75% at var(--light-x, 50%) var(--light-y, 45%), var(--glow), transparent);
 }
 
+/* For a page's last section: its colour runs on behind the wave the footer opens with. */
+@utility into-footer {
+  margin-bottom: calc(clamp(2.75rem, 8vw, 7.5rem) * -1);
+}
+
 /* Space above and below a page section. */
 @utility section {
-  padding-block: clamp(3.5rem, 2.25rem + 4.5vw, 7rem);
+  padding-block: clamp(4.5rem, 2.75rem + 6vw, 9rem);
+}
+
+/* A main button fills up from below, like a jar. Sits on an element that is relative and clips. */
+@utility pours {
+  &::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-inline: -12%;
+    bottom: 0;
+    height: 150%;
+    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+    background: var(--primary-deep);
+    transform: translateY(101%);
+    transition: transform 620ms var(--ease-settle);
+  }
+  @media (hover: hover) {
+    &:hover::before {
+      transform: none;
+    }
+  }
+  &:active::before {
+    transform: none;
+  }
 }
 
 /* Quiet underline for text links that sit alone. */
@@ -237,6 +355,13 @@
   }
 }
 
+/* Directional icons are drawn for left to right. */
+@utility flip {
+  :dir(rtl) & {
+    transform: scaleX(-1);
+  }
+}
+
 /* Makes the whole card clickable through its heading link. */
 @utility cover-link {
   &::after {
@@ -247,11 +372,63 @@
   }
 }
 
+/* A range input drawn as a thread of honey with a drop on it. --track and --thumb come from the page. */
+@utility thread {
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+  border-radius: 999px;
+  &:active {
+    cursor: grabbing;
+  }
+  &::-webkit-slider-runnable-track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--track);
+    box-shadow: inset 0 0 0 1px rgb(51 32 15 / 0.18);
+  }
+  &::-moz-range-track {
+    height: 0.75rem;
+    border-radius: 999px;
+    background: var(--track);
+    box-shadow: inset 0 0 0 1px rgb(51 32 15 / 0.18);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-top: -0.75rem;
+    border: 4px solid var(--color-milk);
+    border-radius: 14% 50% 50% 50%;
+    rotate: 45deg;
+    background: var(--thumb);
+    box-shadow: 4px 4px 12px -3px rgb(51 32 15 / 0.7);
+  }
+  &::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 4px solid var(--color-milk);
+    border-radius: 50%;
+    background: var(--thumb);
+    box-shadow: 0 4px 12px -3px rgb(51 32 15 / 0.7);
+  }
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* The Persian digits of Vazirmatn already line up, and its tabular set is too wide to read as one number. */
+:lang(fa) .tabular-nums,
+:lang(fa).tabular-nums {
+  font-variant-numeric: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -270,6 +447,17 @@
  * on its outermost element, and the header takes the matching text colour. Pages kept in the background
  * are hidden with an inline style, so they're skipped.
  */
+/* Bars that stay in view while a list is scrolled make room for the header only while it's there. */
+@utility under-header {
+  position: sticky;
+  z-index: 30;
+  top: calc(var(--header-h) + 0.625rem);
+  transition: top 500ms var(--ease-settle);
+}
+body:has([data-site-header][data-away]) .under-header {
+  top: 0.625rem;
+}
+
 :root {
   --header-h: 4rem;
   --dock-h: 0px;
@@ -280,26 +468,22 @@
   }
 }
 [data-site-header] {
-  --header-ink: #252820;
+  --header-ink: #33200f;
   color: var(--header-ink);
 }
 body:has(#main > [data-opens="dark"]:not([style*="display: none"])) [data-site-header]:not([data-scrolled]) {
-  --header-ink: #fbf4e6;
+  --header-ink: #fdf6e8;
   --muted: rgb(251 244 230 / 0.14);
   --ring: #fbf4e6;
-}
-[data-site-header][data-scrolled] {
-  background-color: #f7f4ec;
-  box-shadow: 0 1px 0 rgb(37 40 32 / 0.12);
 }
 
 /* The dock is the phone's main menu. It gives way where a page has its own bar at the bottom. */
 @media (width < 64rem) {
   :root {
-    --dock-h: calc(3.75rem + env(safe-area-inset-bottom));
+    --dock-h: calc(4.75rem + env(safe-area-inset-bottom));
   }
   body:has(#main > [data-own-bar]:not([style*="display: none"])) {
-    --dock-h: 0px;
+    --dock-h: calc(5.75rem + env(safe-area-inset-bottom));
     [data-dock] {
       display: none;
     }
@@ -357,6 +541,9 @@ body:has(#main > [data-opens="dark"]:not([style*="display: none"])) [data-site-h
 .prose-hiven {
   font-size: 1.125rem;
   line-height: 1.7;
+  &:lang(fa) {
+    line-height: 2;
+  }
   & > * + * {
     margin-top: 1.25em;
   }
@@ -364,7 +551,6 @@ body:has(#main > [data-opens="dark"]:not([style*="display: none"])) [data-site-h
     margin-top: 2em;
     font-size: var(--text-d3);
     line-height: var(--text-d3--line-height);
-    letter-spacing: var(--text-d3--letter-spacing);
   }
   & > h3 {
     margin-top: 1.75em;
@@ -396,22 +582,111 @@ body:has(#main > [data-opens="dark"]:not([style*="display: none"])) [data-site-h
     list-style: decimal;
   }
   & li::marker {
-    color: var(--color-gold-ink);
+    color: var(--color-amber);
   }
   & blockquote {
     margin-block: 2.25em;
-    font-family: var(--font-heading);
+    font-family: var(--heading);
+    font-weight: var(--heading-weight);
     font-size: var(--text-d3);
-    line-height: 1.25;
-    color: var(--color-forest);
+    line-height: var(--text-d3--line-height);
+    color: var(--color-amber-ink);
     text-wrap: balance;
   }
 }
 
-/* The home page has its own sign-up right above the footer, so the footer doesn't ask twice. */
-body:has(#main > [data-home-letter]:not([style*="display: none"])) [data-footer-letter] {
-  display: none;
+/* ---------- things that move with the page ---------- */
+
+/*
+ * [data-reveal] comes to rest the first time it's scrolled into view. components/store/reveals.tsx
+ * sets data-live once it's watching, and data-seen on each. Without scripts, or for anyone who wants
+ * less motion, everything is simply there.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-live] [data-reveal] {
+    transition:
+      opacity 900ms var(--ease-settle),
+      transform 1200ms var(--ease-settle);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  [data-live] [data-reveal]:not([data-seen]) {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+  /* A picture fills from the bottom up, the way a jar does. */
+  [data-live] [data-reveal="fill"] {
+    transition: none;
+    opacity: 1;
+    transform: none;
+    & > * {
+      transition: clip-path 1500ms var(--ease-settle);
+      clip-path: inset(-12%);
+    }
+    &:not([data-seen]) > * {
+      clip-path: inset(100% -12% -12% -12%);
+    }
+  }
 }
-body:has(#main > [data-home-letter]:not([style*="display: none"])) [data-footer-line] {
-  display: block;
+
+/* A picture that lags a little behind the page. Runs off the main thread where the browser can. */
+@utility drift {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(calc(var(--drift, 5%) * -1)) scale(1.12);
+  }
+  to {
+    transform: translateY(var(--drift, 5%)) scale(1.12);
+  }
+}
+
+/* A photo at the head of a page comes to rest as the page opens. */
+@utility settle-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: settle-in 1800ms var(--ease-settle) both;
+  }
+}
+/* On `transform`, because mirrored pictures use `scale`. */
+@keyframes settle-in {
+  from {
+    transform: scale(1.06);
+  }
+}
+
+/* Comes up into place as the page opens. --i sets its turn. */
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 1100ms var(--ease-settle) calc(var(--i, 0) * 110ms + 200ms) both;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+/* The surface between two sections. It's deep when it comes into view and calm once it has passed. */
+@utility tide {
+  transform-origin: 50% 100%;
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: tide linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes tide {
+  from {
+    transform: scaleY(1.7);
+  }
+  to {
+    transform: scaleY(0.55);
+  }
 }

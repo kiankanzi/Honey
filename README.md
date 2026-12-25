@@ -1,8 +1,8 @@
 # HIVEN
 
-An online shop for a raw honey brand: catalogue, cart, checkout, customer accounts, recipes, a journal and an admin area. Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui and a SQLite-compatible database through Drizzle.
+An online shop for an Iranian raw honey brand, in Persian first with English as a second language: catalogue, cart, checkout, customer accounts, recipes, a journal and an admin area. Built with Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui and a SQLite-compatible database through Drizzle.
 
-The original four-scene product page is at `/experience`. Its images and video still load from their original addresses.
+Persian pages are at `/`, English ones at `/en`. The original four-scene product page is at `/experience`, in English. Its images and video still load from their original addresses.
 
 ## Run it
 
@@ -50,14 +50,15 @@ Contact email, social links, shipping prices and the sample notice are edited at
 - **Products.** The twelve products, their prices, colour readings, origins and tasting notes are samples, marked as such on each page. Replace them, or check them against real batches and switch off "Sample listing" on each one. Then switch off the sample notice in settings.
 - **Policies.** Privacy, terms, and shipping and returns are drafts that describe how this site behaves. Have them checked for the places you sell in.
 - **Sales tax** isn't calculated.
+- **The Persian name.** «هایون» is a transliteration of HIVEN. If you write it another way, change it in the places listed under [Two languages](#two-languages).
 
 ### Taking payments
 
 `placeOrder` in `lib/actions/cart.ts` checks prices and stock against the database, reserves the stock and saves the order as "Awaiting payment". It never charges anyone and never marks an order as paid. An administrator can do that by hand on the order's page.
 
-To connect a provider such as Stripe:
+Prices are whole tomans. To connect an Iranian payment gateway:
 
-1. After the order is saved, create a payment session for `order.totalCents` and send the customer to it.
+1. After the order is saved, create a payment for the order's total and send the customer to it. Most gateways count in rials, so multiply by ten.
 2. Add a webhook route that verifies the provider's signature, then sets that order's status to `paid`. Don't trust the browser's return trip for this.
 3. Cancel orders that are never paid, so their stock goes back on sale.
 4. Change the "Review" step in `components/store/checkout-form.tsx` and the wording in `components/store/order-detail.tsx`.
@@ -65,30 +66,40 @@ To connect a provider such as Stripe:
 ## Where things are
 
 ```
-app/(store)        Pages customers see
-app/admin          Admin pages. Each one checks for an administrator itself
+app/[lang]/(store)  Pages customers see, in both languages
+app/[lang]/admin   Admin pages. Each one checks for an administrator itself
 app/experience     The four-scene product page, full screen
 app/media/[id]     Serves images uploaded in the admin area
 components/store   Shop components
 components/admin   Admin components
 components/ui      shadcn/ui, adjusted to the brand
 components/experience  The four-scene page: markup, styles and the animation (`story.ts`)
-components/reactbits  Five interactive parts from React Bits, with a note in each on what was changed
+components/reactbits  Three interactive parts from React Bits, with a note in each on what was changed
 lib/actions        Everything that writes data (server actions)
 lib/data           Everything the shop reads, cached
 lib/admin          What the admin area reads, uncached, and its form rules
 lib/db             Schema, connection and sample content
 lib/honey.ts       The Pfund colour scale, and the light, jar and harvest time that go with each honey
 lib/finder.ts      How the honey finder ranks an answer
+lib/i18n.ts        Languages, digits and addresses. `lib/format.ts` has money and dates
 public/images      Photographs
 ```
 
 Pages are cached and refresh when something is saved in the admin area or an order is placed (`lib/data/changed.ts`). If a customer opens a page at the moment of a save, it can show the old details for about three seconds. Checkout always uses the database. If you change the database some other way, the shop can take up to an hour to notice.
 
+## Two languages
+
+- Every page lives under `app/[lang]`. `next.config.ts` serves Persian at addresses without a language and sends `/fa/…` to them.
+- Text sits next to its translation: `t("سبد", "Cart")`. Links go through `Link` in `components/store/lang.tsx`, which keeps people in their language.
+- Products, recipes and articles have Persian fields and optional English ones in the admin area. If English is missing, the English page shows the Persian text.
+- Layout uses logical directions only (`ms-4`, `start-0`), so one set of styles serves both. Icons that point somewhere get the `flip` class.
+- Dates are in the Solar Hijri calendar and digits are Persian on Persian pages. Customers can type digits either way.
+- The brand name in Persian is in `lib/site.ts` (`name`), `lib/lettering.ts` (the logo's outlines), a few sentences in `lib/policies.ts` and page descriptions (search for `هایون`), and on the jar labels in `public/images/fa`.
+
 ## How the interface works
 
-- **One colour scale.** Each honey has a Pfund reading. It decides the jar's place on the home slider, the light it stands in, its colour band in the shop and its place on the story page. Set it on the product in the admin area and the rest follows.
-- **A jar on a clear background** is what lets a honey appear in the slider, the finder, the gift builder and on recipe cards. They're in `public/images/cutout-*.webp` and listed in `lib/honey.ts`. A product without one uses its photograph, and doesn't appear in those four places.
+- **One colour scale.** Each honey has a Pfund reading. It decides the colour of the room its page opens in, the jar's place in every line-up and its place on the story page. Set it on the product in the admin area and the rest follows.
+- **A jar on a clear background** is what lets a honey appear in the finder, on the gift tray and next to recipes. They're in `public/images/fa/cutout-*.webp` and listed in `lib/honey.ts`. A product without one uses its photograph, and doesn't appear in those places.
 - **Everything reads the database.** The finder, the gift builder, the year at the hives and the recipe links are built from products and recipes, so changes in the admin area show up there too.
 - **Motion** answers something the visitor did. It uses [Motion](https://motion.dev) and the browser's view transitions, and it's cut to a minimum for people who ask their device for less motion.
 
@@ -96,4 +107,4 @@ The [React Bits](https://reactbits.dev) parts are under the MIT licence with the
 
 ## Images
 
-Jar pictures were made from the brand's own jar render. Two images, the propolis bottle and the gift box, are AI generated. The rest are stock photographs from Unsplash and Freepik, credited at `/credits`. Freepik's free licence asks for that credit, so keep the page, or replace those photographs.
+Jar pictures were made from the brand's own jar render, with Persian labels set on top. The home page bowl, the kitchen and breakfast tables, the winter table, the honey surface, the propolis bottle and the gift box are AI generated. The rest are stock photographs from Unsplash and Freepik. All of this is listed at `/credits`. Freepik's free licence asks for that credit, so keep the page, or replace those photographs.

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "./lang";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -12,10 +12,19 @@ export function Prose({ text, className }: { text: string; className?: string })
   return <div className={cn("prose-hiven", className)}>{blocks.map((b, i) => block(b, i))}</div>;
 }
 
+/** A heading's own address on the page, in whatever script it's written. */
+export const anchor = (heading: string) => heading.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+export const headingsIn = (text: string) => [...text.matchAll(/^## (.+)$/gm)].map((m) => ({ id: anchor(m[1]), title: m[1] }));
+
 function block(raw: string, key: number): ReactNode {
   const lines = raw.split("\n").map((l) => l.trim());
   if (raw.startsWith("### ")) return <h3 key={key}>{inline(raw.slice(4))}</h3>;
-  if (raw.startsWith("## ")) return <h2 key={key}>{inline(raw.slice(3))}</h2>;
+  if (raw.startsWith("## "))
+    return (
+      <h2 key={key} id={anchor(raw.slice(3))}>
+        {inline(raw.slice(3))}
+      </h2>
+    );
   if (lines.every((l) => l.startsWith("> ")))
     return (
       <blockquote key={key}>

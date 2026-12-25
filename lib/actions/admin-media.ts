@@ -2,6 +2,7 @@
 
 import { requireAdmin } from "@/lib/auth";
 import { db, isReadOnly, media, READ_ONLY_MESSAGE } from "@/lib/db";
+import { formLang } from "@/lib/validation";
 
 const MAX = 4 * 1024 * 1024;
 
@@ -13,15 +14,16 @@ function sniff(b: Buffer) {
   return null;
 }
 
+/** `error` is a key from lib/messages.ts. */
 export async function uploadImage(data: FormData): Promise<{ src: string } | { error: string }> {
-  await requireAdmin();
+  await requireAdmin(formLang(data));
   if (isReadOnly()) return { error: READ_ONLY_MESSAGE };
   const file = data.get("file");
-  if (!(file instanceof File) || !file.size) return { error: "Choose an image" };
-  if (file.size > MAX) return { error: "That image is over 4 MB. Export a smaller one and try again." };
+  if (!(file instanceof File) || !file.size) return { error: "admin.upload.need" };
+  if (file.size > MAX) return { error: "admin.upload.big|4" };
   const bytes = Buffer.from(await file.arrayBuffer());
   const type = sniff(bytes);
-  if (!type) return { error: "Use a JPEG, PNG or WebP image." };
+  if (!type) return { error: "admin.upload.type" };
   const [row] = await db()
     .insert(media)
     .values({ name: file.name.slice(0, 200), type, size: bytes.length, data: bytes })

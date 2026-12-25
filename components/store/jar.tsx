@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useState, ViewTransition } from "react";
 import { JAR } from "@/lib/honey";
 import { cn } from "@/lib/utils";
+import { Link } from "./lang";
 
 /** A jar on a clear background with the shadow it stands in. */
 export function Jar({ src, alt = "", sizes, className, eager, flies = true }: { src: string; alt?: string; sizes: string; className?: string; eager?: boolean; flies?: boolean }) {
@@ -12,7 +12,7 @@ export function Jar({ src, alt = "", sizes, className, eager, flies = true }: { 
     <span className={cn("relative block", className)}>
       <span
         aria-hidden
-        className="absolute inset-x-[4%] -bottom-[4%] h-[12%] bg-[radial-gradient(closest-side,rgb(37_20_8/0.42),transparent)]"
+        className="absolute inset-x-[4%] -bottom-[4%] h-[12%] bg-[radial-gradient(closest-side,rgb(51_32_15/0.4),transparent)]"
       />
       <Image src={src} alt={alt} {...JAR} sizes={sizes} loading={eager ? "eager" : "lazy"} data-flies={flies ? "" : undefined} draggable={false} className="relative h-auto w-full" />
     </span>

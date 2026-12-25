@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/account", "/cart", "/checkout", "/order/", "/search", "/wishlist"],
+      disallow: ["/admin", "/account", "/cart", "/checkout", "/order/", "/search", "/wishlist"].flatMap((p) => [p, `/en${p}`]),
     },
     sitemap: `${site.url}/sitemap.xml`,
   };

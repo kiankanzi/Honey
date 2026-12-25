@@ -1,0 +1,123 @@
+import { number, type Both, type Lang } from "./i18n";
+
+/**
+ * Everything a form or a server action can answer. The server sends the key, because one action
+ * serves both languages, and the page that shows it says it in its own. "too-long|80" carries a number.
+ */
+const messages: Record<string, Both> = {
+  // Fields
+  "need.name": { fa: "نام و نام خانوادگی را بنویسید", en: "Enter your full name" },
+  "need.email": { fa: "ایمیل را بنویسید", en: "Enter your email address" },
+  "bad.email": { fa: "این شبیه نشانی ایمیل نیست", en: "That doesn't look like an email address" },
+  "need.mobile": { fa: "شمارهٔ موبایل را بنویسید تا پیک بتواند تماس بگیرد", en: "Enter a mobile number so the courier can call" },
+  "bad.mobile": { fa: "شمارهٔ موبایل ۱۱ رقم دارد و با ۰۹ شروع می‌شود", en: "A mobile number has 11 digits and starts with 09" },
+  "need.region": { fa: "استان را انتخاب کنید", en: "Choose a province" },
+  "need.city": { fa: "شهر را بنویسید", en: "Enter your city" },
+  "need.line1": { fa: "نشانی را بنویسید", en: "Enter your street address" },
+  "bad.postcode": { fa: "کد پستی ۱۰ رقم است", en: "A postal code has 10 digits" },
+  "need.password": { fa: "رمز را وارد کنید", en: "Enter your password" },
+  "short.password": { fa: "رمز باید دست‌کم ۱۰ نویسه باشد", en: "Use at least 10 characters" },
+  "need.shipping": { fa: "روش ارسال را انتخاب کنید", en: "Choose a delivery option" },
+  "need.topic": { fa: "موضوع را انتخاب کنید", en: "Choose a topic" },
+  "need.sentence": { fa: "دست‌کم یک جمله بنویسید", en: "Write at least a sentence" },
+  "need.rating": { fa: "امتیاز بدهید", en: "Choose a rating" },
+  "need.title": { fa: "یک عنوان کوتاه بنویسید", en: "Enter a short title" },
+  "too-long": { fa: "کوتاه‌تر از # نویسه بنویسید", en: "Keep this under # characters" },
+
+  // Answers
+  check: { fa: "جاهایی که مشخص شده را درست کنید.", en: "Check the fields marked below." },
+  readonly: {
+    fa: "این نسخهٔ فروشگاه پیش‌نمایش است و پایگاه داده ندارد، پس فعلاً چیزی اینجا ذخیره نمی‌شود.",
+    en: "This copy of the shop is a preview without a database, so nothing can be saved here yet.",
+  },
+  "slow.attempts": { fa: "چند بار پشت سر هم تلاش شد. ۱۵ دقیقه دیگر دوباره امتحان کنید.", en: "Too many attempts. Wait 15 minutes, then try again." },
+  "slow.accounts": { fa: "از اینجا چند حساب ساخته شده. یک ساعت دیگر دوباره امتحان کنید.", en: "Too many accounts created from here. Try again in an hour." },
+  "slow.orders": { fa: "در زمان کوتاهی چند سفارش ثبت شد. یک ساعت دیگر دوباره امتحان کنید.", en: "That's a lot of orders in a short time. Try again in an hour." },
+  "slow.messages": { fa: "در زمان کوتاهی چند پیام فرستاده شد. یک ساعت دیگر دوباره امتحان کنید.", en: "That's a lot of messages in a short time. Try again in an hour." },
+  expired: { fa: "از حساب بیرون آمده‌اید. دوباره وارد شوید تا ذخیره شود.", en: "You've been signed out. Sign in again to save this." },
+  "email.taken": { fa: "این ایمیل حساب دارد. وارد شوید.", en: "This email already has an account. Sign in instead." },
+  "no-match": { fa: "ایمیل و رمز با هم نمی‌خوانند. هر دو را نگاه کنید و دوباره بنویسید.", en: "That email and password don't match. Check both and try again." },
+  "wrong.current": { fa: "رمز فعلی شما این نیست", en: "That isn't your current password" },
+  "saved.details": { fa: "مشخصات ذخیره شد", en: "Details saved" },
+  "saved.address": { fa: "نشانی ذخیره شد", en: "Address saved" },
+  "saved.password": { fa: "رمز عوض شد. دستگاه‌های دیگر از حساب بیرون آمدند.", en: "Password changed. Other devices have been signed out." },
+  subscribed: { fa: "در فهرست هستید. وقتی حرف تازه‌ای باشد می‌نویسیم.", en: "You're on the list. We'll write when there's something worth saying." },
+  "cart.empty": { fa: "سبد شما خالی است.", en: "Your cart is empty." },
+  "cart.changed": {
+    fa: "وقتی سفارش را ثبت می‌کردید چیزی در سبد عوض شد. خلاصهٔ سفارش را نگاه کنید و دوباره بفرستید.",
+    en: "Something in your cart changed while you were checking out. Look over the summary, then try again.",
+  },
+  "cart.sold-out": { fa: "چیزی از سبد همین حالا تمام شد. خلاصهٔ سفارش را تازه کردیم.", en: "Something in your cart just sold out. We've updated the summary." },
+  "review.sign-in": { fa: "برای فرستادن نظر دوباره وارد شوید.", en: "Sign in again to send your review." },
+  "review.once": { fa: "برای هر محصول یک بار و بعد از خرید می‌شود نظر داد.", en: "You can review a product once, after you've bought it." },
+  "review.sent": {
+    fa: "ممنون. هر نظر را پیش از انتشار می‌خوانیم، معمولاً یکی دو روزه.",
+    en: "Thank you. We read each review before it goes up, usually within a day or two.",
+  },
+
+  // The admin area
+  "admin.need": { fa: "این را خالی نگذارید", en: "This can't be empty" },
+  "admin.choose": { fa: "یکی را انتخاب کنید", en: "Choose one" },
+  "admin.link": { fa: "نشانی کامل را بنویسید، با https:// در اولش", en: "Enter the full address, starting with https://" },
+  "admin.toman": { fa: "مبلغ را به تومان و بدون اعشار بنویسید، مثل ۶۵٬۰۰۰", en: "Enter a whole amount in toman, like 65,000" },
+  "admin.price": { fa: "قیمت را به تومان بنویسید، مثل ۳۹۰٬۰۰۰، یا خالی بگذارید", en: "Enter prices in toman, like 390,000, or leave them empty" },
+  "admin.whole": { fa: "یک عدد از ۰ تا # بنویسید", en: "Enter a whole number from 0 to #" },
+  "admin.pfund": { fa: "عددی از ۰ تا ۱۴۰ بنویسید، یا خالی بگذارید", en: "Enter 0 to 140, or leave it empty" },
+  "admin.date": { fa: "تاریخ را مثل ۱۴۰۵/۰۹/۱۷ بنویسید", en: "Choose a date" },
+  "admin.slug": { fa: "فقط حروف کوچک انگلیسی، عدد و خط تیرهٔ تکی", en: "Use lowercase letters, numbers and single hyphens" },
+  "admin.slug.need": { fa: "از این نام نشانی در نمی‌آید. خودتان یکی بنویسید", en: "That name doesn't make an address. Write one yourself" },
+  "admin.slug.taken": { fa: "این نشانی را چیز دیگری گرفته است", en: "Something else already uses this address" },
+  "admin.spec": { fa: "خط # دونقطه ندارد. مثلاً «وزن: ۲۵۰ گرم»", en: "Line # needs a colon, like Weight: 250 g" },
+  "admin.unreadable": { fa: "این بخش خوانده نشد. صفحه را تازه کنید", en: "This couldn't be read. Reload the page" },
+  "admin.images.need": { fa: "دست‌کم یک تصویر بگذارید", en: "Add at least one image" },
+  "admin.images.many": { fa: "حداکثر # تصویر بگذارید", en: "Use # images or fewer" },
+  "admin.images.alt": { fa: "برای هر تصویر بنویسید چه چیزی در آن دیده می‌شود", en: "Say in Persian what every image shows" },
+  "admin.image.path": { fa: "تصویر را از اینجا بارگذاری کنید", en: "Upload the image here" },
+  "admin.cover": { fa: "تصویر اصلی را بگذارید", en: "Add a cover image" },
+  "admin.size.need": { fa: "دست‌کم یک اندازه بگذارید", en: "Add at least one size" },
+  "admin.size.many": { fa: "حداکثر # اندازه بگذارید", en: "Use # sizes or fewer" },
+  "admin.size.label": { fa: "نام هر اندازه را بنویسید", en: "Give every size a name" },
+  "admin.size.sku": { fa: "برای هر اندازه کد انبار بنویسید", en: "Give every size a SKU" },
+  "admin.size.twice": { fa: "کد انبار هر اندازه باید با بقیه فرق داشته باشد", en: "Each SKU can only be used once" },
+  "admin.size.taken": { fa: "یکی از این کدها مال محصول دیگری است", en: "One of these SKUs belongs to another product" },
+  "admin.size.stock": { fa: "موجودی هر اندازه را با عدد بنویسید", en: "Enter the stock of every size as a whole number" },
+  "admin.size.price": {
+    fa: "برای فروش، دست‌کم یک اندازه باید قیمت داشته باشد. یا وضعیت را «پنهان» کنید",
+    en: "To go on sale, at least one size needs a price. Or set the status to hidden",
+  },
+  "admin.ingredients": { fa: "دست‌کم یک مادهٔ لازم بنویسید", en: "Add at least one ingredient" },
+  "admin.steps": { fa: "دست‌کم یک مرحله بنویسید", en: "Add at least one step" },
+  "admin.failed": { fa: "نشد. صفحه را تازه کنید و دوباره امتحان کنید.", en: "That didn't work. Reload the page and try again." },
+  "admin.gone": { fa: "این دیگر وجود ندارد. شاید در این فاصله حذف شده باشد.", en: "This no longer exists. It may have been deleted in the meantime." },
+  "admin.unchanged": { fa: "چیزی عوض نشده بود", en: "Nothing had changed" },
+  "admin.product.saved": { fa: "محصول ذخیره شد", en: "Product saved" },
+  "admin.product.deleted": { fa: "محصول حذف شد", en: "Product deleted" },
+  "admin.article.saved": { fa: "یادداشت ذخیره شد", en: "Article saved" },
+  "admin.article.deleted": { fa: "یادداشت حذف شد", en: "Article deleted" },
+  "admin.recipe.saved": { fa: "دستور ذخیره شد", en: "Recipe saved" },
+  "admin.recipe.deleted": { fa: "دستور حذف شد", en: "Recipe deleted" },
+  "admin.category.saved": { fa: "دسته ذخیره شد", en: "Category saved" },
+  "admin.category.deleted": { fa: "دسته حذف شد", en: "Category deleted" },
+  "admin.category.used": { fa: "اول محصولاتش را به دستهٔ دیگری ببرید", en: "Move its products to another category first" },
+  "admin.stock.saved": { fa: "موجودی # اندازه ذخیره شد", en: "Stock saved for # sizes" },
+  "admin.stock.saved.one": { fa: "موجودی یک اندازه ذخیره شد", en: "Stock saved for 1 size" },
+  "admin.order.saved": { fa: "وضعیت سفارش عوض شد", en: "Order updated" },
+  "admin.order.short": { fa: "موجودی برای بازگرداندن این سفارش کافی نیست", en: "There isn't enough in stock to reopen this order" },
+  "admin.review.approved": { fa: "نظر منتشر شد", en: "Review approved" },
+  "admin.review.rejected": { fa: "نظر رد شد", en: "Review rejected" },
+  "admin.message.done": { fa: "به رسیدگی‌شده‌ها رفت", en: "Marked as done" },
+  "admin.message.new": { fa: "دوباره جزو تازه‌هاست", en: "Marked as new" },
+  "admin.message.deleted": { fa: "پیام حذف شد", en: "Message deleted" },
+  "admin.subscriber.deleted": { fa: "نشانی از فهرست حذف شد", en: "Address removed" },
+  "admin.settings.saved": { fa: "تنظیمات ذخیره شد", en: "Settings saved" },
+  "admin.upload.need": { fa: "یک تصویر انتخاب کنید", en: "Choose an image" },
+  "admin.upload.big": { fa: "این تصویر از # مگابایت بزرگ‌تر است. کوچک‌ترش را بفرستید.", en: "That image is over # MB. Export a smaller one and try again." },
+  "admin.upload.type": { fa: "فقط JPEG، PNG یا WebP.", en: "Use a JPEG, PNG or WebP image." },
+  "admin.upload.failed": { fa: "بارگذاری نشد. دوباره امتحان کنید.", en: "The upload failed. Try again." },
+};
+
+export function say(lang: Lang, key: string | undefined) {
+  if (!key) return "";
+  const [name, n] = key.split("|");
+  return messages[name]?.[lang].replace("#", n ? number(lang, Number(n)) : "") ?? key;
+}

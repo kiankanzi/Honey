@@ -1,13 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { refreshCart } from "@/lib/actions/cart";
+import { refreshCart, type CartNote } from "@/lib/actions/cart";
 import { cart, useCart } from "@/lib/cart";
 
 /** Checks the saved cart against current prices and stock once, and again whenever asked. */
 export function useFreshCart() {
   const lines = useCart();
-  const [notes, setNotes] = useState<string[]>([]);
+  const [notes, setNotes] = useState<CartNote[]>([]);
   const [ready, setReady] = useState(false);
   const latest = useRef(lines);
   useEffect(() => {

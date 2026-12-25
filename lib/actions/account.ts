@@ -5,11 +5,13 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser, endAllSessions, endSession, safeNext, startSession } from "@/lib/auth";
 import { db, isReadOnly, READ_ONLY_MESSAGE, users } from "@/lib/db";
+import { localPath } from "@/lib/i18n";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { clientIp, withinLimit } from "@/lib/rate-limit";
 import {
   addressSchema,
   fieldErrors,
+  formLang,
   formValues,
   profileSchema,
   registerSchema,
@@ -17,9 +19,9 @@ import {
   type FormState,
 } from "@/lib/validation";
 
-const CHECK = "Check the fields marked below.";
-const SLOW_DOWN = "Too many attempts. Wait 15 minutes, then try again.";
-const EXPIRED = "You've been signed out. Sign in again to save this.";
+const CHECK = "check";
+const SLOW_DOWN = "slow.attempts";
+const EXPIRED = "expired";
 
 export async function register(_: FormState, data: FormData): Promise<FormState> {
   const at = Date.now();
@@ -29,7 +31,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
   if (!parsed.success) return { at, values, errors: fieldErrors(parsed.error), message: CHECK };
   if (isReadOnly()) return { at, values, message: READ_ONLY_MESSAGE };
   if (!(await withinLimit(`register:${await clientIp()}`, 10, 3600)))
-    return { at, values, message: "Too many accounts created from here. Try again in an hour." };
+    return { at, values, message: "slow.accounts" };
 
   const { name, email, password } = parsed.data;
   const [user] = await db()
@@ -38,10 +40,10 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
     .onConflictDoNothing()
     .returning({ id: users.id });
   if (!user)
-    return { at, values, errors: { email: "This email already has an account. Sign in instead." }, message: CHECK };
+    return { at, values, errors: { email: "email.taken" }, message: CHECK };
 
   await startSession(user.id);
-  redirect(safeNext(data.get("next")));
+  redirect(safeNext(data.get("next"), localPath(formLang(data), "/account")));
 }
 
 export async function signIn(_: FormState, data: FormData): Promise<FormState> {
@@ -61,15 +63,15 @@ export async function signIn(_: FormState, data: FormData): Promise<FormState> {
 
   const [user] = await db().select().from(users).where(eq(users.email, email));
   if (!(await verifyPassword(password, user?.passwordHash ?? null)))
-    return { at, values, message: "That email and password don't match. Check both and try again." };
+    return { at, values, message: "no-match" };
 
   await startSession(user.id);
-  redirect(safeNext(data.get("next"), user.role === "admin" ? "/admin" : "/account"));
+  redirect(safeNext(data.get("next"), localPath(formLang(data), user.role === "admin" ? "/admin" : "/account")));
 }
 
-export async function signOut() {
+export async function signOut(data: FormData) {
   await endSession();
-  redirect("/");
+  redirect(localPath(formLang(data), "/"));
 }
 
 export async function updateProfile(_: FormState, data: FormData): Promise<FormState> {
@@ -85,7 +87,7 @@ export async function updateProfile(_: FormState, data: FormData): Promise<FormS
     .set({ name: parsed.data.name, phone: parsed.data.phone || null })
     .where(eq(users.id, user.id));
   refresh();
-  return { ok: true, at, values, message: "Details saved" };
+  return { ok: true, at, values, message: "saved.details" };
 }
 
 export async function updateAddress(_: FormState, data: FormData): Promise<FormState> {
@@ -97,7 +99,7 @@ export async function updateAddress(_: FormState, data: FormData): Promise<FormS
   if (!parsed.success) return { at, values, errors: fieldErrors(parsed.error), message: CHECK };
   if (isReadOnly()) return { at, values, message: READ_ONLY_MESSAGE };
   await db().update(users).set({ address: parsed.data }).where(eq(users.id, user.id));
-  return { ok: true, at, values, message: "Address saved" };
+  return { ok: true, at, values, message: "saved.address" };
 }
 
 export async function changePassword(_: FormState, data: FormData): Promise<FormState> {
@@ -110,12 +112,12 @@ export async function changePassword(_: FormState, data: FormData): Promise<Form
   if (!(await withinLimit(`password:${user.id}`, 8, 900))) return { at, message: SLOW_DOWN };
   const [row] = await db().select({ hash: users.passwordHash }).from(users).where(eq(users.id, user.id));
   if (!(await verifyPassword(String(data.get("current") ?? ""), row.hash)))
-    return { at, errors: { current: "That isn't your current password" }, message: CHECK };
+    return { at, errors: { current: "wrong.current" }, message: CHECK };
   await db()
     .update(users)
     .set({ passwordHash: await hashPassword(next.data) })
     .where(eq(users.id, user.id));
   await endAllSessions(user.id);
   await startSession(user.id);
-  return { ok: true, at, message: "Password changed. Other devices have been signed out." };
+  return { ok: true, at, message: "saved.password" };
 }

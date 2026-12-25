@@ -16,6 +16,8 @@ import {
   variants,
   type OrderStatus,
 } from "@/lib/db";
+import { latinDigits } from "@/lib/i18n";
+import { fold, wordsOf } from "@/lib/search";
 
 /* Read straight from the database, so the admin never shows a cached number. */
 
@@ -23,18 +25,19 @@ export const PAGE_SIZE = 30;
 export const LOW_STOCK = 10;
 const paidStatuses: OrderStatus[] = ["paid", "packed", "shipped", "delivered"];
 
-const contains = (q: string) => `%${q.replace(/[%_]/g, "")}%`;
+const contains = (q: string) => `%${latinDigits(q).replace(/[%_]/g, "")}%`;
 
 export async function getOverview() {
   const since = new Date(Date.now() - 30 * 86_400_000);
-  const [byStatus, [sales], low, [pending], [unread], recent] = await Promise.all([
+  const [byStatus, sales, low, [pending], [unread], recent] = await Promise.all([
     db().select({ status: orders.status, n: count() }).from(orders).groupBy(orders.status),
     db()
-      .select({ cents: sum(orders.totalCents).mapWith(Number), n: count() })
+      .select({ currency: orders.currency, amount: sum(orders.total).mapWith(Number), n: count() })
       .from(orders)
-      .where(and(inArray(orders.status, paidStatuses), gte(orders.createdAt, since))),
+      .where(and(inArray(orders.status, paidStatuses), gte(orders.createdAt, since)))
+      .groupBy(orders.currency),
     db()
-      .select({ id: variants.id, label: variants.label, stock: variants.stock, name: products.name, productId: products.id })
+      .select({ id: variants.id, label: variants.label, labelFa: variants.labelFa, stock: variants.stock, name: products.name, fa: products.fa, productId: products.id })
       .from(variants)
       .innerJoin(products, eq(products.id, variants.productId))
       .where(and(lte(variants.stock, LOW_STOCK), eq(products.status, "active")))
@@ -48,8 +51,8 @@ export async function getOverview() {
     awaiting: n("awaiting_payment"),
     toPack: n("paid"),
     toShip: n("packed"),
-    salesCents: sales.cents ?? 0,
-    salesCount: sales.n,
+    /** Orders from before the shop sold in toman are in dollars, so there can be two sums. */
+    sales: sales.sort((a) => (a.currency === "IRT" ? -1 : 1)),
     low,
     pendingReviews: pending.n,
     unread: unread.n,
@@ -58,18 +61,25 @@ export async function getOverview() {
 }
 
 export async function listProducts(q = "") {
-  const rows = await db()
-    .select({ product: products, category: categories.name })
-    .from(products)
-    .leftJoin(categories, eq(categories.id, products.categoryId))
-    .where(q ? like(products.name, contains(q)) : undefined)
-    .orderBy(asc(products.rank), asc(products.name));
-  const sizes = await db().select().from(variants).orderBy(asc(variants.position));
-  return rows.map(({ product, category }) => ({
-    ...product,
-    category: category ?? "None",
-    variants: sizes.filter((v) => v.productId === product.id),
-  }));
+  const [rows, sizes] = await Promise.all([
+    db()
+      .select({ product: products, category: categories })
+      .from(products)
+      .leftJoin(categories, eq(categories.id, products.categoryId))
+      .orderBy(asc(products.rank), asc(products.name)),
+    db().select().from(variants).orderBy(asc(variants.position)),
+  ]);
+  const words = wordsOf(q);
+  return rows
+    .filter(({ product: p }) => {
+      const text = fold(`${p.name} ${p.fa?.name ?? ""}`);
+      return words.every((w) => text.includes(w));
+    })
+    .map(({ product, category }) => ({
+      ...product,
+      category,
+      variants: sizes.filter((v) => v.productId === product.id),
+    }));
 }
 
 export async function getProductForEdit(id: string) {
@@ -92,9 +102,12 @@ export async function listInventory() {
     .select({
       id: variants.id,
       label: variants.label,
+      labelFa: variants.labelFa,
       sku: variants.sku,
       stock: variants.stock,
+      price: variants.priceToman,
       name: products.name,
+      fa: products.fa,
       productId: products.id,
       status: products.status,
     })
@@ -123,6 +136,9 @@ export async function getOrderForAdmin(id: string) {
   return { ...order, items: await db().select().from(orderItems).where(eq(orderItems.orderId, id)) };
 }
 
+const paidIn = (currency: "IRT" | "USD") =>
+  sql<number>`coalesce(sum(case when ${and(inArray(orders.status, paidStatuses), eq(orders.currency, currency))} then ${orders.total} end), 0)`;
+
 export async function listCustomers({ q, page }: { q: string; page: number }) {
   const where = and(
     ne(users.role, "admin"),
@@ -136,7 +152,9 @@ export async function listCustomers({ q, page }: { q: string; page: number }) {
         email: users.email,
         createdAt: users.createdAt,
         orders: count(orders.id),
-        paidCents: sql<number>`coalesce(sum(case when ${inArray(orders.status, paidStatuses)} then ${orders.totalCents} end), 0)`,
+        paid: paidIn("IRT"),
+        /** Orders from before the shop sold in toman. */
+        paidUsd: paidIn("USD"),
       })
       .from(users)
       .leftJoin(orders, eq(orders.userId, users.id))
@@ -157,7 +175,7 @@ export const getRecipeForEdit = async (id: string) => (await db().select().from(
 
 export const listReviews = () =>
   db()
-    .select({ review: reviews, product: products.name, slug: products.slug, author: users.name })
+    .select({ review: reviews, product: { name: products.name, fa: products.fa, slug: products.slug }, author: users.name })
     .from(reviews)
     .leftJoin(products, eq(products.id, reviews.productId))
     .leftJoin(users, eq(users.id, reviews.userId))

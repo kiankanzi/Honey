@@ -15,9 +15,18 @@ const nextConfig: NextConfig = {
     // Admin image uploads are capped at 4 MB in lib/actions/admin-media.ts.
     serverActions: { bodySizeLimit: "5mb" },
   },
+  async rewrites() {
+    // Persian lives at the plain addresses: /shop is app/[lang]/shop with "fa" in it.
+    return [{ source: "/:path((?!(?:fa|en|_next|experience|images|media)(?:/|$)|.*\\.).*)", destination: "/fa/:path" }];
+  },
   async redirects() {
-    // The page was a plain HTML file at this address before.
-    return [{ source: "/experience/index.html", destination: "/experience", permanent: true }];
+    return [
+      // The page was a plain HTML file at this address before.
+      { source: "/experience/index.html", destination: "/experience", permanent: true },
+      // One address for each page.
+      { source: "/fa", destination: "/", permanent: true },
+      { source: "/fa/:path*", destination: "/:path*", permanent: true },
+    ];
   },
   async headers() {
     return [

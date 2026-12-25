@@ -9,13 +9,13 @@ export async function submitReview(_: FormState, data: FormData): Promise<FormSt
   const at = Date.now();
   const values = formValues(data);
   const user = await currentUser();
-  if (!user) return { at, values, message: "Sign in again to send your review." };
+  if (!user) return { at, values, message: "review.sign-in" };
   const parsed = reviewSchema.safeParse({ ...values, rating: values.rating ?? 0 });
-  if (!parsed.success) return { at, values, errors: fieldErrors(parsed.error), message: "Check the fields marked below." };
+  if (!parsed.success) return { at, values, errors: fieldErrors(parsed.error), message: "check" };
   if (isReadOnly()) return { at, values, message: READ_ONLY_MESSAGE };
   const productId = values.productId ?? "";
   if ((await getReviewStatus(user.id, productId)) !== "can-review")
-    return { at, values, message: "You can review a product once, after you've bought it." };
+    return { at, values, message: "review.once" };
   await db().insert(reviews).values({ ...parsed.data, productId, userId: user.id });
-  return { ok: true, at, message: "Thank you. We read each review before it goes up, usually within a day or two." };
+  return { ok: true, at, message: "review.sent" };
 }

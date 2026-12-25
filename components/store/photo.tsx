@@ -19,7 +19,7 @@ export function Photo({
       <span
         role={alt ? "img" : undefined}
         aria-label={alt || undefined}
-        className="absolute inset-0 grid place-items-center bg-ivory p-4 text-center text-sm text-olive-ink"
+        className="absolute inset-0 grid place-items-center bg-muted p-4 text-center text-sm text-muted-foreground"
       >
         {alt}
       </span>

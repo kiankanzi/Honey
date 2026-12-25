@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useWishlist, wishlist } from "@/lib/wishlist";
 import { cn } from "@/lib/utils";
+import { useTwo } from "./lang";
 
 export function WishlistButton({
   productId,
@@ -18,6 +19,7 @@ export function WishlistButton({
   withLabel?: boolean;
   className?: string;
 }) {
+  const t = useTwo();
   const saved = useWishlist().includes(productId);
   return (
     <Button
@@ -25,12 +27,12 @@ export function WishlistButton({
       variant="ghost"
       size={withLabel ? "default" : "icon"}
       aria-pressed={saved}
-      aria-label={withLabel ? undefined : `Save ${name} to your wishlist`}
+      aria-label={withLabel ? undefined : t(`نگه داشتن ${name} در پسندیده‌ها`, `Save ${name} to your wishlist`)}
       className={cn(withLabel && "-me-2 px-3", className)}
       onClick={() => {
         const now = wishlist.toggle(productId);
-        toast(now ? `Saved ${name}` : `Removed ${name} from your wishlist`, {
-          action: { label: "Undo", onClick: () => wishlist.toggle(productId) },
+        toast(now ? t(`${name} در پسندیده‌هاست`, `Saved ${name}`) : t(`${name} از پسندیده‌ها برداشته شد`, `Removed ${name} from your wishlist`), {
+          action: { label: t("برگردان", "Undo"), onClick: () => wishlist.toggle(productId) },
         });
       }}
     >
@@ -42,7 +44,7 @@ export function WishlistButton({
       >
         <Heart className={cn(saved && "fill-current")} strokeWidth={1.5} />
       </motion.span>
-      {withLabel && (saved ? "Saved" : "Save")}
+      {withLabel && (saved ? t("پسندیده شد", "Saved") : t("پسندیدن", "Save"))}
     </Button>
   );
 }

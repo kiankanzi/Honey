@@ -1,7 +1,9 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
+import { number } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { useLang, useTwo } from "./lang";
 
 export function Quantity({
   value,
@@ -16,6 +18,8 @@ export function Quantity({
   label: string;
   compact?: boolean;
 }) {
+  const lang = useLang();
+  const t = useTwo();
   const button = cn(
     "grid place-items-center transition-colors hover:bg-muted disabled:opacity-35 disabled:hover:bg-transparent",
     compact ? "size-10" : "h-full w-12",
@@ -24,18 +28,18 @@ export function Quantity({
     <div
       role="group"
       aria-label={label}
-      className={cn("inline-flex items-center rounded-full border border-input", compact ? "h-10" : "h-13")}
+      className={cn("inline-flex items-center rounded-full border border-input", compact ? "h-10" : "h-14")}
     >
       <button type="button" className={cn(button, "rounded-s-full")} disabled={value <= 1} onClick={() => onChange(value - 1)}>
         <Minus className="size-4" aria-hidden />
-        <span className="sr-only">One fewer</span>
+        <span className="sr-only">{t("یکی کمتر", "One fewer")}</span>
       </button>
-      <span aria-live="polite" className="w-8 text-center tabular-nums">
-        {value}
+      <span aria-live="polite" className="w-8 text-center font-medium tabular-nums">
+        {number(lang, value)}
       </span>
       <button type="button" className={cn(button, "rounded-e-full")} disabled={value >= max} onClick={() => onChange(value + 1)}>
         <Plus className="size-4" aria-hidden />
-        <span className="sr-only">One more</span>
+        <span className="sr-only">{t("یکی بیشتر", "One more")}</span>
       </button>
     </div>
   );

@@ -4,45 +4,49 @@ import { Star } from "lucide-react";
 import { useActionState, useState } from "react";
 import { submitReview } from "@/lib/actions/reviews";
 import type { FormState } from "@/lib/validation";
+import { number } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { Say, useLang, useTwo } from "./lang";
 import { FormNote, Submit, submitWith, TextField } from "./form";
 
-const words = ["", "Not for me", "Fine", "Good", "Very good", "Excellent"];
+const words = { fa: ["", "باب میلم نبود", "معمولی", "خوب", "خیلی خوب", "عالی"], en: ["", "Not for me", "Fine", "Good", "Very good", "Excellent"] };
 
 export function ReviewForm({ productId }: { productId: string }) {
+  const lang = useLang();
+  const t = useTwo();
   const [state, action, pending] = useActionState<FormState, FormData>(submitReview, {});
   const [rating, setRating] = useState(0);
   if (state.ok)
     return (
-      <p role="status" className="mt-8 border-t pt-6 text-lg">
-        {state.message}
+      <p role="status" className="mt-8 text-lg">
+        <Say>{state.message}</Say>
       </p>
     );
   return (
-    <form action={action} onSubmit={submitWith(action)} noValidate className="mt-8 grid max-w-xl gap-5 border-t pt-8">
-      <h3 className="text-d4">Write a review</h3>
+    <form action={action} onSubmit={submitWith(action)} noValidate className="mt-10 grid max-w-xl gap-5">
+      <h3 className="text-d4">{t("نظرتان را بنویسید", "Write a review")}</h3>
       <FormNote state={state} />
       <input type="hidden" name="productId" value={productId} />
       <fieldset>
-        <legend className="mb-1 text-[0.9375rem] font-medium">Rating</legend>
+        <legend className="mb-1 text-[0.9375rem] font-medium">{t("امتیاز", "Rating")}</legend>
         <div className="flex items-center gap-1">
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className="cursor-pointer rounded-sm p-1.5 has-focus-visible:outline-2 has-focus-visible:outline-ring">
               <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
-              <Star aria-hidden className={cn("size-6 text-gold", n <= rating && "fill-gold")} strokeWidth={1.5} />
-              <span className="sr-only">{`${n} out of 5, ${words[n]}`}</span>
+              <Star aria-hidden className={cn("size-6 text-honey", n <= rating && "fill-honey")} strokeWidth={1.5} />
+              <span className="sr-only">{t(`${number(lang, n)} از ۵، ${words.fa[n]}`, `${n} out of 5, ${words.en[n]}`)}</span>
             </label>
           ))}
           <span aria-hidden className="ms-2 text-sm text-muted-foreground">
-            {words[rating]}
+            {words[lang][rating]}
           </span>
         </div>
-        {state.errors?.rating && <p className="mt-1 text-sm text-destructive">{state.errors.rating}</p>}
+        {state.errors?.rating && <p className="mt-1 text-sm text-destructive"><Say>{state.errors.rating}</Say></p>}
       </fieldset>
-      <TextField name="title" label="Title" state={state} maxLength={80} />
-      <TextField name="body" label="Your review" state={state} multiline maxLength={1500} />
-      <Submit pending={pending} busy="Sending" className="justify-self-start">
-        Send review
+      <TextField name="title" label={t("عنوان", "Title")} state={state} maxLength={80} />
+      <TextField name="body" label={t("نظر شما", "Your review")} state={state} multiline maxLength={1500} />
+      <Submit pending={pending} busy={t("در حال فرستادن", "Sending")} className="justify-self-start">
+        {t("فرستادن نظر", "Send review")}
       </Submit>
     </form>
   );

@@ -1,24 +1,42 @@
-import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { Link } from "./lang";
 import { Photo } from "./photo";
 
 export type Collection = { href: string; name: string; line: string; image: string };
 
-/** Six ways into the shop, in a row you can take in at once. */
+/*
+ * Six pictures laid out by hand, the way you'd put prints down on a table. Each has its own size,
+ * shape and height, and the names sit where there's room for them.
+ */
+const spots = [
+  { at: "col-span-7 lg:col-span-4", shape: "aspect-[0.92] pebble-3" },
+  { at: "col-span-5 mt-16 lg:col-span-3 lg:mt-28", shape: "aspect-square rounded-full" },
+  { at: "col-span-5 -mt-6 lg:col-span-5 lg:mt-4", shape: "aspect-[0.9] pebble lg:aspect-[1.3]" },
+  { at: "col-span-7 mt-4 lg:col-span-5 lg:-mt-2", shape: "aspect-[1.18] pebble-2 lg:aspect-[1.36]" },
+  { at: "col-span-7 lg:col-span-4 lg:mt-14", shape: "aspect-[1.1] pebble-4" },
+  { at: "col-span-5 mt-10 lg:col-span-3 lg:-mt-6", shape: "aspect-[0.92] pebble-3 lg:aspect-[0.86]" },
+];
+
+/** Six ways into the shop. */
 export function CollectionIndex({ items, className }: { items: Collection[]; className?: string }) {
   return (
-    <ul className={cn("no-scrollbar -mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-6 md:gap-4 md:overflow-visible md:px-0 lg:gap-6", className)}>
-      {items.map((item) => (
-        <li key={item.href} className="w-[34vw] max-w-40 shrink-0 snap-start md:w-auto md:max-w-none">
-          <Link href={item.href} className="group block">
-            <span className="jar-shape relative block aspect-square overflow-hidden bg-ivory">
-              <Photo src={item.image} alt="" sizes="(min-width: 768px) 14rem, 34vw" className="transition-transform duration-600 ease-settle group-hover:scale-[1.04]" />
-            </span>
-            <span className="mt-3 block font-heading text-[1.1875rem] leading-tight decoration-1 underline-offset-4 group-hover:underline">{item.name}</span>
-            <span className="mt-1 block text-[0.9375rem] text-muted-foreground">{item.line}</span>
-          </Link>
-        </li>
-      ))}
+    <ul className={cn("grid grid-cols-12 items-start gap-x-4 gap-y-8 md:gap-x-8 lg:gap-x-10 lg:gap-y-12", className)}>
+      {items.map((item, i) => {
+        const spot = spots[i % spots.length];
+        return (
+          <li key={item.href} className={spot.at}>
+            <Link href={item.href} className="group block">
+              <span data-reveal="fill" className={cn("relative block overflow-hidden bg-wax transition-[border-radius]! duration-1000! ease-settle group-hover:rounded-[50%]", spot.shape)}>
+                <Photo src={item.image} alt="" sizes="(min-width: 1024px) 32vw, 60vw" />
+              </span>
+              <span className="mt-4 block text-center">
+                <span className="heading block text-d4 md:text-d3">{item.name}</span>
+                <span className="block text-[0.9375rem] text-muted-foreground tabular-nums">{item.line}</span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

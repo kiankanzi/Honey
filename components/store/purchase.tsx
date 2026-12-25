@@ -3,7 +3,10 @@
 import { useId } from "react";
 import type { CardProduct } from "@/lib/card";
 import { perHundred } from "@/lib/format";
+import { number } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { AddButton } from "./add-button";
+import { useLang, useTwo } from "./lang";
 import { LivePrice } from "./price";
 import { Quantity } from "./quantity";
 import { Segment } from "./segment";
@@ -25,9 +28,10 @@ export function Sizes({
   size?: "sm" | "md" | "lg";
   className?: string;
 }) {
+  const t = useTwo();
   return (
     <Segment
-      aria-label={`Size of ${product.name}`}
+      aria-label={t(`اندازهٔ ${product.name}`, `Size of ${product.name}`)}
       size={size}
       value={value}
       onChange={onChange}
@@ -36,9 +40,40 @@ export function Sizes({
         value: v.id,
         label: v.label,
         disabled: v.stock <= 0,
-        name: v.stock <= 0 ? `${v.label}, sold out` : v.label,
+        name: v.stock <= 0 ? t(`${v.label}، تمام شده`, `${v.label}, sold out`) : v.label,
       }))}
     />
+  );
+}
+
+/** The same choice set as a line of words, for places where a control would be too much. */
+export function SizeWords({ product, value, onChange, className }: { product: CardProduct; value: string; onChange: (variantId: string) => void; className?: string }) {
+  const t = useTwo();
+  if (product.variants.length < 2) return <p className={cn("text-[0.9375rem] text-muted-foreground", className)}>{product.variants[0].label}</p>;
+  return (
+    <div role="group" aria-label={t(`اندازهٔ ${product.name}`, `Size of ${product.name}`)} className={cn("flex flex-wrap justify-center gap-x-1", className)}>
+      {product.variants.map((v) => {
+        const on = v.id === value;
+        const gone = v.stock <= 0;
+        return (
+          <button
+            key={v.id}
+            type="button"
+            aria-pressed={on}
+            disabled={gone}
+            aria-label={gone ? t(`${v.label}، تمام شده`, `${v.label}, sold out`) : undefined}
+            onClick={() => onChange(v.id)}
+            className={cn(
+              "rounded-full px-2.5 py-1.5 text-[0.9375rem] leading-tight whitespace-nowrap transition-colors duration-300",
+              on ? "bg-[color-mix(in_srgb,var(--foreground)_10%,transparent)] font-medium" : "text-muted-foreground hover:text-foreground",
+              gone && "line-through opacity-60",
+            )}
+          >
+            {v.label}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -59,17 +94,19 @@ export function Purchase({
   onAdded?: () => void;
 }) {
   const label = useId();
+  const lang = useLang();
+  const t = useTwo();
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const soldOut = variant.stock <= 0;
-  const per = perHundred(variant.priceCents, variant.label);
+  const per = perHundred(lang, variant.price, variant.grams);
 
   return (
     <div className="grid gap-5">
-      <div className="flex items-end justify-between gap-4">
-        <p className="font-heading text-[2.5rem] leading-none">
-          <LivePrice cents={variant.priceCents * qty} />
+      <div className="flex flex-wrap items-end justify-between gap-x-4">
+        <p className="heading text-[2.25rem] leading-tight">
+          <LivePrice toman={variant.price * qty} />
         </p>
-        {per && <p className="pb-0.5 text-[0.9375rem] text-muted-foreground tabular-nums">{per}</p>}
+        {per && <p className="pb-0.5 text-[0.9375rem] whitespace-nowrap text-muted-foreground tabular-nums">{per}</p>}
       </div>
 
       {product.variants.length > 1 ? (
@@ -85,23 +122,23 @@ export function Purchase({
         />
       ) : (
         <p className="text-base">
-          <span className="text-muted-foreground">Size</span> {variant.label}
+          <span className="text-muted-foreground">{t("اندازه:", "Size")}</span> {variant.label}
         </p>
       )}
 
       <div className="flex gap-2.5">
         {!soldOut && (
-          <Quantity value={qty} max={Math.min(variant.stock, 20)} onChange={onQty} label={`Quantity of ${product.name}`} />
+          <Quantity value={qty} max={Math.min(variant.stock, 20)} onChange={onQty} label={t(`تعداد ${product.name}`, `Quantity of ${product.name}`)} />
         )}
         <AddButton product={product} variantId={variant.id} qty={qty} className="min-w-0 flex-1 px-4" onAdded={onAdded} />
       </div>
-      <div className="flex items-center justify-between gap-4 border-t pt-3">
+      <div className="flex items-center justify-between gap-4">
         <p id={label} className="text-[0.9375rem] text-pretty text-muted-foreground" aria-live="polite">
           {soldOut
-            ? "Save it and check back. We restock as each batch is jarred."
+            ? t("بپسندیدش و بعداً سر بزنید. با هر برداشت دوباره پر می‌شود.", "Save it and check back. We restock as each batch is jarred.")
             : variant.stock <= 5
-              ? `Only ${variant.stock} left`
-              : "In stock, ready to pack"}
+              ? t(`فقط ${number(lang, variant.stock)} عدد مانده`, `Only ${variant.stock} left`)
+              : t("موجود و آمادهٔ بسته‌بندی", "In stock, ready to pack")}
         </p>
         <WishlistButton productId={product.id} name={product.name} withLabel />
       </div>

@@ -11,7 +11,7 @@ export function Segment({ className, ...props }: RubberSegmentProps & { "aria-la
       thumbColor="var(--primary)"
       textColor="var(--foreground)"
       activeTextColor="var(--primary-foreground)"
-      radius={12}
+      radius={22}
       inset={4}
       squash={0}
       className={cn("max-w-full", className)}

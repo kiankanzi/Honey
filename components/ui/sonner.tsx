@@ -30,12 +30,15 @@ const Toaster = ({ ...props }: ToasterProps) => {
           "--normal-bg": "var(--popover)",
           "--normal-text": "var(--popover-foreground)",
           "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
+          "--border-radius": "1.5rem",
+          fontFamily: "inherit",
         } as React.CSSProperties
       }
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          // Messages can be answered while a panel is open, which switches off the page behind it.
+          toast: "cn-toast pointer-events-auto! gap-3! px-5! py-3.5! text-[0.9375rem]! leading-normal!",
+          actionButton: "h-9! rounded-full! px-4! text-[0.9375rem]! font-medium!",
         },
       }}
       {...props}

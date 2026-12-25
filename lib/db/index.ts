@@ -9,7 +9,7 @@ export function db(): Db {
 }
 
 export const isReadOnly = () => dbMode() === "sample";
-export const READ_ONLY_MESSAGE =
-  "This copy of the shop is a preview without a database, so nothing can be saved here yet.";
+/** A key from lib/messages.ts. */
+export const READ_ONLY_MESSAGE = "readonly";
 
 export * from "./schema";

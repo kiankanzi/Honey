@@ -4,7 +4,7 @@ import { db, isReadOnly, messages, READ_ONLY_MESSAGE, subscribers } from "@/lib/
 import { clientIp, withinLimit } from "@/lib/rate-limit";
 import { contactSchema, email, fieldErrors, formValues, type FormState } from "@/lib/validation";
 
-const TOO_MANY = "That's a lot of messages in a short time. Try again in an hour.";
+const TOO_MANY = "slow.messages";
 
 export async function subscribe(_: FormState, data: FormData): Promise<FormState> {
   const at = Date.now();
@@ -18,7 +18,7 @@ export async function subscribe(_: FormState, data: FormData): Promise<FormState
   if (!(await withinLimit(`news:${await clientIp()}`, 10, 3600))) return { at, values, message: TOO_MANY };
   await db().insert(subscribers).values({ email: parsed.data }).onConflictDoNothing();
   // The same answer whether or not the address was already on the list.
-  return { ok: true, at, message: "You're on the list. We'll write when there's something worth saying." };
+  return { ok: true, at, message: "subscribed" };
 }
 
 export async function sendMessage(_: FormState, data: FormData): Promise<FormState> {
@@ -28,7 +28,7 @@ export async function sendMessage(_: FormState, data: FormData): Promise<FormSta
   if (data.get("website")) return { ok: true, at };
   const parsed = contactSchema.safeParse(values);
   if (!parsed.success)
-    return { at, values, errors: fieldErrors(parsed.error), message: "Check the fields marked below." };
+    return { at, values, errors: fieldErrors(parsed.error), message: "check" };
   if (isReadOnly()) return { at, values, message: READ_ONLY_MESSAGE };
   if (!(await withinLimit(`contact:${await clientIp()}`, 5, 3600))) return { at, values, message: TOO_MANY };
   await db().insert(messages).values(parsed.data);

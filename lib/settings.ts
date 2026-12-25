@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { latinDigits, type Both } from "./i18n";
 
 /** Shop settings an administrator can change without a deploy. */
 export const defaultSettings = {
@@ -6,9 +7,10 @@ export const defaultSettings = {
   instagram: "",
   pinterest: "",
   facebook: "",
-  standardCents: 600,
-  expressCents: 1400,
-  freeOverCents: 6000,
+  /** Whole toman. The keys that ended in "Cents" were dollars and aren't read any more. */
+  standard: 65_000,
+  express: 140_000,
+  freeOver: 2_000_000,
   /** The line in the footer that says the catalogue is a sample. Turn off when the shop opens. */
   sampleNotice: true,
 };
@@ -17,36 +19,39 @@ export type Settings = typeof defaultSettings;
 const link = z
   .string()
   .trim()
-  .refine((v) => v === "" || /^https:\/\/[^\s]+\.[^\s]+$/.test(v), "Use a full address starting with https://");
-const dollars = z.coerce.number("Enter an amount").min(0, "Enter 0 or more").max(1000, "That looks too high");
+  .refine((v) => v === "" || /^https:\/\/[^\s]+\.[^\s]+$/.test(v), "admin.link");
+const toman = z
+  .string()
+  .transform((v) => Number(latinDigits(v).replace(/[,٬،\s]/g, "")))
+  .refine((v) => Number.isInteger(v) && v >= 0 && v <= 100_000_000, "admin.toman");
 
 export const settingsSchema = z.object({
-  contactEmail: z.email("Enter a valid email address"),
+  contactEmail: z.email("bad.email"),
   instagram: link,
   pinterest: link,
   facebook: link,
-  standard: dollars,
-  express: dollars,
-  freeOver: dollars,
+  standard: toman,
+  express: toman,
+  freeOver: toman,
   sampleNotice: z.literal("on").optional(),
 });
 
 export type ShippingMethod = "standard" | "express";
 
-export function shippingOptions(s: Settings, subtotalCents: number) {
-  const free = s.freeOverCents > 0 && subtotalCents >= s.freeOverCents;
+export function shippingOptions(s: Settings, subtotal: number) {
+  const free = s.freeOver > 0 && subtotal >= s.freeOver;
   return [
     {
       id: "standard" as const,
-      label: "Standard",
-      detail: "3 to 5 working days once dispatched",
-      cents: free ? 0 : s.standardCents,
+      label: { fa: "ارسال معمولی", en: "Standard" } satisfies Both,
+      detail: { fa: "۳ تا ۵ روز کاری بعد از تحویل به پست", en: "3 to 5 working days once dispatched" } satisfies Both,
+      cost: free ? 0 : s.standard,
     },
     {
       id: "express" as const,
-      label: "Express",
-      detail: "1 to 2 working days once dispatched",
-      cents: s.expressCents,
+      label: { fa: "ارسال سریع", en: "Express" } satisfies Both,
+      detail: { fa: "۱ تا ۲ روز کاری بعد از تحویل به پست", en: "1 to 2 working days once dispatched" } satisfies Both,
+      cost: s.express,
     },
   ];
 }

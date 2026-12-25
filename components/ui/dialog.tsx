@@ -4,6 +4,7 @@ import * as React from "react"
 import { cn } from "cn"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
+import { useLang } from "@/components/store/lang"
 import { Button } from "@/components/ui/button"
 import { XIcon } from "lucide-react"
 
@@ -39,7 +40,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "fixed inset-0 isolate z-50 bg-charcoal/45 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        "fixed inset-0 isolate z-50 bg-night/45 duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
         className
       )}
       {...props}
@@ -55,6 +56,7 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  const lang = useLang();
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -65,18 +67,23 @@ function DialogContent({
           className
         )}
         {...props}
+        onInteractOutside={(e) => {
+          // Pressing "Undo" in a message is not a press beside the panel.
+          if ((e.detail.originalEvent.target as Element | null)?.closest?.("[data-sonner-toaster]")) e.preventDefault()
+          else props.onInteractOutside?.(e)
+        }}
       >
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
             <Button
               variant="ghost"
-              className="absolute top-2 right-2"
+              className="absolute top-2 end-2"
               size="icon-sm"
             >
               <XIcon
               />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{lang === "fa" ? "بستن" : "Close"}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -130,7 +137,7 @@ function DialogTitle({
     <DialogPrimitive.Title
       data-slot="dialog-title"
       className={cn(
-        "font-heading leading-tight",
+        "heading leading-tight",
         className
       )}
       {...props}

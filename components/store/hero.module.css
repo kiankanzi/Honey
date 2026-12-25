@@ -1,0 +1,233 @@
+/*
+ * The word, the honey and the bowl are one drawing, so everything is measured from the same units.
+ * `--line` is where the letters stand, and the honey starts from the stroke that sits on it.
+ */
+.hero {
+  --size: 33.4vw;
+  --edge: 5.5vw;
+  --line: calc(var(--header-h) + 0.5rem + var(--size) * 0.76);
+  --thread: 41vw;
+  --height: max(calc(100svh - var(--dock-h)), 184vw);
+  /* The photo, held by its bottom edge. */
+  --photo-h: max(217vw, var(--height) * 1.12);
+  --photo-w: calc(var(--photo-h) * 0.5714);
+  --photo-x: calc(var(--thread) - var(--photo-w) * 0.5013);
+  --photo-y: calc(var(--height) - var(--photo-h) * 0.905);
+  --strip-x: 0.45573;
+  --strip-w: 0.0944;
+  --strip-y: 0;
+  --strip-h: 0.68452;
+  /* The stroke between the letters, for the opening. */
+  --bar: calc(100vw - var(--edge) * 2 - var(--size) * 2.174);
+  position: relative;
+  height: var(--height);
+  margin-top: calc(var(--header-h) * -1);
+  overflow: hidden;
+  background: #dcc3a0;
+  /* Cut along a curve, so the honey below can run out from under the photo. */
+  --cut: clamp(2.75rem, 8vw, 7.5rem);
+  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M0 0H1440V34C1130 18 890 102 600 114C340 124 150 92 0 52Z'/%3E%3C/svg%3E");
+  mask-position: top, bottom;
+  mask-size:
+    100% calc(100% - var(--cut) + 1px),
+    100% var(--cut);
+  mask-repeat: no-repeat;
+  z-index: 2;
+}
+.hero:lang(en) {
+  mask-image: linear-gradient(#000 0 0), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 120' preserveAspectRatio='none'%3E%3Cpath d='M1440 0H0V34C310 18 550 102 840 114C1100 124 1290 92 1440 52Z'/%3E%3C/svg%3E");
+}
+.hero:lang(en) {
+  --line: 0px;
+  /* Clear of the logo, with the photo still reaching the far edge. */
+  --thread: 36vw;
+  --photo-h: max(227vw, var(--height) * 1.12);
+}
+
+.photo {
+  position: absolute;
+  left: var(--photo-x);
+  top: var(--photo-y);
+  width: var(--photo-w);
+  height: var(--photo-h);
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* The honey, cut off where the letter covers it. */
+.fall {
+  position: absolute;
+  inset: var(--line) 0 0;
+  overflow: hidden;
+}
+.strip {
+  position: absolute;
+  left: calc(var(--photo-x) + var(--photo-w) * var(--strip-x));
+  top: calc(var(--photo-y) + var(--photo-h) * var(--strip-y) - var(--line));
+  width: calc(var(--photo-w) * var(--strip-w));
+  height: calc(var(--photo-h) * var(--strip-h));
+}
+.strip img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+/* Where the thread leaves the letter it's still wide. Only the tall photo needs help with that. */
+.lip {
+  position: absolute;
+  left: var(--thread);
+  top: -1px;
+  width: 8vw;
+  translate: -50% 0;
+}
+/* Light running down the honey, now and then. */
+.gleam {
+  position: absolute;
+  left: var(--thread);
+  top: 0;
+  width: max(2px, 0.5vw);
+  height: 34%;
+  translate: -50% 0;
+  background: linear-gradient(transparent, rgb(255 246 214 / 0.75), transparent);
+}
+.word {
+  position: absolute;
+  inset-inline: var(--edge);
+  top: calc(var(--line) - var(--size) * 0.88);
+  font-size: var(--size);
+  color: #33200f;
+}
+.mirror {
+  position: absolute;
+  inset: 0;
+}
+:lang(en) .mirror {
+  scale: -1 1;
+}
+
+.text {
+  position: absolute;
+  z-index: 10;
+  top: calc(var(--line) + 1.25rem);
+  inset-inline-start: var(--edge);
+  width: 47vw;
+}
+.text:lang(en) {
+  top: calc(var(--header-h) + 1.5rem);
+  width: 52vw;
+}
+
+@media (width >= 40rem) {
+  .hero {
+    --size: 20.6vw;
+    --edge: 5.2vw;
+    --line: calc(var(--header-h) + 1rem + var(--size) * 0.76);
+    --thread: 37.2vw;
+    --height: min(max(100svh, var(--line) + 41vw), var(--line) + 48vw);
+    --photo-w: 100vw;
+    --photo-h: 78.125vw;
+    --photo-x: 0px;
+    /* The thread is as wide as the stroke 750 px down a photo that is 2560 px wide. */
+    --photo-y: calc(var(--line) - 29.3vw);
+    --strip-x: 0.30469;
+    --strip-w: 0.13672;
+    --strip-y: 0.28;
+    --strip-h: 0.35;
+    --bar: calc(100vw - var(--edge) - 15.8vw - var(--size) * 2.174);
+  }
+  .hero:lang(en) {
+    --thread: 37.2vw;
+    --photo-h: 78.125vw;
+    --height: min(max(100svh, 46vw), 55vw);
+    --photo-y: -21.9vw;
+  }
+  .word {
+    left: 15.8vw;
+    right: var(--edge);
+  }
+  .lip {
+    display: none;
+  }
+  .gleam {
+    width: 0.7vw;
+    height: 22%;
+  }
+  .text {
+    top: calc(var(--line) + 3.4vw);
+    width: 44vw;
+  }
+  .text:lang(en) {
+    top: calc(var(--header-h) + 5vw);
+    width: 50vw;
+  }
+}
+
+/* The letter stretches, then the honey lets go of it. Once, on arrival. */
+@media (prefers-reduced-motion: no-preference) {
+  .word [data-part="stroke"] {
+    transform-origin: 100% 50%;
+    animation: stretch 1500ms cubic-bezier(0.3, 0, 0.1, 1) both;
+  }
+  .word [data-part="end"] {
+    animation: carry 1500ms cubic-bezier(0.3, 0, 0.1, 1) both;
+  }
+  .strip {
+    animation: fall 1100ms cubic-bezier(0.5, 0, 0.5, 1) 1000ms both;
+  }
+  .hero:lang(en) .strip {
+    animation-delay: 200ms;
+  }
+  .lip {
+    transform-origin: 50% 0;
+    animation: drop 700ms var(--ease-settle) 800ms both;
+  }
+  .gleam {
+    animation: gleam 5.5s cubic-bezier(0.4, 0, 0.7, 1) 2.6s infinite both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gleam {
+    display: none;
+  }
+}
+@keyframes stretch {
+  from {
+    transform: scaleX(0.04);
+  }
+}
+@keyframes carry {
+  from {
+    transform: translateX(calc(var(--bar) * 0.96));
+  }
+}
+@keyframes fall {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes drop {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes gleam {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    transform: translateY(190%);
+    opacity: 0;
+  }
+}

@@ -1,3 +1,5 @@
+import type { Both } from "./i18n";
+
 /** Photographs whose free licence asks for a visible credit. */
 export const freepikCredits = [
   { title: "Delicious honeycomb in white plate on jute textured", author: "magnific", href: "https://www.magnific.com/free-photo/delicious-honeycomb-white-plate-jute-textured_5234039.htm" },
@@ -10,3 +12,25 @@ export const freepikCredits = [
   { title: "Farm honeycomb pile", author: "magnific", href: "https://www.magnific.com/free-photo/farm-honeycomb-pile_4539864.htm" },
   { title: "Hives with bees", author: "fabrikasimf", href: "https://www.magnific.com/free-photo/hives-with-bees_20987696.htm" },
 ];
+
+/** Pictures made with an image generator. The jar labels in the product photos are drawn by us. */
+export const generated: Both<string[]> = {
+  fa: [
+    "ریختن عسل در کاسهٔ فیروزه‌ای، در دو اندازهٔ افقی و عمودی",
+    "سفرهٔ صبحانه با نان سنگک، پنیر، گردو، نعنا، چای و عسل",
+    "گردوی عسلی، زعفران، هل و لیمو روی کتان، در دو اندازهٔ افقی و عمودی",
+    "میز زمستانی با انار، خرمالو، گردو و شمع",
+    "نمای نزدیک از سطح عسل",
+    "جعبهٔ هدیه",
+    "شیشهٔ عصارهٔ بره‌موم",
+  ],
+  en: [
+    "Honey pouring into a turquoise bowl, in a wide and a tall version",
+    "A breakfast cloth with sangak bread, cheese, walnuts, mint, tea and honey",
+    "Honeyed walnuts, saffron, cardamom and lemon on linen, in a wide and a tall version",
+    "A winter table with pomegranates, persimmons, walnuts and candles",
+    "A close-up of the surface of honey",
+    "The gift box",
+    "The bottle of propolis extract",
+  ],
+};

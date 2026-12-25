@@ -6,6 +6,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { and, eq, gt, lt } from "drizzle-orm";
 import { db, sessions, users } from "./db";
+import { localPath, type Lang } from "./i18n";
 import { SIGNED_IN_COOKIE } from "./signed-in-cookie";
 
 const COOKIE = "hiven_session";
@@ -40,16 +41,16 @@ export const currentUser = cache(async (): Promise<SessionUser | null> => {
   return row ?? null;
 });
 
-export async function requireUser(next = "/account") {
+export async function requireUser(lang: Lang, next = "/account") {
   const user = await currentUser();
-  if (!user) redirect(`/sign-in?next=${encodeURIComponent(next)}`);
+  if (!user) redirect(`${localPath(lang, "/sign-in")}?next=${encodeURIComponent(localPath(lang, next))}`);
   return user;
 }
 
 /** Called by every admin page and every admin action, not only by the layout. */
-export async function requireAdmin() {
+export async function requireAdmin(lang: Lang = "fa") {
   const user = await currentUser();
-  if (!user) redirect("/sign-in?next=/admin");
+  if (!user) redirect(`${localPath(lang, "/sign-in")}?next=${localPath(lang, "/admin")}`);
   if (user.role !== "admin") notFound();
   return user;
 }

@@ -12,14 +12,21 @@ import {
   users,
   variants,
 } from "@/lib/db";
+import { gramsIn, sizeFa } from "@/lib/format";
+import { shortName } from "@/lib/honey";
+import { pick, type Lang } from "@/lib/i18n";
+import { fold } from "@/lib/search";
 import { defaultSettings, type Settings } from "@/lib/settings";
 import type { CategoryView, ProductView } from "@/lib/types";
 import { phase } from "./phase";
 
 /** Everything a visitor may see, best sellers first. */
-export const getCatalog = () => readCatalog(phase());
+export const getCatalog = (lang: Lang) => readCatalog(lang, phase());
 
-async function readCatalog(phase: string): Promise<ProductView[]> {
+/** A detail by any of the names it goes by, in the English table and the Persian one. */
+const detail = (specs: { label: string; value: string }[], names: RegExp) => specs.filter((s) => names.test(s.label)).map((s) => s.value).join(" ");
+
+async function readCatalog(lang: Lang, phase: string): Promise<ProductView[]> {
   "use cache";
   cacheTag("catalog", `catalog-${phase}`);
   cacheLife("hours");
@@ -30,7 +37,7 @@ async function readCatalog(phase: string): Promise<ProductView[]> {
       .from(products)
       .innerJoin(categories, eq(categories.id, products.categoryId))
       .where(eq(products.status, "active")),
-    db().select().from(variants).orderBy(asc(variants.position), asc(variants.priceCents)),
+    db().select().from(variants).orderBy(asc(variants.position), asc(variants.priceToman)),
     db()
       .select({
         productId: reviews.productId,
@@ -50,30 +57,40 @@ async function readCatalog(phase: string): Promise<ProductView[]> {
 
   return rows
     .map(({ product: p, category: c }) => {
-      const own = sizes.filter((v) => v.productId === p.id);
+      // A size without a price in toman isn't for sale yet.
+      const own = sizes.flatMap((v) => (v.productId === p.id && v.priceToman ? [{ ...v, price: v.priceToman }] : []));
       const rating = ratings.find((r) => r.productId === p.id);
+      const { fa } = p;
+      const names = { fa: fa?.name || p.name, en: p.name || fa?.name || "" };
+      const specs = lang === "fa" ? (fa?.specs.length ? fa.specs : p.specs) : p.specs.length ? p.specs : (fa?.specs ?? []);
+      const contents = lang === "fa" ? (fa?.contents.length ? fa.contents : p.contents) : p.contents.length ? p.contents : (fa?.contents ?? []);
+      const every = [...p.specs, ...(fa?.specs ?? [])];
       return {
         id: p.id,
         slug: p.slug,
-        name: p.name,
-        summary: p.summary,
-        description: p.description,
-        category: { slug: c.slug, name: c.name },
+        name: names[lang],
+        names,
+        short: shortName(names[lang]),
+        summary: pick(lang, fa?.summary, p.summary),
+        description: pick(lang, fa?.description, p.description),
+        category: { slug: c.slug, name: pick(lang, c.fa?.name, c.name) },
         pfund: p.pfund,
-        tasting: p.tasting,
-        origin: p.origin,
-        storage: p.storage,
-        specs: p.specs,
-        contents: p.contents,
-        images: p.images,
-        variants: own.map(({ id, label, sku, priceCents, stock }) => ({
-          id,
-          label,
-          sku,
-          priceCents,
-          stock,
+        tasting: pick(lang, fa?.tasting, p.tasting) || null,
+        origin: pick(lang, fa?.origin, p.origin),
+        storage: pick(lang, fa?.storage, p.storage),
+        specs,
+        contents,
+        images: p.images.map((image, i) => ({ src: image.src, alt: pick(lang, fa?.alts[i], image.alt) })),
+        variants: own.map((v) => ({
+          id: v.id,
+          label: lang === "fa" ? v.labelFa || sizeFa(v.label) || v.label : v.label,
+          labels: { fa: v.labelFa || sizeFa(v.label) || v.label, en: v.label },
+          sku: v.sku,
+          price: v.price,
+          grams: gramsIn(v.label),
+          stock: v.stock,
         })),
-        fromCents: Math.min(...own.map((v) => v.priceCents)),
+        from: Math.min(...own.map((v) => v.price)),
         inStock: own.some((v) => v.stock > 0),
         isSeasonal: p.isSeasonal,
         isSample: p.isSample,
@@ -81,6 +98,11 @@ async function readCatalog(phase: string): Promise<ProductView[]> {
         rank: p.rank,
         createdAt: p.createdAt.getTime(),
         rating: rating ? { average: rating.average, count: rating.count } : null,
+        words: {
+          all: fold([names.fa, names.en, p.summary, fa?.summary, p.description, fa?.description, c.name, c.fa?.name, p.tasting, fa?.tasting, ...p.contents, ...(fa?.contents ?? [])].join(" ")),
+          goodWith: fold(detail(every, /good with|همراه/i)),
+          texture: fold(detail(every, /texture|بافت/i)),
+        },
       };
     })
     .filter((p) => p.variants.length > 0)
@@ -88,40 +110,40 @@ async function readCatalog(phase: string): Promise<ProductView[]> {
 }
 
 /** What the cart may suggest: the smallest size of everything that's in stock, best sellers first. */
-export async function getExtras() {
-  return (await getCatalog()).flatMap((p) => {
+export async function getExtras(lang: Lang) {
+  return (await getCatalog(lang)).flatMap((p) => {
     const v = p.variants.find((x) => x.stock > 0);
     if (!v) return [];
-    return [{ variantId: v.id, slug: p.slug, name: p.name, label: v.label, priceCents: v.priceCents, stock: v.stock, image: p.images[0]?.src ?? "" }];
+    return [{ variantId: v.id, slug: p.slug, name: p.names, label: v.labels, price: v.price, stock: v.stock, image: p.images[0]?.src ?? "" }];
   });
 }
 
-export async function getProduct(slug: string) {
-  return (await getCatalog()).find((p) => p.slug === slug) ?? null;
+export async function getProduct(lang: Lang, slug: string) {
+  return (await getCatalog(lang)).find((p) => p.slug === slug) ?? null;
 }
 
-export async function getCategories(): Promise<CategoryView[]> {
+export async function getCategories(lang: Lang): Promise<CategoryView[]> {
   "use cache";
   cacheTag("catalog");
   cacheLife("hours");
   const [rows, catalog] = await Promise.all([
     db().select().from(categories).orderBy(asc(categories.position)),
-    getCatalog(),
+    getCatalog(lang),
   ]);
-  return rows.map(({ id, slug, name, description }) => ({
+  return rows.map(({ id, slug, name, description, fa }) => ({
     id,
     slug,
-    name,
-    description,
+    name: pick(lang, fa?.name, name),
+    description: pick(lang, fa?.description, description),
     count: catalog.filter((p) => p.category.slug === slug).length,
   }));
 }
 
 /** Same shelf first, then the nearest honeys by colour, then whatever sells. */
-export async function getRelated(product: ProductView, limit = 4) {
+export async function getRelated(lang: Lang, product: ProductView, limit = 4) {
   const distance = (p: ProductView) =>
     product.pfund != null && p.pfund != null ? Math.abs(p.pfund - product.pfund) : 200;
-  return (await getCatalog())
+  return (await getCatalog(lang))
     .filter((p) => p.id !== product.id)
     .sort(
       (a, b) =>

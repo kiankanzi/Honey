@@ -1,40 +1,44 @@
 "use client";
 
-import Link from "next/link";
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import SwipeRow from "@/components/reactbits/SwipeRow";
 import { cart, cartPanel, type CartLine } from "@/lib/cart";
 import { MAX_PER_LINE } from "@/lib/site";
+import { Link, useLang, useTwo } from "./lang";
 import { Photo } from "./photo";
 import { LivePrice } from "./price";
 import { Quantity } from "./quantity";
 
-/** Takes a line out and offers it straight back. */
-function remove({ qty, ...line }: CartLine) {
-  cart.remove(line.variantId);
-  toast(`Removed ${line.name}, ${line.label}`, { action: { label: "Undo", onClick: () => cart.add(line, qty) } });
-}
-
 /** Swipe a line away on a phone, or use its button. `surface` is the colour behind the list. */
 export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLine[]; surface?: string }) {
+  const lang = useLang();
+  const t = useTwo();
+  /** Takes a line out and offers it straight back. */
+  const remove = ({ qty, ...line }: CartLine) => {
+    cart.remove(line.variantId);
+    toast(t(`${line.name.fa} از سبد برداشته شد`, `Removed ${line.name.en}, ${line.label.en}`), {
+      action: { label: t("برگردان", "Undo"), onClick: () => cart.add(line, qty) },
+    });
+  };
   return (
-    <ul className="divide-y">
+    <ul className="grid grid-cols-[minmax(0,1fr)]">
       <AnimatePresence initial={false}>
         {lines.map((l) => (
           <motion.li key={l.variantId} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24 }} className="overflow-hidden">
             <SwipeRow
-              label={`${l.name}, ${l.label}`}
-              height={l.qty >= l.stock ? 158 : 134}
+              direction={lang === "fa" ? "right" : "left"}
+              label={t(`${l.name.fa}، ${l.label.fa}`, `${l.name.en}, ${l.label.en}`)}
+              height={l.qty >= l.stock ? 166 : 140}
               radius={0}
               rowColor={surface}
               drawerColor={surface}
               textColor="var(--foreground)"
-              actionColor="#9b3524"
+              actionColor="#a3301c"
               actionWidth={92}
               snapBounce={0}
-              actions={[{ id: "remove", label: "Remove", onSelect: () => remove(l) }]}
+              actions={[{ id: "remove", label: t("حذف", "Remove"), onSelect: () => remove(l) }]}
             >
               <div className="flex h-full w-full gap-4 py-4">
                 <Link
@@ -42,7 +46,7 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
                   onClick={() => cartPanel.set(false)}
                   tabIndex={-1}
                   aria-hidden
-                  className="relative aspect-4/5 h-[102px] shrink-0 overflow-hidden rounded-[10px_10px_20px_20px] bg-ivory"
+                  className="relative aspect-4/5 h-[102px] shrink-0 overflow-hidden rounded-[1.25rem_1.25rem_2.25rem_2.25rem] bg-muted"
                 >
                   <Photo src={l.image} alt="" sizes="82px" />
                 </Link>
@@ -50,14 +54,14 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <Link href={`/shop/${l.slug}`} onClick={() => cartPanel.set(false)} className="line-clamp-1 font-medium hover:underline">
-                        {l.name}
+                        {l.name[lang]}
                       </Link>
-                      <p className="text-sm text-muted-foreground">{l.label}</p>
+                      <p className="text-sm text-muted-foreground">{l.label[lang]}</p>
                     </div>
                     <button
                       type="button"
                       onClick={() => remove(l)}
-                      aria-label={`Remove ${l.name}, ${l.label}`}
+                      aria-label={t(`حذف ${l.name.fa}، ${l.label.fa}`, `Remove ${l.name.en}, ${l.label.en}`)}
                       className="-me-2 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                     >
                       <X className="size-4" />
@@ -69,11 +73,11 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
                       value={l.qty}
                       max={Math.min(l.stock, MAX_PER_LINE)}
                       onChange={(n) => cart.setQty(l.variantId, n)}
-                      label={`Quantity of ${l.name}, ${l.label}`}
+                      label={t(`تعداد ${l.name.fa}، ${l.label.fa}`, `Quantity of ${l.name.en}, ${l.label.en}`)}
                     />
-                    <LivePrice cents={l.priceCents * l.qty} />
+                    <LivePrice toman={l.price * l.qty} />
                   </div>
-                  {l.qty >= l.stock && <p className="mt-1.5 text-sm text-muted-foreground">That&rsquo;s all we have in stock.</p>}
+                  {l.qty >= l.stock && <p className="mt-1.5 text-sm text-muted-foreground">{t("همین تعداد را داریم.", "That’s all we have in stock.")}</p>}
                 </div>
               </div>
             </SwipeRow>

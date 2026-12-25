@@ -12,6 +12,7 @@ import {
 export type ImageRef = { src: string; alt: string };
 export type Spec = { label: string; value: string };
 export type IngredientGroup = { title: string; items: string[] };
+/** `region` is a province in Iran and a state in the United States, where the first orders went. */
 export type Address = {
   line1: string;
   line2?: string;
@@ -19,6 +20,34 @@ export type Address = {
   region: string;
   postcode: string;
   country: string;
+};
+
+/**
+ * The Persian text of a row. Persian is the shop's first language and the other text columns hold
+ * English. Whichever one is empty is shown in the other language, see lib/data/pick.ts.
+ */
+export type CategoryFa = { name: string; description: string };
+export type ProductFa = {
+  name: string;
+  summary: string;
+  description: string;
+  tasting: string;
+  origin: string;
+  storage: string;
+  specs: Spec[];
+  contents: string[];
+  /** Descriptions of the pictures, in the same order as `images`. */
+  alts: string[];
+};
+export type ArticleFa = { title: string; excerpt: string; body: string; alt: string };
+export type RecipeFa = {
+  title: string;
+  excerpt: string;
+  serves: string;
+  ingredients: IngredientGroup[];
+  steps: string[];
+  note: string;
+  alt: string;
 };
 
 const id = () =>
@@ -69,6 +98,7 @@ export const categories = sqliteTable("categories", {
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
   position: integer("position").notNull().default(0),
+  fa: text("fa", { mode: "json" }).$type<CategoryFa>(),
 });
 
 export const products = sqliteTable(
@@ -88,6 +118,7 @@ export const products = sqliteTable(
     specs: text("specs", { mode: "json" }).$type<Spec[]>().notNull().default([]),
     contents: text("contents", { mode: "json" }).$type<string[]>().notNull().default([]),
     images: text("images", { mode: "json" }).$type<ImageRef[]>().notNull().default([]),
+    fa: text("fa", { mode: "json" }).$type<ProductFa>(),
     status: text("status", { enum: ["active", "draft"] }).notNull().default("active"),
     /** Shop-set order for "popularity" until there are enough sales to rank by. */
     rank: integer("rank").notNull().default(100),
@@ -108,7 +139,12 @@ export const variants = sqliteTable(
     productId: text("product_id").notNull(),
     label: text("label").notNull(),
     sku: text("sku").notNull().unique(),
+    /** The dollar price from before the shop sold in toman. Kept for older copies of the site. */
     priceCents: integer("price_cents").notNull(),
+    /** A size without a price in toman isn't sold. */
+    priceToman: integer("price_toman"),
+    /** Only for sizes that aren't a weight or a volume. "250 g" is translated on its own. */
+    labelFa: text("label_fa"),
     stock: integer("stock").notNull().default(0),
     position: integer("position").notNull().default(0),
   },
@@ -168,9 +204,11 @@ export const orders = sqliteTable(
     address: text("address", { mode: "json" }).$type<Address>().notNull(),
     note: text("note"),
     shippingMethod: text("shipping_method").notNull(),
-    subtotalCents: integer("subtotal_cents").notNull(),
-    shippingCents: integer("shipping_cents").notNull(),
-    totalCents: integer("total_cents").notNull(),
+    /** USD orders hold cents. IRT orders hold whole toman, in the same columns. */
+    currency: text("currency", { enum: ["USD", "IRT"] }).notNull().default("USD"),
+    subtotal: integer("subtotal_cents").notNull(),
+    shipping: integer("shipping_cents").notNull(),
+    total: integer("total_cents").notNull(),
     status: text("status", { enum: orderStatuses }).notNull().default("awaiting_payment"),
     createdAt: createdAt(),
   },
@@ -188,7 +226,8 @@ export const orderItems = sqliteTable(
     name: text("name").notNull(),
     label: text("label").notNull(),
     image: text("image").notNull().default(""),
-    priceCents: integer("price_cents").notNull(),
+    /** In the currency of the order. */
+    price: integer("price_cents").notNull(),
     qty: integer("qty").notNull(),
   },
   (t) => [index("order_items_order").on(t.orderId)],
@@ -205,6 +244,7 @@ export const articles = sqliteTable("articles", {
   /** Markdown subset, see components/store/prose.tsx */
   body: text("body").notNull(),
   cover: text("cover", { mode: "json" }).$type<ImageRef>().notNull(),
+  fa: text("fa", { mode: "json" }).$type<ArticleFa>(),
   featured: integer("featured", { mode: "boolean" }).notNull().default(false),
   status: text("status", { enum: ["published", "draft"] }).notNull().default("published"),
   isSample: integer("is_sample", { mode: "boolean" }).notNull().default(false),
@@ -227,6 +267,7 @@ export const recipes = sqliteTable("recipes", {
   note: text("note"),
   cover: text("cover", { mode: "json" }).$type<ImageRef>().notNull(),
   productSlug: text("product_slug"),
+  fa: text("fa", { mode: "json" }).$type<RecipeFa>(),
   featured: integer("featured", { mode: "boolean" }).notNull().default(false),
   status: text("status", { enum: ["published", "draft"] }).notNull().default("published"),
   isSample: integer("is_sample", { mode: "boolean" }).notNull().default(false),

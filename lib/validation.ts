@@ -1,35 +1,40 @@
 import { z } from "zod";
-import { MAX_PER_LINE, shipsTo } from "./site";
+import { latinDigits } from "./i18n";
+import { MAX_PER_LINE } from "./site";
+import { provinces } from "./iran";
 
-const text = (label: string, max = 120) =>
-  z.string().trim().min(1, `Enter ${label}`).max(max, `Keep this under ${max} characters`);
-export const email = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .min(1, "Enter your email address")
-  .pipe(z.email("That doesn't look like an email address"));
-const phone = z
-  .string()
-  .trim()
-  .max(30)
-  .refine((v) => v === "" || /^[+()\d\s.-]{7,}$/.test(v), "Use digits, spaces and + only");
+/** The messages are keys from lib/messages.ts. */
+const text = (key: string, max = 120) => z.string().trim().min(1, key).max(max, `too-long|${max}`);
+export const email = z.string().trim().toLowerCase().min(1, "need.email").pipe(z.email("bad.email"));
+
+/** ۰۹۱۲…, +98 912…, 0098912… and 912… all become 09121234567. */
+export const mobileDigits = (v: string) =>
+  latinDigits(v)
+    .replace(/[^\d+]/g, "")
+    .replace(/^(\+|00)98/, "0")
+    .replace(/^9(?=\d{9}$)/, "09");
+const isMobile = (v: string) => /^09\d{9}$/.test(v);
+const mobile = z.string().trim().min(1, "need.mobile").max(30, "bad.mobile").transform(mobileDigits).refine(isMobile, "bad.mobile");
+const mobileOptional = z.string().trim().max(30, "bad.mobile").transform(mobileDigits).refine((v) => v === "" || isMobile(v), "bad.mobile");
 
 export const addressSchema = z.object({
-  line1: text("your street address"),
-  line2: z.string().trim().max(120).default(""),
-  city: text("your city", 80),
-  region: text("your state", 80),
-  postcode: z.string().trim().regex(/^\d{5}(-\d{4})?$/, "Enter a 5-digit ZIP code"),
-  country: z.enum(shipsTo, "We don't ship there yet"),
+  region: z.string().refine((v) => provinces.some((p) => p.fa === v), "need.region"),
+  city: text("need.city", 80),
+  line1: text("need.line1", 200),
+  line2: z.string().trim().max(120, "too-long|120").default(""),
+  postcode: z
+    .string()
+    .transform((v) => latinDigits(v).replace(/[\s-]/g, ""))
+    .refine((v) => /^\d{10}$/.test(v), "bad.postcode"),
+  country: z.literal("Iran").default("Iran"),
 });
 
 export const checkoutSchema = addressSchema.extend({
   email,
-  name: text("your full name", 100),
-  phone,
-  note: z.string().trim().max(500, "Keep the note under 500 characters").default(""),
-  shipping: z.enum(["standard", "express"], "Choose a delivery option"),
+  name: text("need.name", 100),
+  phone: mobile,
+  note: z.string().trim().max(500, "too-long|500").default(""),
+  shipping: z.enum(["standard", "express"], "need.shipping"),
 });
 
 export const cartLinesSchema = z
@@ -41,47 +46,40 @@ export const cartLinesSchema = z
   )
   .max(50);
 
+/** Stored in English, whichever language the message came in. */
+export const topics = ["An order", "A product", "Wholesale", "Something else"] as const;
+
 export const contactSchema = z.object({
-  name: text("your name", 100),
+  name: text("need.name", 100),
   email,
-  topic: z.enum(["An order", "A product", "Wholesale", "Something else"], "Choose a topic"),
-  body: z
-    .string()
-    .trim()
-    .min(10, "Write at least a sentence so we can help")
-    .max(3000, "Keep this under 3,000 characters"),
+  topic: z.enum(topics, "need.topic"),
+  body: z.string().trim().min(10, "need.sentence").max(3000, "too-long|3000"),
 });
 
 export const registerSchema = z.object({
-  name: text("your name", 100),
+  name: text("need.name", 100),
   email,
-  password: z
-    .string()
-    .min(10, "Use at least 10 characters")
-    .max(200, "Use 200 characters or fewer"),
+  password: z.string().min(10, "short.password").max(200, "too-long|200"),
 });
 
 export const signInSchema = z.object({
   email,
-  password: z.string().min(1, "Enter your password").max(200),
+  password: z.string().min(1, "need.password").max(200, "too-long|200"),
 });
 
-export const profileSchema = z.object({ name: text("your name", 100), phone });
+export const profileSchema = z.object({ name: text("need.name", 100), phone: mobileOptional });
 
 export const reviewSchema = z.object({
-  rating: z.coerce.number().int().min(1, "Choose a rating").max(5),
-  title: text("a short title", 80),
-  body: z
-    .string()
-    .trim()
-    .min(10, "Write at least a sentence")
-    .max(1500, "Keep this under 1,500 characters"),
+  rating: z.coerce.number().int().min(1, "need.rating").max(5),
+  title: text("need.title", 80),
+  body: z.string().trim().min(10, "need.sentence").max(1500, "too-long|1500"),
 });
 
 /* ---------- form plumbing ---------- */
 
 export type FormState = {
   ok?: boolean;
+  /** A key from lib/messages.ts, like every value in `errors`. */
   message?: string;
   errors?: Record<string, string>;
   /** What was typed, so a rejected form keeps its values. */
@@ -102,3 +100,6 @@ export function formValues(data: FormData, omit: string[] = []) {
     if (typeof v === "string" && !k.startsWith("$") && !omit.includes(k)) out[k] = v;
   return out;
 }
+
+/** The hidden field that says which language to go on in. */
+export const formLang = (data: FormData) => (data.get("lang") === "en" ? "en" : "fa");

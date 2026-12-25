@@ -1,23 +1,25 @@
 import type { CardProduct } from "./card";
+import { hits, wordsOf } from "./search";
 
 export const colours = [
-  { id: "pale", label: "Pale", from: 0, to: 34 },
-  { id: "amber", label: "Amber", from: 34, to: 85 },
-  { id: "dark", label: "Dark", from: 85, to: Infinity },
+  { id: "pale", label: { fa: "روشن", en: "Pale" }, from: 0, to: 34 },
+  { id: "amber", label: { fa: "کهربایی", en: "Amber" }, from: 34, to: 85 },
+  { id: "dark", label: { fa: "تیره", en: "Dark" }, from: 85, to: Infinity },
 ] as const;
 
+/** In toman. */
 export const prices = [
-  { id: "under-15", label: "Under $15", from: 0, to: 1500 },
-  { id: "15-30", label: "$15 to $30", from: 1500, to: 3001 },
-  { id: "over-30", label: "Over $30", from: 3001, to: Infinity },
+  { id: "low", label: { fa: "تا ۵۰۰ هزار", en: "Under 500,000" }, from: 0, to: 500_000 },
+  { id: "mid", label: { fa: "۵۰۰ هزار تا ۱ میلیون", en: "500,000 to 1 million" }, from: 500_000, to: 1_000_001 },
+  { id: "high", label: { fa: "بالای ۱ میلیون", en: "Over 1 million" }, from: 1_000_001, to: Infinity },
 ] as const;
 
 export const sorts = [
-  { id: "popular", label: "Most popular" },
-  { id: "newest", label: "Newest" },
-  { id: "price-up", label: "Price, low to high" },
-  { id: "price-down", label: "Price, high to low" },
-  { id: "colour", label: "Colour, light to dark" },
+  { id: "popular", label: { fa: "پرفروش‌ترین", en: "Most popular" } },
+  { id: "newest", label: { fa: "تازه‌ترین", en: "Newest" } },
+  { id: "price-up", label: { fa: "ارزان‌ترین", en: "Price, low to high" } },
+  { id: "price-down", label: { fa: "گران‌ترین", en: "Price, high to low" } },
+  { id: "colour", label: { fa: "از روشن تا تیره", en: "Colour, light to dark" } },
 ] as const;
 
 export type Params = { get(name: string): string | null };
@@ -35,14 +37,7 @@ export function without(products: CardProduct[], params: Params) {
     .sort((a, b) => b.count - a.count);
 }
 
-export function matchesText(p: CardProduct, q: string) {
-  const hay = `${p.name} ${p.summary} ${p.category.name} ${p.tasting ?? ""}`.toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((word) => hay.includes(word));
-}
+export const matchesText = (p: CardProduct, q: string) => hits(wordsOf(q), p.words);
 
 export function applyFilters(products: CardProduct[], params: Params) {
   const category = params.get("category");
@@ -54,7 +49,7 @@ export function applyFilters(products: CardProduct[], params: Params) {
     (p) =>
       (!category || p.category.slug === category) &&
       (!colour || (p.pfund != null && p.pfund > colour.from && p.pfund <= colour.to)) &&
-      (!price || (p.fromCents >= price.from && p.fromCents < price.to)) &&
+      (!price || (p.from >= price.from && p.from < price.to)) &&
       (params.get("stock") !== "1" || p.inStock) &&
       (!q || matchesText(p, q)),
   );
@@ -62,8 +57,8 @@ export function applyFilters(products: CardProduct[], params: Params) {
   const by: Record<string, (a: CardProduct, b: CardProduct) => number> = {
     popular: (a, b) => b.sold - a.sold || a.rank - b.rank,
     newest: (a, b) => b.createdAt - a.createdAt,
-    "price-up": (a, b) => a.fromCents - b.fromCents,
-    "price-down": (a, b) => b.fromCents - a.fromCents,
+    "price-up": (a, b) => a.from - b.from,
+    "price-down": (a, b) => b.from - a.from,
     colour: (a, b) => (a.pfund ?? 999) - (b.pfund ?? 999),
   };
   return found.sort(by[params.get("sort") ?? "popular"] ?? by.popular);

@@ -1,15 +1,17 @@
 "use server";
 
 import { randomBytes, randomInt } from "node:crypto";
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
 import { currentUser } from "@/lib/auth";
 import type { CartLine } from "@/lib/cart";
 import { getSettings } from "@/lib/data/catalog";
 import { changed } from "@/lib/data/changed";
 import { db, isReadOnly, orderItems, orders, products, READ_ONLY_MESSAGE, users, variants } from "@/lib/db";
+import { sizeFa } from "@/lib/format";
+import type { Both } from "@/lib/i18n";
 import { clientIp, withinLimit } from "@/lib/rate-limit";
 import { shippingOptions } from "@/lib/settings";
-import { cartLinesSchema, checkoutSchema, fieldErrors, formValues, type FormState } from "@/lib/validation";
+import { cartLinesSchema, checkoutSchema, fieldErrors, formLang, formValues, type FormState } from "@/lib/validation";
 
 type Wanted = { variantId: string; qty: number };
 
@@ -20,42 +22,46 @@ async function price(wanted: Wanted[]): Promise<CartLine[]> {
     .select({ variant: variants, product: products })
     .from(variants)
     .innerJoin(products, eq(products.id, variants.productId))
-    .where(and(inArray(variants.id, wanted.map((w) => w.variantId)), eq(products.status, "active")));
+    .where(and(inArray(variants.id, wanted.map((w) => w.variantId)), eq(products.status, "active"), isNotNull(variants.priceToman)));
   return wanted.flatMap((w) => {
     const row = rows.find((r) => r.variant.id === w.variantId);
-    if (!row) return [];
+    if (!row?.variant.priceToman) return [];
+    const { product: p, variant: v } = row;
     return {
       variantId: w.variantId,
-      slug: row.product.slug,
-      name: row.product.name,
-      label: row.variant.label,
-      priceCents: row.variant.priceCents,
-      image: row.product.images[0]?.src ?? "",
-      stock: Math.max(0, row.variant.stock),
+      slug: p.slug,
+      name: { fa: p.fa?.name || p.name, en: p.name || p.fa?.name || "" },
+      label: { fa: v.labelFa || sizeFa(v.label) || v.label, en: v.label },
+      price: v.priceToman!,
+      image: p.images[0]?.src ?? "",
+      stock: Math.max(0, v.stock),
       qty: w.qty,
     };
   });
 }
 
-export type CartCheck = { lines: CartLine[]; notes: string[] };
+/** What changed since the cart was last looked at. The page puts it into words. */
+export type CartNote = { kind: "gone" | "fewer" | "price"; name: Both; label: Both; left?: number };
+export type CartCheck = { lines: CartLine[]; notes: CartNote[] };
 
 /** Brings a saved cart up to date and explains anything that changed. */
-export async function refreshCart(saved: (Wanted & { name: string; priceCents: number })[]): Promise<CartCheck | null> {
+export async function refreshCart(saved: (Wanted & Pick<CartLine, "name" | "label" | "price">)[]): Promise<CartCheck | null> {
   const parsed = cartLinesSchema.safeParse(saved?.map?.(({ variantId, qty }) => ({ variantId, qty })));
   if (!parsed.success) return null;
-  const notes: string[] = [];
+  const notes: CartNote[] = [];
   const now = await price(parsed.data);
   const lines = saved.flatMap((old) => {
     const line = now.find((l) => l.variantId === old.variantId);
     if (!line || line.stock === 0) {
-      notes.push(`${String(old.name).slice(0, 100)} has sold out, so we took it out of your cart.`);
+      notes.push({ kind: "gone", name: line?.name ?? old.name, label: line?.label ?? old.label });
       return [];
     }
+    const { name, label } = line;
     if (line.stock < line.qty) {
-      notes.push(`Only ${line.stock} of ${line.name}, ${line.label}, left. We changed the quantity.`);
+      notes.push({ kind: "fewer", name, label, left: line.stock });
       line.qty = line.stock;
     }
-    if (line.priceCents !== old.priceCents) notes.push(`The price of ${line.name}, ${line.label}, has changed.`);
+    if (line.price !== old.price) notes.push({ kind: "price", name, label });
     return line;
   });
   return { lines, notes };
@@ -74,34 +80,35 @@ const orderNumber = () => `HV-${Array.from({ length: 7 }, () => LETTERS[randomIn
  */
 export async function placeOrder(_: CheckoutState, data: FormData): Promise<CheckoutState> {
   const at = Date.now();
-  const values = formValues(data, ["cart", "expected"]);
+  const values = formValues(data, ["cart", "expected", "lang"]);
 
   const parsed = checkoutSchema.safeParse(values);
   if (!parsed.success)
-    return { at, values, errors: fieldErrors(parsed.error), message: "Check the fields marked below." };
+    return { at, values, errors: fieldErrors(parsed.error), message: "check" };
 
   let cart: unknown;
   try {
     cart = JSON.parse(String(data.get("cart")));
   } catch {}
   const wanted = cartLinesSchema.safeParse(cart);
-  if (!wanted.success || !wanted.data.length) return { at, values, stale: true, message: "Your cart is empty." };
+  if (!wanted.success || !wanted.data.length) return { at, values, stale: true, message: "cart.empty" };
 
   if (isReadOnly()) return { at, values, message: READ_ONLY_MESSAGE };
   if (!(await withinLimit(`order:${await clientIp()}`, 10, 3600)))
-    return { at, values, message: "That's a lot of orders in a short time. Try again in an hour." };
+    return { at, values, message: "slow.orders" };
 
   const [lines, settings, user] = await Promise.all([price(wanted.data), getSettings(), currentUser()]);
-  const subtotalCents = lines.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
-  const shipping = shippingOptions(settings, subtotalCents).find((o) => o.id === parsed.data.shipping)!;
-  const totalCents = subtotalCents + shipping.cents;
+  const subtotal = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
+  const shipping = shippingOptions(settings, subtotal).find((o) => o.id === parsed.data.shipping)!;
+  const total = subtotal + shipping.cost;
+  const lang = formLang(data);
 
-  if (lines.length !== wanted.data.length || totalCents !== Number(data.get("expected")))
+  if (lines.length !== wanted.data.length || total !== Number(data.get("expected")))
     return {
       at,
       values,
       stale: true,
-      message: "Something in your cart changed while you were checking out. Look over the summary, then try again.",
+      message: "cart.changed",
     };
 
   const { email, name, phone, note, shipping: shippingMethod, ...address } = parsed.data;
@@ -123,13 +130,14 @@ export async function placeOrder(_: CheckoutState, data: FormData): Promise<Chec
           userId: user?.id,
           email,
           name,
-          phone: phone || null,
+          phone,
           address,
           note: note || null,
           shippingMethod,
-          subtotalCents,
-          shippingCents: shipping.cents,
-          totalCents,
+          currency: "IRT",
+          subtotal,
+          shipping: shipping.cost,
+          total,
         })
         .returning({ id: orders.id });
       const ids = await tx
@@ -142,22 +150,23 @@ export async function placeOrder(_: CheckoutState, data: FormData): Promise<Chec
           productId: ids.find((v) => v.id === l.variantId)!.productId,
           variantId: l.variantId,
           slug: l.slug,
-          name: l.name,
-          label: l.label,
+          // As the customer saw it when they ordered.
+          name: l.name[lang],
+          label: l.label[lang],
           image: l.image,
-          priceCents: l.priceCents,
+          price: l.price,
           qty: l.qty,
         })),
       );
     });
   } catch (error) {
     if (error instanceof OutOfStock)
-      return { at, values, stale: true, message: "Something in your cart just sold out. We've updated the summary." };
+      return { at, values, stale: true, message: "cart.sold-out" };
     throw error;
   }
 
   if (user && data.get("remember") === "on")
-    await db().update(users).set({ address, phone: phone || null }).where(eq(users.id, user.id));
+    await db().update(users).set({ address, phone }).where(eq(users.id, user.id));
   changed("catalog");
   return { ok: true, at, token };
 }
