@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { SceneHeader } from "@/components/store/page-header";
+import { PageHeader } from "@/components/store/page-header";
 import { ShopBrowser } from "@/components/store/shop-browser";
 import { ShopSkeleton } from "@/components/store/skeletons";
 import { toCard } from "@/lib/card";
@@ -24,17 +24,9 @@ export default async function ShopPage(props: PageProps<"/[lang]/shop">) {
   const t = two(await pageLang());
   return (
     <>
-      <SceneHeader
-        title={t("فروشگاه", "The shop")}
-        image="/images/fa/lineup.webp"
-        alt={t("پنج شیشه عسل هایون کنار هم، از روشن تا تیره", "Five jars of Hiven honey side by side, from pale to dark")}
-        at="center"
-        shape="bowl"
-        position="object-[50%_70%]"
-        className="md:min-h-[clamp(32rem,53vw,52rem)]"
-      >
+      <PageHeader title={t("فروشگاه", "The shop")} className="md:pb-9">
         <p>{t("همهٔ عسل‌های ما، با شان، گرده و بره‌مومی که از همان کندوها می‌آید.", "Every honey we carry, along with the comb, pollen and propolis that come from the same hives.")}</p>
-      </SceneHeader>
+      </PageHeader>
       <Suspense fallback={<ShopSkeleton />}>
         <Results searchParams={props.searchParams} />
       </Suspense>

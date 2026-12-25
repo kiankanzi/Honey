@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
+import { Button } from "@/components/ui/button";
 import { CollectionIndex, type Collection } from "@/components/store/collection-index";
-import { Edge } from "@/components/store/edge";
+import { FaqList } from "@/components/store/faq-list";
+import { Go, SectionHead } from "@/components/store/heading";
+import { HomeBest } from "@/components/store/home-best";
 import { HomeFinder } from "@/components/store/home-finder";
 import { HomeHero } from "@/components/store/home-hero";
-import { HomeShades } from "@/components/store/home-shades";
-import { HomeStory, type Step } from "@/components/store/home-story";
-import { HomeStream } from "@/components/store/home-stream";
-import { JournalList } from "@/components/store/journal-list";
+import { HomeRecipes } from "@/components/store/home-recipes";
+import { HomeSteps, type Step } from "@/components/store/home-steps";
 import { Link } from "@/components/store/lang";
-import { Meals } from "@/components/store/meals";
 import { SeasonalOffer } from "@/components/store/seasonal-offer";
-import { toCard } from "@/lib/card";
-import { getCatalog } from "@/lib/data/catalog";
+import { ArticleCard } from "@/components/store/story-cards";
+import { getCatalog, getSettings } from "@/lib/data/catalog";
 import { getArticles, getRecipes } from "@/lib/data/editorial";
 import { getFinderHoneys } from "@/lib/data/finder";
-import { toMeal } from "@/lib/data/story";
+import { faq } from "@/lib/faq";
 import { count, money } from "@/lib/format";
-import { cutoutFor } from "@/lib/honey";
 import { number, two, type Both } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
@@ -69,7 +68,7 @@ const steps: { title: Both; body: Both; image: string; alt: Both }[] = [
 export default async function HomePage() {
   const lang = await pageLang();
   const t = two(lang);
-  const [catalog, honeys, recipes, articles] = await Promise.all([getCatalog(lang), getFinderHoneys(lang), getRecipes(lang), getArticles(lang)]);
+  const [catalog, honeys, recipes, articles, settings] = await Promise.all([getCatalog(lang), getFinderHoneys(lang), getRecipes(lang), getArticles(lang), getSettings()]);
 
   const of = (slug: string) => catalog.find((p) => p.slug === slug);
   const from = (slug: string) => {
@@ -84,68 +83,103 @@ export default async function HomePage() {
     { href: "/gift-sets", name: t("بسته‌های هدیه", "Gift sets"), line: count(lang, gifts.length, "بسته", "set"), image: "/images/fa/set-tasting.webp" },
     { href: "/shop?category=bee-products", name: t("فراورده‌های کندو", "From the hive"), line: from("bee-pollen"), image: "/images/pollen-bowl.webp" },
     { href: "/shop/lavender-honey", name: t("عسل اسطوخودوس", "Lavender honey"), line: from("lavender-honey"), image: "/images/lavender.webp" },
+    { href: "/shop", name: t("همهٔ محصولات", "All products"), line: count(lang, catalog.length, "محصول", "product"), image: "/images/fa/lineup.webp" },
   ].filter((c) => c.line);
 
-  // The shop's own order, with the jars that have a clear photo first.
-  const best = catalog
-    .filter((p) => p.inStock && p.category.slug !== "gift-sets")
-    .sort((a, b) => Number(!!cutoutFor(b.slug)) - Number(!!cutoutFor(a.slug)))
+  // The shop's own order.
+  const place = (id: string) => catalog.findIndex((p) => p.id === id);
+  const best = honeys
+    .filter((h) => h.card.inStock)
+    .sort((a, b) => place(a.card.id) - place(b.card.id))
     .slice(0, 3);
   const seasonal = catalog.find((p) => p.isSeasonal);
   const start = Math.max(0, honeys.findIndex((h) => h.card.slug === "wildflower-raw-honey"));
+  const questions = faq(lang, settings).flatMap((g, i) => g.items.slice(0, i ? 2 : 1));
 
   return (
     <>
-      <HomeHero />
-      <section aria-labelledby="best" className="relative -mt-[clamp(2.75rem,8vw,7.5rem)]">
-        <HomeStream products={best.map(toCard)} total={catalog.length} />
-      </section>
+      {honeys.length > 0 && <HomeHero honeys={honeys} />}
 
-      {honeys.length > 1 && <HomeShades honeys={honeys} start={start} />}
-      {honeys.length > 1 && <HomeFinder honeys={honeys} />}
+      {best.length > 0 && (
+        <section aria-labelledby="best" className="shell section">
+          <SectionHead id="best" title={t("پرفروش‌ترین عسل‌ها", "Best sellers")} center />
+          <HomeBest honeys={best} />
+        </section>
+      )}
 
-      <section aria-labelledby="collections" className="shell pt-[clamp(2rem,5vw,5rem)] pb-[clamp(2rem,5vw,4rem)]">
-        <h2 id="collections" className="mb-8 text-center text-d2 md:mb-12">
-          {t("از کدام قفسه شروع کنیم؟", "Which shelf first?")}
-        </h2>
+      {honeys.length > 1 && (
+        <section aria-labelledby="finder" className="shell section">
+          <SectionHead id="finder" title={t("کدام عسل به شما می‌خورد؟", "Which honey suits you?")}>
+            <p>{t("بگویید برای چه می‌خواهید تا شیشه‌اش را نشان بدهیم.", "Tell us what it’s for and we’ll point at a jar.")}</p>
+          </SectionHead>
+          <HomeFinder honeys={honeys} start={start} />
+        </section>
+      )}
+
+      <section aria-labelledby="collections" className="shell section">
+        <SectionHead id="collections" title={t("از کدام قفسه شروع کنیم؟", "Which shelf first?")} more={{ href: "/shop", label: t("رفتن به فروشگاه", "Go to the shop") }} />
         <CollectionIndex items={collections} />
       </section>
 
-      <HomeStory steps={steps.map((s): Step => ({ title: s.title[lang], body: s.body[lang], image: s.image, alt: s.alt[lang] }))} />
+      <section aria-labelledby="story" className="section comb relative isolate [--comb-ink:#f3e3bd]">
+        <div className="shell">
+          <SectionHead id="story" title={t("از کندو تا خانه", "From hive to home")} center>
+            <p>
+              {t(
+                "عسل خرداد با عسل مرداد فرق دارد. برای همین هر عسل از قاب تا شیشه جدا می‌ماند.",
+                "June tastes different from August. So each honey stays separate, from the frame to the jar.",
+              )}
+            </p>
+          </SectionHead>
+          <HomeSteps steps={steps.map((s): Step => ({ title: s.title[lang], body: s.body[lang], image: s.image, alt: s.alt[lang] }))} />
+          <p className="mt-8 text-center md:mt-10">
+            <Button asChild size="lg">
+              <Link href="/our-story">
+                {t("داستان ما را بخوانید", "Read our story")}
+                <Go />
+              </Link>
+            </Button>
+          </p>
+        </div>
+      </section>
+
+      {seasonal && (
+        <div className="shell section">
+          <SeasonalOffer product={seasonal} catalog={catalog} />
+        </div>
+      )}
 
       {recipes.length > 0 && (
-        <section aria-labelledby="recipes" className="relative z-2 bg-wax">
-          <Edge shape="dome" at="top" className="text-wax" />
-          <div className="shell section pb-[clamp(6rem,14vw,13rem)]">
-            <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 max-lg:justify-center max-lg:text-center md:mb-4">
-              <h2 id="recipes" className="text-d1">
-                {t("امروز چه می‌پزید؟", "What are you making?")}
-              </h2>
-              <Link href="/recipes" className="textlink py-1.5 text-lg font-medium">
-                {t(`هر ${number(lang, recipes.length)} دستور`, `All ${recipes.length} recipes`)}
-              </Link>
-            </div>
-            <Meals recipes={recipes.map((r) => toMeal(r, catalog))} />
-          </div>
-          <Edge shape="lean" className={seasonal ? "text-[#070404]" : "text-background"} />
+        <section aria-labelledby="recipes" className="shell section">
+          <SectionHead id="recipes" title={t("امروز چه می‌پزید؟", "What are you making?")} more={{ href: "/recipes", label: t(`هر ${number(lang, recipes.length)} دستور`, `All ${recipes.length} recipes`) }} />
+          <HomeRecipes
+            recipes={recipes.map(({ id, slug, title, excerpt, cover, totalMinutes, difficulty, productSlug, category, categoryName }) => ({ id, slug, title, excerpt, cover, totalMinutes, difficulty, productSlug, category, categoryName }))}
+          />
         </section>
       )}
-
-      {seasonal && <SeasonalOffer product={seasonal} catalog={catalog} edge />}
 
       {articles.length > 0 && (
-        <section aria-labelledby="journal" className="shell pt-[clamp(4rem,9vw,9rem)] pb-[clamp(2rem,5vw,5rem)]">
-          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-1 md:mb-8">
-            <h2 id="journal" className="text-d4 text-amber-ink">
-              {t("از یادداشت‌ها", "From the journal")}
-            </h2>
-            <Link href="/journal" className="textlink py-1.5 font-medium">
-              {t("همهٔ یادداشت‌ها", "Read the journal")}
-            </Link>
-          </div>
-          <JournalList articles={articles.slice(0, 4)} />
+        <section aria-labelledby="journal" className="shell section">
+          <SectionHead id="journal" title={t("از یادداشت‌ها", "From the journal")} more={{ href: "/journal", label: t("همهٔ یادداشت‌ها", "Read the journal") }} />
+          <ul className="no-scrollbar -mx-4 -my-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-3 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
+            {articles.slice(0, 3).map((a, i) => (
+              <li key={a.id} data-reveal className="w-[82%] shrink-0 snap-center md:w-auto" style={{ "--i": i } as React.CSSProperties}>
+                <ArticleCard article={a} sizes="(min-width: 768px) 26rem, 80vw" />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
+
+      <section aria-labelledby="questions" className="shell section">
+        <SectionHead id="questions" title={t("قبل از خرید", "Before you order")} center />
+        <FaqList items={questions} className="mx-auto max-w-3xl" />
+        <p className="mt-6 text-center">
+          <Button asChild variant="outline">
+            <Link href="/faq">{t("همهٔ پرسش‌ها", "All questions")}</Link>
+          </Button>
+        </p>
+      </section>
     </>
   );
 }

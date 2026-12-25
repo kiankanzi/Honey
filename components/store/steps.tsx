@@ -1,29 +1,16 @@
-"use client";
+import { number, type Lang } from "@/lib/i18n";
 
-import { motion, useScroll, useSpring, useTransform } from "motion/react";
-import { useRef } from "react";
-import { number } from "@/lib/i18n";
-import { useLang } from "./lang";
-
-/** The method. A thread of honey runs down beside the steps as far as you've read. */
-export function Steps({ steps }: { steps: string[] }) {
-  const lang = useLang();
-  const ref = useRef<HTMLOListElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.62", "end 0.62"] });
-  const run = useSpring(scrollYProgress, { visualDuration: 0.3, bounce: 0 });
-  const top = useTransform(run, (v) => `${v * 100}%`);
+/** The method: numbered circles on one line, each with its card. */
+export function Steps({ lang, steps }: { lang: Lang; steps: string[] }) {
   return (
-    <ol ref={ref} className="relative mt-8 max-w-[44rem] ps-14 md:mt-12 md:ps-28">
-      <span aria-hidden className="absolute inset-y-2 start-3 w-1.5 rounded-full bg-wax md:start-8">
-        <motion.span className="absolute inset-0 origin-top rounded-full bg-honey" style={{ scaleY: run }} />
-        <motion.span className="absolute start-1/2 -mt-3 block" style={{ top }}>
-          <span className="block size-6 rounded-[14%_50%_50%_50%] bg-honey ltr:-translate-x-1/2 ltr:rotate-45 rtl:translate-x-1/2 rtl:rotate-45" />
-        </motion.span>
-      </span>
+    <ol className="mt-6 grid gap-3 md:gap-4">
       {steps.map((step, i) => (
-        <li key={i} data-reveal className="pb-10 last:pb-2 md:pb-16">
-          <span className="block heading text-d2 leading-none! text-amber-ink">{number(lang, i + 1)}</span>
-          <p className="mt-3 text-lg leading-[2] md:text-xl md:leading-[2] ltr:leading-[1.65]!">{step}</p>
+        <li key={i} data-reveal className="grid grid-cols-[2.75rem_minmax(0,1fr)] gap-x-3 md:gap-x-5">
+          <div aria-hidden className="relative flex justify-center pt-3.5">
+            {i < steps.length - 1 && <span className="absolute top-8 h-[calc(100%+1rem)] w-0.5 bg-primary" />}
+            <span className="relative grid size-10 place-items-center rounded-full bg-primary font-extrabold shadow-[0_0_0_5px_#ffe9b8]">{number(lang, i + 1)}</span>
+          </div>
+          <p className="panel p-4 text-[1.0625rem] leading-[1.95] text-pretty md:p-5 ltr:leading-[1.65]">{step}</p>
         </li>
       ))}
     </ol>

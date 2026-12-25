@@ -6,7 +6,7 @@ export const shareImage = (lang: Lang) => ({
   url: "/images/share.jpg",
   width: 1200,
   height: 630,
-  alt: lang === "fa" ? "عسل از بالا در کاسه‌ای فیروزه‌ای می‌ریزد" : "Honey falling into a turquoise bowl",
+  alt: lang === "fa" ? "شیشهٔ عسل گل‌های وحشی هایون کنار نان و پنیر" : "A jar of HIVEN wildflower honey beside bread and cheese",
 });
 
 /** Title, description and the page's two addresses. Give it the Persian address: "/shop". */

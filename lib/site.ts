@@ -7,7 +7,7 @@ const host =
     : "http://localhost:3000");
 
 export const site = {
-  /** «هایون» is how the name is written in Persian, here and on the drawn logo (lib/lettering.ts). */
+  /** «هایون» is how the name is written in Persian, here and beside the logo. */
   name: { fa: "هایون", en: "HIVEN" } satisfies Both,
   url: host.replace(/\/$/, ""),
   title: { fa: "هایون، عسل خام از روشن تا تیره", en: "HIVEN, raw honey from light to dark" } satisfies Both,

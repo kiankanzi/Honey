@@ -1,42 +1,43 @@
 import { cn } from "@/lib/utils";
+import { Go } from "./heading";
 import { Link } from "./lang";
 import { Photo } from "./photo";
 
 export type Collection = { href: string; name: string; line: string; image: string };
 
-/*
- * Six pictures laid out by hand, the way you'd put prints down on a table. Each has its own size,
- * shape and height, and the names sit where there's room for them.
- */
-const spots = [
-  { at: "col-span-7 lg:col-span-4", shape: "aspect-[0.92] pebble-3" },
-  { at: "col-span-5 mt-16 lg:col-span-3 lg:mt-28", shape: "aspect-square rounded-full" },
-  { at: "col-span-5 -mt-6 lg:col-span-5 lg:mt-4", shape: "aspect-[0.9] pebble lg:aspect-[1.3]" },
-  { at: "col-span-7 mt-4 lg:col-span-5 lg:-mt-2", shape: "aspect-[1.18] pebble-2 lg:aspect-[1.36]" },
-  { at: "col-span-7 lg:col-span-4 lg:mt-14", shape: "aspect-[1.1] pebble-4" },
-  { at: "col-span-5 mt-10 lg:col-span-3 lg:-mt-6", shape: "aspect-[0.92] pebble-3 lg:aspect-[0.86]" },
-];
-
-/** Six ways into the shop. */
+/** The ways into the shop: one shelf with a large photo, and the others as small cards beside it. */
 export function CollectionIndex({ items, className }: { items: Collection[]; className?: string }) {
+  const [lead, ...rest] = items;
+  if (!lead) return null;
   return (
-    <ul className={cn("grid grid-cols-12 items-start gap-x-4 gap-y-8 md:gap-x-8 lg:gap-x-10 lg:gap-y-12", className)}>
-      {items.map((item, i) => {
-        const spot = spots[i % spots.length];
-        return (
-          <li key={item.href} className={spot.at}>
-            <Link href={item.href} className="group block">
-              <span data-reveal="fill" className={cn("relative block overflow-hidden bg-wax transition-[border-radius]! duration-1000! ease-settle group-hover:rounded-[50%]", spot.shape)}>
-                <Photo src={item.image} alt="" sizes="(min-width: 1024px) 32vw, 60vw" />
+    <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-4", className)}>
+      <Link href={lead.href} data-reveal className="panel panel-press group flex flex-col p-2.5">
+        <span className="relative block min-h-52 flex-1 overflow-hidden rounded-md max-lg:aspect-[2.1]">
+          <Photo src={lead.image} alt="" sizes="(min-width: 1024px) 32rem, 100vw" />
+        </span>
+        <span className="flex items-center justify-between gap-4 px-2.5 pt-3.5 pb-1.5">
+          <span>
+            <span className="heading block text-d4">{lead.name}</span>
+            <span className="block text-[0.9375rem] text-muted-foreground tabular-nums">{lead.line}</span>
+          </span>
+          <Go className="text-brand" />
+        </span>
+      </Link>
+      <ul className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-3 lg:gap-4">
+        {rest.map((item, i) => (
+          <li key={item.href} data-reveal style={{ "--i": i } as React.CSSProperties} className="grid last:odd:col-span-2">
+            <Link href={item.href} className="panel panel-press flex gap-3 p-2.5 max-sm:flex-col sm:items-center lg:gap-4">
+              <span className="relative block size-16 shrink-0 overflow-hidden rounded-md bg-secondary lg:size-24">
+                <Photo src={item.image} alt="" sizes="6rem" />
               </span>
-              <span className="mt-4 block text-center">
-                <span className="heading block text-d4 md:text-d3">{item.name}</span>
-                <span className="block text-[0.9375rem] text-muted-foreground tabular-nums">{item.line}</span>
+              <span className="min-w-0 max-sm:px-1 max-sm:pb-1">
+                <span className="block leading-snug font-bold lg:text-lg">{item.name}</span>
+                <span className="mt-0.5 block text-sm text-muted-foreground tabular-nums">{item.line}</span>
               </span>
             </Link>
           </li>
-        );
-      })}
-    </ul>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -1,9 +1,7 @@
 import "server-only";
-import { toCard, type CardProduct } from "@/lib/card";
 import { harvestOf, roomFor, type Room } from "@/lib/honey";
 import type { Both, Lang } from "@/lib/i18n";
 import type { ProductView } from "@/lib/types";
-import type { RecipeView } from "./editorial";
 
 export type Season = {
   title: string;
@@ -29,7 +27,7 @@ const quiet: { title: Both; when: Both; start: Both<number>; text: Both; image: 
     },
     image: "/images/snow-path.webp",
     alt: { fa: "برف روی راهی میان درخت‌های بی‌برگ", en: "Snow lying along an avenue of bare trees" },
-    room: { wall: "#e4e4d8", glow: "#f8f6ee", tone: "light" },
+    room: { wall: "#e4e4d8", glow: "#f8f6ee" },
   },
   {
     title: { fa: "اولین پروازها", en: "First flights" },
@@ -41,7 +39,7 @@ const quiet: { title: Both; when: Both; start: Both<number>; text: Both; image: 
     },
     image: "/images/bee-flower.webp",
     alt: { fa: "زنبوری روی یک گل", en: "A bumblebee on a flower" },
-    room: { wall: "#dfdfbd", glow: "#f5f4df", tone: "light" },
+    room: { wall: "#dfdfbd", glow: "#f5f4df" },
   },
   {
     title: { fa: "باقی‌مانده مال خودشان است", en: "What’s left is theirs" },
@@ -53,7 +51,7 @@ const quiet: { title: Both; when: Both; start: Both<number>; text: Both; image: 
     },
     image: "/images/hive-frame.webp",
     alt: { fa: "دستی که قابی از شانهٔ عسل را از کندو بیرون می‌آورد", en: "A hand lifting a frame of comb out of an open hive" },
-    room: { wall: "#24463f", glow: "#3a655b", tone: "dark" },
+    room: { wall: "#e3ead8", glow: "#fafcf5" },
   },
 ];
 
@@ -66,31 +64,4 @@ export function toYear(lang: Lang, catalog: ProductView[]): Season[] {
   });
   const resting = quiet.map((q): Season => ({ title: q.title[lang], when: q.when[lang], start: q.start[lang], text: q.text[lang], image: q.image, alt: q.alt[lang], slug: null, room: q.room }));
   return [...resting, ...harvests].sort((a, b) => a.start - b.start);
-}
-
-export type Meal = {
-  slug: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  categoryName: string;
-  totalMinutes: number;
-  image: string;
-  alt: string;
-  honey: CardProduct | null;
-};
-
-export function toMeal(r: RecipeView, catalog: ProductView[]): Meal {
-  const honey = catalog.find((p) => p.slug === r.productSlug);
-  return {
-    slug: r.slug,
-    title: r.title,
-    excerpt: r.excerpt,
-    category: r.category,
-    categoryName: r.categoryName,
-    totalMinutes: r.totalMinutes,
-    image: r.cover.src,
-    alt: r.cover.alt,
-    honey: honey ? toCard(honey) : null,
-  };
 }

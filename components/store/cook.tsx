@@ -76,7 +76,7 @@ export function Cook({ title, steps, ingredients, className }: { title: string; 
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="lg" className={className}>
-          <ChefHat strokeWidth={1.5} />
+          <ChefHat strokeWidth={2} />
           {timers.length ? t("برگشت به آشپزی", "Back to cooking") : t("بپزیم", "Start cooking")}
         </Button>
       </DialogTrigger>
@@ -88,13 +88,13 @@ export function Cook({ title, steps, ingredients, className }: { title: string; 
           if (e.key === (lang === "fa" ? "ArrowLeft" : "ArrowRight")) go(at + 1);
           if (e.key === (lang === "fa" ? "ArrowRight" : "ArrowLeft")) go(at - 1);
         }}
-        className="on-glaze top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 text-base ring-0 sm:max-w-none"
+        className="bg-background top-0 left-0 flex h-dvh max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none p-0 text-base ring-0 sm:max-w-none"
       >
         <div className="flex items-center gap-4 px-5 pt-4 md:px-8 md:pt-6">
-          <DialogTitle className="min-w-0 flex-1 truncate font-sans text-base font-medium">{title}</DialogTitle>
+          <DialogTitle className="min-w-0 flex-1 truncate text-base font-bold">{title}</DialogTitle>
           <DialogClose asChild>
-            <Button variant="ghost" size="icon-lg" className="-me-2 rounded-full">
-              <X strokeWidth={1.5} />
+            <Button variant="ghost" size="icon-lg" className="-me-2">
+              <X strokeWidth={2} />
               <span className="sr-only">{t("بستن آشپزی", "Stop cooking")}</span>
             </Button>
           </DialogClose>
@@ -103,7 +103,7 @@ export function Cook({ title, steps, ingredients, className }: { title: string; 
         <div role="group" aria-label={t("مرحله‌ها", "Steps")} className="flex gap-1.5 px-5 pt-2 md:px-8">
           {steps.map((_, i) => (
             <button key={i} type="button" aria-label={t(`مرحلهٔ ${number(lang, i + 1)}`, `Step ${i + 1}`)} aria-current={i === at ? "step" : undefined} onClick={() => go(i)} className="group h-9 flex-1">
-              <span className={cn("block h-1.5 rounded-full transition-colors duration-300", i <= at ? "bg-honey" : "bg-cream/25 group-hover:bg-cream/45")} />
+              <span className={cn("block h-1.5 rounded-full transition-colors duration-300", i <= at ? "bg-primary" : "bg-accent group-hover:bg-edge")} />
             </button>
           ))}
         </div>
@@ -133,7 +133,7 @@ export function Cook({ title, steps, ingredients, className }: { title: string; 
                 <div className="mt-7 flex flex-wrap gap-2.5 empty:hidden">
                   {timesIn(steps[at]).map((s) => (
                     <Button key={s} variant="outline" onClick={() => start(s)}>
-                      <Timer strokeWidth={1.5} />
+                      <Timer strokeWidth={2} />
                       {t(`زمان بگیر، ${minutes(lang, Math.round(s / 60))}`, `Start ${minutes(lang, Math.round(s / 60))}`)}
                     </Button>
                   ))}
@@ -148,14 +148,14 @@ export function Cook({ title, steps, ingredients, className }: { title: string; 
             {timers.map((x) => {
               const over = x.ends <= now;
               return (
-                <li key={x.id} className={cn("flex h-11 items-center gap-2 rounded-full ps-4 pe-1 tabular-nums", over ? "bg-honey text-bark" : "bg-cream/12")}>
+                <li key={x.id} className={cn("flex h-11 items-center gap-2 rounded-[10px] ps-4 pe-1 font-semibold tabular-nums", over ? "bg-primary" : "bg-secondary")}>
                   <button type="button" onClick={() => go(x.step)} className="flex items-center gap-2">
-                    <Timer className="size-4" strokeWidth={1.75} aria-hidden />
+                    <Timer className="size-4" strokeWidth={2} aria-hidden />
                     <span role={over ? "alert" : undefined}>{over ? t(`${x.label} گذشت`, `${x.label} is up`) : left(lang, x.ends - now)}</span>
                     <span className="sr-only">{t(`برو به مرحلهٔ ${number(lang, x.step + 1)}`, `Go to step ${x.step + 1}`)}</span>
                   </button>
-                  <button type="button" aria-label={over ? t("پاک کردن زمان‌سنج", "Clear timer") : t("نگه‌داشتن زمان‌سنج", "Stop timer")} onClick={() => setTimers(timers.filter((o) => o !== x))} className="grid size-9 place-items-center rounded-full hover:bg-current/10">
-                    <X className="size-4" strokeWidth={1.75} />
+                  <button type="button" aria-label={over ? t("پاک کردن زمان‌سنج", "Clear timer") : t("نگه‌داشتن زمان‌سنج", "Stop timer")} onClick={() => setTimers(timers.filter((o) => o !== x))} className="grid size-9 place-items-center rounded-[8px] hover:bg-current/10">
+                    <X className="size-4" strokeWidth={2} />
                   </button>
                 </li>
               );
@@ -179,7 +179,7 @@ export function Cook({ title, steps, ingredients, className }: { title: string; 
 function Ingredients({ groups }: { groups: Group[] }) {
   return groups.map((g, i) => (
     <div key={i} className="mt-4">
-      {g.title && <h4 className="mb-1 font-sans text-base font-medium">{g.title}</h4>}
+      {g.title && <h4 className="mb-1 text-base font-bold!">{g.title}</h4>}
       <ul className="grid gap-1.5 text-muted-foreground">
         {g.items.map((item) => (
           <li key={item}>{item}</li>

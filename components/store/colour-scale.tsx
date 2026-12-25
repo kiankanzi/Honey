@@ -16,16 +16,16 @@ export function ColourScale({ lang, products, className }: { lang: Lang; product
   for (let i = at.length - 1, limit = 100 - gap / 2; i >= 0; i--, limit = at[i + 1] - gap) at[i] = Math.min(at[i], limit);
   return (
     <div className={className}>
-      <div className="no-scrollbar -mx-5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
+      <div className="no-scrollbar -mx-4 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0">
         <div className="min-w-[46rem]">
           <ul className="relative aspect-[5.1]">
             {honeys.map((p, i) => (
               <li key={p.id} data-reveal className="absolute bottom-0 -ms-[6.5%] w-[13%]" style={{ insetInlineStart: `${at[i]}%`, "--i": i } as React.CSSProperties}>
                 <Link href={`/shop/${p.slug}`} aria-label={p.name} className="group block">
                   {cutoutFor(p.slug) ? (
-                    <Jar src={cutoutFor(p.slug)!} sizes="12rem" className="transition-transform duration-700 ease-settle group-hover:-translate-y-2.5" />
+                    <Jar src={cutoutFor(p.slug)!} sizes="12rem" className="transition-transform duration-700 ease-settle group-hover:-translate-y-1.5" />
                   ) : (
-                    <span className="pebble relative block aspect-square overflow-hidden">
+                    <span className="relative block aspect-square overflow-hidden rounded-md">
                       <Photo src={p.images[0].src} alt="" sizes="12rem" />
                     </span>
                   )}
@@ -33,13 +33,13 @@ export function ColourScale({ lang, products, className }: { lang: Lang; product
               </li>
             ))}
           </ul>
-          <div aria-hidden className="mt-1 h-4 rounded-full" style={{ background: scaleGradient(lang) }} />
+          <div aria-hidden className="mt-1 h-3 rounded-full" style={{ background: scaleGradient(lang) }} />
           <ul className="relative mt-4 h-20">
             {honeys.map((p, i) => (
               <li key={p.id} className="absolute -ms-[7.5%] w-[15%] text-center" style={{ insetInlineStart: `${at[i]}%` }}>
-                <Link href={`/shop/${p.slug}`} className="block decoration-honey decoration-2 underline-offset-6 hover:underline">
-                  <span className="block heading text-d4 leading-snug!">{p.short}</span>
-                  <span className="mt-1 block text-[0.9375rem] leading-snug text-muted-foreground">
+                <Link href={`/shop/${p.slug}`} className="block underline-offset-4 hover:underline">
+                  <span className="block font-bold">{p.short}</span>
+                  <span className="mt-1 block text-sm leading-snug text-muted-foreground">
                     {gradeFor(p.pfund!).name[lang]}
                     {t("، ", ", ")}
                     {number(lang, p.pfund!)}

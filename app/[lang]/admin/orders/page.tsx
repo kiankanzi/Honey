@@ -40,7 +40,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/[lang]/ad
               key={value}
               href={link({ status: value })}
               aria-current={status === value ? "page" : undefined}
-              className={cn("flex h-10 shrink-0 items-center rounded-full px-4 text-sm transition-colors hover:bg-muted", status === value && "bg-primary text-primary-foreground hover:bg-primary")}
+              className={cn("flex h-10 shrink-0 items-center rounded-[10px] px-4 text-sm transition-colors hover:bg-muted", status === value && "bg-primary text-primary-foreground hover:bg-primary")}
             >
               {label}
             </Link>

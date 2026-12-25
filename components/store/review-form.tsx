@@ -18,22 +18,22 @@ export function ReviewForm({ productId }: { productId: string }) {
   const [rating, setRating] = useState(0);
   if (state.ok)
     return (
-      <p role="status" className="mt-8 text-lg">
+      <p role="status" className="panel mt-3 p-4">
         <Say>{state.message}</Say>
       </p>
     );
   return (
-    <form action={action} onSubmit={submitWith(action)} noValidate className="mt-10 grid max-w-xl gap-5">
+    <form action={action} onSubmit={submitWith(action)} noValidate className="panel mt-3 grid gap-4 p-4 md:p-5">
       <h3 className="text-d4">{t("نظرتان را بنویسید", "Write a review")}</h3>
       <FormNote state={state} />
       <input type="hidden" name="productId" value={productId} />
       <fieldset>
-        <legend className="mb-1 text-[0.9375rem] font-medium">{t("امتیاز", "Rating")}</legend>
+        <legend className="mb-1 text-[0.9375rem] font-semibold">{t("امتیاز", "Rating")}</legend>
         <div className="flex items-center gap-1">
           {[1, 2, 3, 4, 5].map((n) => (
             <label key={n} className="cursor-pointer rounded-sm p-1.5 has-focus-visible:outline-2 has-focus-visible:outline-ring">
               <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
-              <Star aria-hidden className={cn("size-6 text-honey", n <= rating && "fill-honey")} strokeWidth={1.5} />
+              <Star aria-hidden className={cn("size-6 text-brand", n <= rating && "fill-primary")} strokeWidth={1.75} />
               <span className="sr-only">{t(`${number(lang, n)} از ۵، ${words.fa[n]}`, `${n} out of 5, ${words.en[n]}`)}</span>
             </label>
           ))}

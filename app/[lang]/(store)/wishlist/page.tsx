@@ -16,10 +16,10 @@ export default async function WishlistPage() {
   const catalog = await getCatalog(lang);
   return (
     <>
-      <PageHeader title={t("پسندیده‌ها", "Wishlist")} className="md:pb-12">
+      <PageHeader title={t("پسندیده‌ها", "Wishlist")}>
         <p>{t("در همین مرورگر می‌ماند، و اگر وارد حساب شوید در حسابتان هم.", "Kept in this browser, and in your account too once you sign in.")}</p>
       </PageHeader>
-      <div className="shell pb-16 md:pb-28">
+      <div className="shell pb-12 md:pb-16">
         <SavedProducts products={catalog.map(toCard)} />
       </div>
     </>

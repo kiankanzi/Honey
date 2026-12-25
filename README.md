@@ -81,6 +81,7 @@ lib/admin          What the admin area reads, uncached, and its form rules
 lib/db             Schema, connection and sample content
 lib/honey.ts       The Pfund colour scale, and the light, jar and harvest time that go with each honey
 lib/finder.ts      How the honey finder ranks an answer
+lib/loading.ts     Decides when the loading screen shows. The screen is `components/store/loader.tsx`
 lib/i18n.ts        Languages, digits and addresses. `lib/format.ts` has money and dates
 public/images      Photographs
 ```
@@ -94,17 +95,18 @@ Pages are cached and refresh when something is saved in the admin area or an ord
 - Products, recipes and articles have Persian fields and optional English ones in the admin area. If English is missing, the English page shows the Persian text.
 - Layout uses logical directions only (`ms-4`, `start-0`), so one set of styles serves both. Icons that point somewhere get the `flip` class.
 - Dates are in the Solar Hijri calendar and digits are Persian on Persian pages. Customers can type digits either way.
-- The brand name in Persian is in `lib/site.ts` (`name`), `lib/lettering.ts` (the logo's outlines), a few sentences in `lib/policies.ts` and page descriptions (search for `هایون`), and on the jar labels in `public/images/fa`.
+- The brand name in Persian is in `lib/site.ts` (`name`), a few sentences in `lib/policies.ts` and page descriptions (search for `هایون`), and on the jar labels in `public/images/fa`.
 
 ## How the interface works
 
 - **One colour scale.** Each honey has a Pfund reading. It decides the colour of the room its page opens in, the jar's place in every line-up and its place on the story page. Set it on the product in the admin area and the rest follows.
 - **A jar on a clear background** is what lets a honey appear in the finder, on the gift tray and next to recipes. They're in `public/images/fa/cutout-*.webp` and listed in `lib/honey.ts`. A product without one uses its photograph, and doesn't appear in those places.
 - **Everything reads the database.** The finder, the gift builder, the year at the hives and the recipe links are built from products and recipes, so changes in the admin area show up there too.
-- **Motion** answers something the visitor did. It uses [Motion](https://motion.dev) and the browser's view transitions, and it's cut to a minimum for people who ask their device for less motion.
+- **The loading screen** shows when someone opens or reloads the shop, not when they move between pages. It waits for the fonts, the animation code and every picture on that page, and the percentage is the share of those that have arrived. After nine seconds it opens the page anyway. It never shows in the admin area or on `/experience`.
+- **Motion** answers something the visitor did, or brings a section in once as it's reached. It uses [Motion](https://motion.dev) and the browser's view transitions, and it's cut to a minimum for people who ask their device for less motion.
 
 The [React Bits](https://reactbits.dev) parts are under the MIT licence with the Commons Clause: fine to use in this shop, not to sell as a component library.
 
 ## Images
 
-Jar pictures were made from the brand's own jar render, with Persian labels set on top. The home page bowl, the kitchen and breakfast tables, the winter table, the honey surface, the propolis bottle and the gift box are AI generated. The rest are stock photographs from Unsplash and Freepik. All of this is listed at `/credits`. Freepik's free licence asks for that credit, so keep the page, or replace those photographs.
+Jar pictures were made from the brand's own jar render, with Persian labels set on top. The breakfast table, the winter table, the honey surface, the propolis bottle and the gift box are AI generated. The rest are stock photographs from Unsplash and Freepik. All of this is listed at `/credits`. Freepik's free licence asks for that credit, so keep the page, or replace those photographs.

@@ -1,7 +1,9 @@
+import { Info } from "lucide-react";
 import { two } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
 import type { Policy as Text } from "@/lib/policies";
 import { number } from "@/lib/i18n";
+import { PageHeader } from "./page-header";
 import { headingsIn, Prose } from "./prose";
 
 export async function Policy({ policy }: { policy: Text }) {
@@ -9,19 +11,23 @@ export async function Policy({ policy }: { policy: Text }) {
   const t = two(lang);
   const parts = headingsIn(policy.body);
   return (
-    <div className="shell pt-10 pb-16 md:pt-20 md:pb-28">
-      <h1 className="max-w-[14ch] text-d1">{policy.title}</h1>
-      <p className="mt-4 max-w-[56ch] text-xl text-pretty text-muted-foreground">{policy.intro}</p>
-      <div className="mt-10 grid gap-x-20 gap-y-10 md:mt-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-        <aside className="lg:sticky lg:top-28 lg:self-start">
-          <p className="rounded-[2rem_2rem_2rem_5rem] bg-honey/30 px-7 py-5">{t("این متن پیش‌نویس است و پیش از باز شدن فروشگاه باید از نظر حقوقی بررسی شود.", "Draft. This needs a legal review before the shop opens.")}</p>
+    <>
+      <PageHeader title={policy.title}>
+        <p>{policy.intro}</p>
+      </PageHeader>
+      <div className="shell grid grid-cols-[minmax(0,1fr)] items-start gap-3 pb-10 md:pb-16 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-5">
+        <aside className="under-header grid gap-3 max-lg:static!">
+          <p className="flex gap-3 rounded-2xl border border-edge bg-secondary p-4 text-[0.9375rem]">
+            <Info aria-hidden className="mt-1 size-5 shrink-0 text-brand" strokeWidth={2} />
+            {t("این متن پیش‌نویس است و پیش از باز شدن فروشگاه باید از نظر حقوقی بررسی شود.", "Draft. This needs a legal review before the shop opens.")}
+          </p>
           {parts.length > 2 && (
-            <nav aria-label={t("در این صفحه", "On this page")} className="mt-8 max-lg:hidden">
-              <ol className="grid gap-1">
+            <nav aria-label={t("در این صفحه", "On this page")} className="panel p-2 max-lg:hidden">
+              <ol className="grid gap-0.5">
                 {parts.map((h, i) => (
                   <li key={h.id}>
-                    <a href={`#${h.id}`} className="group flex items-baseline gap-3 py-1 text-muted-foreground transition-colors duration-300 hover:text-foreground">
-                      <span aria-hidden className="w-4 text-sm tabular-nums opacity-70">
+                    <a href={`#${h.id}`} className="flex items-baseline gap-3 rounded-[10px] px-3 py-2 font-semibold transition-colors duration-300 hover:bg-accent">
+                      <span aria-hidden className="w-4 text-sm text-brand tabular-nums">
                         {number(lang, i + 1)}
                       </span>
                       {h.title}
@@ -32,8 +38,10 @@ export async function Policy({ policy }: { policy: Text }) {
             </nav>
           )}
         </aside>
-        <Prose text={policy.body} className="max-w-[44rem]" />
+        <div className="panel p-5 md:p-10">
+          <Prose text={policy.body} className="max-w-[44rem]" />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

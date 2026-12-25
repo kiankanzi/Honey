@@ -7,7 +7,7 @@ export function Grade({ lang, mm, className }: { lang: Lang; mm: number; classNa
   const grade = gradeFor(mm);
   return (
     <span className={cn("inline-flex items-center gap-2 text-sm text-muted-foreground", className)}>
-      <span aria-hidden className="size-3 shrink-0 rounded-full ring-1 ring-bark/15" style={{ background: grade.swatch }} />
+      <span aria-hidden className="size-3 shrink-0 rounded-full ring-1 ring-foreground/15" style={{ background: grade.swatch }} />
       {grade.name[lang]}
     </span>
   );
@@ -21,7 +21,7 @@ export function ColourLine({ lang, mm, className }: { lang: Lang; mm: number; cl
     <figure className={className} role="img" aria-label={t(`${grade.name.fa}، ${number(lang, mm)} میلی‌متر روی مقیاس رنگ پفوند`, `${grade.name.en}, ${mm} millimetres on the Pfund colour scale`)}>
       <div className="relative py-1.5">
         <div className="h-3 rounded-full" style={{ background: scaleGradient(lang) }} />
-        <span aria-hidden className="absolute top-1/2 -ms-3 size-6 -translate-y-1/2 rounded-full border-[3px] border-milk shadow-[0_3px_8px_-2px_rgb(51_32_15/0.6)]" style={{ insetInlineStart: `${scalePosition(mm)}%`, background: grade.swatch }} />
+        <span aria-hidden className="absolute top-1/2 -ms-3 size-6 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_2px_8px_rgb(104_66_8/0.5)]" style={{ insetInlineStart: `${scalePosition(mm)}%`, background: grade.swatch }} />
       </div>
       <figcaption aria-hidden className="mt-1.5 flex justify-between text-sm text-muted-foreground">
         <span>{t("روشن", "Light")}</span>

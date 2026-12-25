@@ -15,8 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FaqPage() {
   const lang = await pageLang();
   return (
-    <div className="shell pt-10 pb-16 md:pt-20 md:pb-24">
-      <h1 className="mb-7 max-w-[14ch] text-d1 md:mb-10">{two(lang)("چه می‌خواهید بدانید؟", "What would you like to know?")}</h1>
+    <div className="shell pt-9 pb-10 md:pt-16 md:pb-16">
+      <h1 className="underlined-center mb-8 text-center text-d1 md:mb-10">{two(lang)("چه می‌خواهید بدانید؟", "What would you like to know?")}</h1>
       <FaqBrowser groups={faq(lang, await getSettings())} />
     </div>
   );

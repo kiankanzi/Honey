@@ -218,14 +218,14 @@ export function ImagesField({ images: saved, alts, state }: { images: ImageRef[]
                 </div>
               </div>
               <Button type="button" variant="ghost" size="icon" aria-label={t(`برداشتن تصویر ${n}`, `Remove image ${n}`)} onClick={() => setImages(images.filter((_, at) => at !== i))}>
-                <X strokeWidth={1.5} />
+                <X strokeWidth={1.75} />
               </Button>
             </li>
           );
         })}
       </ul>
       <Button type="button" variant="outline" size="sm" className={images.length ? "mt-4" : undefined} disabled={upload.pending || images.length >= 8} onClick={upload.open}>
-        <ImagePlus strokeWidth={1.5} />
+        <ImagePlus strokeWidth={1.75} />
         {upload.pending ? t("در حال بارگذاری", "Uploading") : t("بارگذاری تصویر", "Upload images")}
       </Button>
       <p className="mt-2 text-sm text-muted-foreground">
@@ -253,7 +253,7 @@ export function CoverField({ initial, state }: { initial?: ImageRef; state: Form
         </div>
       )}
       <Button type="button" variant="outline" size="sm" className="justify-self-start" disabled={upload.pending} onClick={upload.open}>
-        <ImagePlus strokeWidth={1.5} />
+        <ImagePlus strokeWidth={1.75} />
         {upload.pending ? t("در حال بارگذاری", "Uploading") : src ? t("عوض کردن تصویر", "Replace image") : t("بارگذاری تصویر", "Upload image")}
       </Button>
       <Alert>{upload.error || state.errors?.coverSrc}</Alert>
@@ -324,10 +324,10 @@ export function VariantsField({ initial, state }: { initial: Saved[]; state: For
                 aria-label={t(`برداشتن اندازهٔ ${s.fa || s.en || number(lang, i + 1)}`, `Remove size ${s.en || s.fa || i + 1}`)}
                 onClick={() => setSizes(sizes.filter((x) => x.key !== s.key))}
               >
-                <X strokeWidth={1.5} />
+                <X strokeWidth={1.75} />
               </Button>
             </div>
-            {s.id && !s.price && <p className="mt-1.5 text-sm text-amber-ink">{t("تا قیمت نداشته باشد فروخته نمی‌شود.", "Not on sale until it has a price.")}</p>}
+            {s.id && !s.price && <p className="mt-1.5 text-sm text-brand">{t("تا قیمت نداشته باشد فروخته نمی‌شود.", "Not on sale until it has a price.")}</p>}
           </li>
         ))}
       </ul>

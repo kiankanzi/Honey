@@ -52,7 +52,7 @@ export default async function ArticlesPage({ searchParams }: PageProps<"/[lang]/
                       {titleOf(lang, r)}
                     </Link>
                     {r.featured && <span className="block text-muted-foreground">{t("اول از همه دیده می‌شود", "Shown first")}</span>}
-                    {!r.fa && <span className="block text-amber-ink">{t("متن فارسی ندارد", "No Persian text yet")}</span>}
+                    {!r.fa && <span className="block text-brand">{t("متن فارسی ندارد", "No Persian text yet")}</span>}
                     <span className="mt-1 block sm:hidden">{state(r.status)}</span>
                   </TableCell>
                   <TableCell className="max-sm:hidden">{state(r.status)}</TableCell>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Clock } from "lucide-react";
 import type { ArticleView, RecipeView } from "@/lib/data/editorial";
 import { difficulty } from "@/lib/editorial";
 import { longDate, minutes } from "@/lib/format";
@@ -13,44 +14,48 @@ import { Photo } from "./photo";
 export const recipeMeta = (lang: Lang, r: Pick<RecipeView, "totalMinutes" | "difficulty">) => `${minutes(lang, r.totalMinutes)}${two(lang)("، ", ", ")}${difficulty(lang, r.difficulty).toLowerCase()}`;
 export const readingTime = (lang: Lang, n: number) => (lang === "fa" ? `${minutes(lang, n)} خواندن` : `${n} min read`);
 
-/** A dish seen from above, on its plate. */
+/** How a card lies down on a phone. */
+const lying = "max-sm:grid max-sm:grid-cols-[7rem_minmax(0,1fr)] max-sm:rounded-xl max-sm:p-2";
+
+/** A dish, with the honey it's cooked with standing in the corner of the picture. */
 export function RecipeCard({
   recipe,
-  sizes = "(min-width: 1024px) 26rem, 50vw",
+  sizes = "(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 90vw",
   headingLevel: Heading = "h3",
   lead,
+  row,
 }: {
   recipe: Pick<RecipeView, "slug" | "title" | "excerpt" | "cover" | "totalMinutes" | "difficulty" | "productSlug">;
   sizes?: string;
   headingLevel?: "h2" | "h3";
-  /** The big plate at the head of the table, with its introduction beside it. */
+  /** The large one at the head of the page, with its introduction beside it. */
   lead?: boolean;
+  /** Lies down on a phone, with a small picture beside the words, so a long list stays short. */
+  row?: boolean;
 }) {
   const lang = useLang();
-  // The honey it's cooked with, standing next to the plate.
   const jar = cutoutFor(recipe.productSlug ?? "");
   return (
-    <article className={cn("group relative", lead && "grid items-center gap-x-14 gap-y-7 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]")}>
-      <div className={cn("relative", lead && "mx-auto w-full max-w-[42rem] max-md:max-w-[88%]")}>
-        <div className="aspect-square rounded-full bg-milk p-[3.2%] shadow-[0_40px_60px_-44px_rgb(51_32_15/0.6),0_8px_20px_-14px_rgb(51_32_15/0.35)] transition-[rotate,box-shadow] duration-1200 ease-settle group-hover:rotate-[4deg] rtl:group-hover:-rotate-[4deg]">
-          <div className="relative size-full overflow-hidden rounded-full bg-wax">
-            <Photo src={recipe.cover.src} alt={recipe.cover.alt} sizes={sizes} loading={lead ? "eager" : "lazy"} />
-          </div>
-        </div>
+    <article className={cn("panel panel-press relative flex h-full flex-col p-2.5", lead && "md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]", row && lying)}>
+      <div className={cn("relative shrink-0 overflow-hidden rounded-md bg-secondary", lead ? "aspect-[1.5] md:aspect-[1.6]" : "aspect-[1.35]", row && "max-sm:aspect-auto")}>
+        <Photo src={recipe.cover.src} alt={recipe.cover.alt} sizes={sizes} loading={lead ? "eager" : "lazy"} />
         {jar && (
-          <span aria-hidden className={cn("absolute end-[1%] bottom-[1%] block w-[23%] transition-transform duration-800 ease-settle group-hover:-translate-y-2", !lead && "max-md:w-[28%]")}>
-            <Jar src={jar} sizes={lead ? "10rem" : "6rem"} flies={false} />
+          <span aria-hidden className={cn("absolute end-2 bottom-2 grid size-14 place-items-end justify-center rounded-[10px] bg-white/95 pb-1.5 shadow-lying", row && "max-sm:hidden")}>
+            <Jar src={jar} sizes="3rem" flies={false} className="w-9" />
           </span>
         )}
       </div>
-      <div className={cn(lead ? "max-md:text-center" : "mt-5 text-center")}>
-        <Heading className={lead ? "text-d2" : "text-[1.125rem] leading-[1.55] text-balance md:text-d4"}>
+      <div className={cn("flex flex-1 flex-col px-2 pt-3.5 pb-2", lead && "justify-center md:px-8 md:py-6", row && "max-sm:py-1.5 max-sm:ps-3.5")}>
+        <Heading className={cn(lead ? "text-d2" : "text-d4 leading-snug!", row && "max-sm:text-[1.0625rem]!")}>
           <Link href={`/recipes/${recipe.slug}`} className="cover-link">
             {recipe.title}
           </Link>
         </Heading>
-        {lead && <p className="mt-3 max-w-[46ch] text-lg text-pretty text-muted-foreground max-md:mx-auto">{recipe.excerpt}</p>}
-        <p className={cn("text-[0.9375rem] text-muted-foreground", lead ? "mt-3" : "mt-1")}>{recipeMeta(lang, recipe)}</p>
+        <p className={cn("mt-1.5 text-pretty text-muted-foreground", lead ? "text-[1.0625rem]" : "line-clamp-2 text-[0.9375rem] leading-relaxed", row && "max-sm:mt-1 max-sm:text-sm")}>{recipe.excerpt}</p>
+        <p className={cn("flex items-center gap-1.5 text-sm font-medium text-muted-foreground", lead ? "mt-4" : "mt-auto pt-3", row && "max-sm:pt-1.5")}>
+          <Clock aria-hidden className="size-4 text-brand" strokeWidth={2} />
+          {recipeMeta(lang, recipe)}
+        </p>
       </div>
     </article>
   );
@@ -62,7 +67,7 @@ export function ArticleMeta({ article, className }: { article: Pick<ArticleLike,
   const lang = useLang();
   const t = useTwo();
   return (
-    <p className={cn("text-[0.9375rem] text-muted-foreground", className)}>
+    <p className={cn("text-sm text-muted-foreground", className)}>
       <time dateTime={new Date(article.publishedAt).toISOString()}>{longDate(lang, article.publishedAt)}</time>
       {t("، ", ", ")}
       {readingTime(lang, article.readingMinutes)}
@@ -70,20 +75,21 @@ export function ArticleMeta({ article, className }: { article: Pick<ArticleLike,
   );
 }
 
-/** An article with its picture cut like a leaf. The cut turns over from one to the next. */
-export function ArticleCard({ article, headingLevel: Heading = "h3", at = 0, sizes = "(min-width: 768px) 44rem, 100vw" }: { article: ArticleLike; headingLevel?: "h2" | "h3"; at?: number; sizes?: string }) {
+export function ArticleCard({ article, headingLevel: Heading = "h3", lead, row, sizes = "(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 90vw" }: { article: ArticleLike; headingLevel?: "h2" | "h3"; lead?: boolean; row?: boolean; sizes?: string }) {
   return (
-    <article className="group relative">
-      <div className={cn("relative aspect-[1.4] overflow-hidden bg-wax", at % 2 ? "leaf -scale-x-100 [&>img]:-scale-x-100" : "leaf")}>
-        <Photo src={article.cover.src} alt={article.cover.alt} sizes={sizes} className="transition-[scale] duration-1200 ease-settle group-hover:scale-105" />
+    <article className={cn("panel panel-press relative flex h-full flex-col p-2.5", lead && "md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]", row && lying)}>
+      <div className={cn("relative shrink-0 overflow-hidden rounded-md bg-secondary", lead ? "aspect-[1.5] md:aspect-[1.6]" : "aspect-[1.6]", row && "max-sm:aspect-auto")}>
+        <Photo src={article.cover.src} alt={article.cover.alt} sizes={sizes} loading={lead ? "eager" : "lazy"} fetchPriority={lead ? "high" : undefined} />
       </div>
-      <Heading className="mt-5 text-d3">
-        <Link href={`/journal/${article.slug}`} className="cover-link decoration-honey decoration-2 underline-offset-[0.25em] group-hover:underline">
-          {article.title}
-        </Link>
-      </Heading>
-      <p className="mt-2 max-w-[56ch] text-pretty text-muted-foreground max-sm:hidden">{article.excerpt}</p>
-      <ArticleMeta article={article} className="mt-2" />
+      <div className={cn("flex flex-1 flex-col px-2 pt-3.5 pb-2", lead && "justify-center md:px-8 md:py-6", row && "max-sm:py-1.5 max-sm:ps-3.5")}>
+        <Heading className={cn(lead ? "text-d2" : "text-d4 leading-snug!", row && "max-sm:text-[1.0625rem]!")}>
+          <Link href={`/journal/${article.slug}`} className="cover-link">
+            {article.title}
+          </Link>
+        </Heading>
+        <p className={cn("mt-1.5 text-pretty text-muted-foreground", lead ? "text-[1.0625rem]" : "line-clamp-2 text-[0.9375rem] leading-relaxed", row && "max-sm:mt-1 max-sm:text-sm")}>{article.excerpt}</p>
+        <ArticleMeta article={article} className={cn(lead ? "mt-4" : "mt-auto pt-3", row && "max-sm:pt-1.5")} />
+      </div>
     </article>
   );
 }
@@ -91,12 +97,12 @@ export function ArticleCard({ article, headingLevel: Heading = "h3", at = 0, siz
 /** A title with a small picture, for narrow places. */
 export function ArticleRow({ article, headingLevel: Heading = "h3" }: { article: ArticleLike; headingLevel?: "h2" | "h3" }) {
   return (
-    <article className="group relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-5 py-3 sm:grid-cols-[7rem_minmax(0,1fr)]">
-      <div className="pebble-3 relative aspect-square overflow-hidden bg-wax">
-        <Photo src={article.cover.src} alt="" sizes="7rem" className="transition-[scale] duration-900 ease-settle group-hover:scale-108" />
+    <article className="panel panel-press relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-4 p-2.5">
+      <div className="relative aspect-square overflow-hidden rounded-md bg-secondary">
+        <Photo src={article.cover.src} alt="" sizes="6rem" />
       </div>
-      <div>
-        <Heading className="text-d4">
+      <div className="min-w-0 pe-2">
+        <Heading className="leading-snug font-bold!">
           <Link href={`/journal/${article.slug}`} className="cover-link">
             {article.title}
           </Link>

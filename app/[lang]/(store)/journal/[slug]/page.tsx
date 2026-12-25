@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Edge } from "@/components/store/edge";
-import { JournalList } from "@/components/store/journal-list";
+import { SectionHead } from "@/components/store/heading";
 import { Crumbs } from "@/components/store/page-header";
 import { Photo } from "@/components/store/photo";
 import { Prose } from "@/components/store/prose";
 import { ReadingLine } from "@/components/store/reading-line";
 import { ArticleSkeleton } from "@/components/store/skeletons";
-import { ArticleMeta } from "@/components/store/story-cards";
+import { ArticleCard, ArticleMeta } from "@/components/store/story-cards";
 import { getArticles } from "@/lib/data/editorial";
 import { two } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
@@ -62,38 +61,36 @@ async function Article({ params }: Pick<PageProps<"/[lang]/journal/[slug]">, "pa
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <ReadingLine>
-        <article className="pb-20 md:pb-28">
-          <header className="shell pt-3 md:pt-5">
+        <article className="pb-6">
+          <header className="shell pt-5 md:pt-8">
             <Crumbs trail={[{ href: "/journal", label: t("یادداشت‌ها", "Journal") }]} current={article.title} />
-            <div className="mx-auto max-w-5xl pt-10 pb-10 text-center md:pt-20 md:pb-14">
-              <h1 className="rise text-d1">{article.title}</h1>
-              <ArticleMeta article={article} className="rise mt-5 text-base [--i:1]" />
+            <div className="mx-auto max-w-4xl pt-7 pb-8 text-center md:pt-10 md:pb-10">
+              <h1 className="rise underlined-center text-d1">{article.title}</h1>
+              <ArticleMeta article={article} className="rise mt-4 text-base [--i:1]" />
+            </div>
+            <div className="panel rise p-2.5 shadow-floating!" style={{ "--i": 2 } as React.CSSProperties}>
+              <div className="relative aspect-[1.4] overflow-hidden rounded-md bg-secondary md:aspect-[2.3]">
+                <Photo src={article.cover.src} alt={article.cover.alt} loading="eager" fetchPriority="high" quality={85} sizes="(min-width: 1280px) 80rem, 100vw" />
+              </div>
             </div>
           </header>
-          {/* The cover is a window between two curves, not a box. */}
-          <div className="relative h-[max(24rem,54vw)] max-h-[52rem] overflow-hidden bg-wax">
-            <div className="absolute inset-0">
-              <Photo src={article.cover.src} alt={article.cover.alt} loading="eager" fetchPriority="high" quality={85} sizes="(min-aspect-ratio: 2/1) 100vw, 60rem" className="drift [--drift:4%]" />
-            </div>
-            <Edge at="ceiling" shape="dome" className="text-background" />
-            <Edge shape="swell" className="text-background" />
-          </div>
-          <div className="shell mt-10 md:mt-16">
+          <div className="shell section">
             <div className="mx-auto max-w-[42rem]">
-              <p className="mb-10 heading text-d3 text-pretty">{article.excerpt}</p>
+              <p className="heading mb-8 border-s-4 border-primary ps-5 text-d3 text-pretty">{article.excerpt}</p>
               <Prose text={article.body} />
             </div>
           </div>
         </article>
       </ReadingLine>
-      <section aria-labelledby="more" className="relative bg-wax pt-6 pb-24 md:pt-10 md:pb-40">
-        <Edge at="top" shape="lean" className="text-wax" />
-        <div className="shell">
-          <h2 id="more" className="mb-3 text-d4 text-muted-foreground">
-            {t("بعدش این را بخوانید", "Read next")}
-          </h2>
-          <JournalList articles={related} />
-        </div>
+      <section aria-labelledby="more" className="shell section pt-0!">
+        <SectionHead id="more" title={t("بعدش این را بخوانید", "Read next")} more={{ href: "/journal", label: t("همهٔ یادداشت‌ها", "Read the journal") }} />
+        <ul className="no-scrollbar -mx-4 -my-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-3 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
+          {related.map((a) => (
+            <li key={a.id} className="w-[82%] shrink-0 snap-center md:w-auto">
+              <ArticleCard article={a} />
+            </li>
+          ))}
+        </ul>
       </section>
     </>
   );

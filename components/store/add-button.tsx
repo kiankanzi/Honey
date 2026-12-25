@@ -12,6 +12,7 @@ import { number, two, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { flyToCart } from "./fly";
 import { useLang, useTwo } from "./lang";
+import { settle } from "./motion";
 import { LivePrice } from "./price";
 
 /** Puts a product in the cart and says so. Returns how many went in. */
@@ -54,6 +55,7 @@ export function AddButton({
   label,
   price,
   compact,
+  icon,
   size = "lg",
   variant: look = "default",
   className,
@@ -68,8 +70,10 @@ export function AddButton({
   price?: boolean;
   /** Just "Add", with a plus. */
   compact?: boolean;
+  /** Stands in front of the words. */
+  icon?: React.ReactNode;
   size?: "default" | "lg" | "sm";
-  variant?: "default" | "outline";
+  variant?: "default" | "outline" | "secondary";
   className?: string;
   onAdded?: () => void;
 }) {
@@ -103,7 +107,7 @@ export function AddButton({
           initial={{ y: 14, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -14, opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.25, ease: settle }}
           className={cn("flex items-center gap-2", price && !done && "w-full justify-between")}
         >
           {done ? (
@@ -114,7 +118,7 @@ export function AddButton({
             t("تمام شده", "Sold out")
           ) : (
             <>
-              {compact && <Plus className="size-4.5" strokeWidth={1.75} />}
+              {compact ? <Plus className="size-4.5" strokeWidth={2.25} /> : icon}
               {compact ? t("افزودن", "Add") : (label ?? t("افزودن به سبد", "Add to cart"))}
               {price && <LivePrice toman={variant.price * qty} />}
             </>

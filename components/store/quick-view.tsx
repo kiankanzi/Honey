@@ -37,12 +37,12 @@ export function QuickView({
   const cutout = cutoutFor(product.slug);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92svh] w-[calc(100vw-2rem)] max-w-5xl gap-0 overflow-y-auto rounded-[2.5rem] bg-cream p-0 sm:max-w-5xl md:grid-cols-2">
+      <DialogContent className="max-h-[92svh] w-[calc(100vw-2rem)] max-w-4xl gap-0 overflow-y-auto bg-card p-0 sm:max-w-4xl md:grid-cols-2">
         <div data-product className="contents">
-          <div {...roomProps(roomFor(product))} className="room room-light relative m-3 aspect-4/3 overflow-hidden rounded-[2rem_2rem_50%_50%/2rem_2rem_18%_18%] md:aspect-auto md:min-h-[35rem]">
+          <div {...roomProps(roomFor(product))} className="room relative m-2.5 aspect-4/3 overflow-hidden rounded-lg md:aspect-auto md:min-h-[32rem]">
             {cutout ? (
               <motion.div
-                className="absolute inset-x-0 bottom-[12%] mx-auto w-[44%] origin-bottom md:w-[70%]"
+                className="absolute inset-x-0 bottom-[12%] mx-auto w-[44%] origin-bottom md:w-[62%]"
                 initial={false}
                 animate={{ scale: jarScale(product, variantId) }}
                 transition={{ duration: 0.6, ease: settle }}
@@ -53,7 +53,7 @@ export function QuickView({
               <Photo src={image?.src ?? ""} alt={image?.alt ?? product.name} sizes="(min-width: 768px) 28rem, 100vw" />
             )}
           </div>
-          <div className="flex flex-col p-6 md:p-9">
+          <div className="flex flex-col px-5 pt-4 pb-6 md:p-7">
             <DialogTitle className="pe-8 text-d3">{product.name}</DialogTitle>
             <DialogDescription className="mt-2 text-base leading-relaxed text-muted-foreground">{product.summary}</DialogDescription>
             {product.pfund != null && <ColourLine lang={lang} mm={product.pfund} className="mt-6" />}

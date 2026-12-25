@@ -54,7 +54,7 @@ export function TextField({
         {optional && <span className="font-normal text-muted-foreground">{t("اختیاری", "Optional")}</span>}
       </FieldLabel>
       {multiline ? (
-        <Textarea {...common} rows={rows} maxLength={props.maxLength} {...(latin && { dir: "ltr" })} className="field-sizing-fixed rounded-2xl bg-card px-4.5 py-3 text-base leading-relaxed md:text-base" />
+        <Textarea {...common} rows={rows} maxLength={props.maxLength} {...(latin && { dir: "ltr" })} className="field-sizing-fixed px-4 py-3 text-base leading-relaxed md:text-base" />
       ) : (
         <Input {...common} {...(latin && { dir: "ltr" })} {...props} className={cn(latin && "rtl:text-end")} />
       )}
@@ -87,8 +87,8 @@ export function FormNote({ state }: { state: FormState }) {
       tabIndex={-1}
       role={state.ok ? "status" : "alert"}
       className={cn(
-        "rounded-2xl px-5 py-3.5 text-base outline-none",
-        state.ok ? "bg-primary/10" : "bg-destructive/8 text-destructive",
+        "rounded-xl px-4 py-3 text-base outline-none",
+        state.ok ? "bg-secondary" : "bg-destructive/8 text-destructive",
       )}
     >
       <Say>{state.message}</Say>

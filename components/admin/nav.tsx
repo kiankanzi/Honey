@@ -59,11 +59,11 @@ export function AdminNav({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "flex h-10 items-center gap-3 rounded-full px-4 text-[0.9375rem] text-muted-foreground transition-colors hover:bg-bark/6 hover:text-foreground max-lg:h-11",
+                    "flex h-10 items-center gap-3 rounded-lg px-4 text-[0.9375rem] text-muted-foreground transition-colors hover:bg-bark/6 hover:text-foreground max-lg:h-11",
                     on && "bg-card font-medium text-foreground hover:bg-card",
                   )}
                 >
-                  <Icon className="size-[1.125rem]" strokeWidth={1.5} aria-hidden />
+                  <Icon className="size-[1.125rem]" strokeWidth={1.75} aria-hidden />
                   {label[lang]}
                 </Link>
               </li>
@@ -106,7 +106,7 @@ export function AdminMenu({ email }: { email: string }) {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
         <Button variant="ghost" size="icon" aria-label={t("منوی مدیریت", "Admin menu")} className="-ms-2.5">
-          <Menu strokeWidth={1.5} />
+          <Menu strokeWidth={1.75} />
         </Button>
       </SheetTrigger>
       <SheetContent side={lang === "fa" ? "right" : "left"} aria-describedby={undefined} className="w-76 gap-0 bg-muted p-0">

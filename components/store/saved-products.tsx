@@ -6,13 +6,12 @@ import { Button } from "@/components/ui/button";
 import type { CardProduct } from "@/lib/card";
 import { count } from "@/lib/format";
 import { number } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 import { useWishlist } from "@/lib/wishlist";
 import { addToCart } from "./add-button";
 import { Link, useLang, useTwo } from "./lang";
 import { settle } from "./motion";
 import { Empty } from "./page-notes";
-import { ProductCard } from "./product-card";
+import { ProductCard, productGrid } from "./product-card";
 import { CardSkeletons } from "./skeletons";
 
 const never = () => () => {};
@@ -51,8 +50,8 @@ export function SavedProducts({ products }: { products: CardProduct[] }) {
   return (
     <>
       {saved.length > 1 && (
-        <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3 md:mb-10">
-          <p className="text-lg text-muted-foreground">{count(lang, saved.length, "محصول", "product")}</p>
+        <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <p className="font-semibold text-muted-foreground">{count(lang, saved.length, "محصول", "product")}</p>
           {ready.length > 1 && (
             <Button
               variant="outline"
@@ -65,9 +64,9 @@ export function SavedProducts({ products }: { products: CardProduct[] }) {
           )}
         </div>
       )}
-      <ul className="grid gap-x-4 gap-y-10 min-[360px]:grid-cols-2 md:gap-x-10 md:gap-y-16 lg:grid-cols-3 lg:gap-x-14">
+      <ul className={productGrid}>
         <AnimatePresence initial={false} mode="popLayout">
-          {saved.map((p, i) => (
+          {saved.map((p) => (
             <motion.li
               key={p.id}
               layout="position"
@@ -75,9 +74,9 @@ export function SavedProducts({ products }: { products: CardProduct[] }) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.18 } }}
-              className={cn("grid", i % 2 === 1 && "max-lg:mt-10 max-lg:-mb-10", i % 3 === 1 && "lg:mt-16 lg:-mb-16", i % 3 === 2 && "lg:mt-5 lg:-mb-5")}
+              className="grid"
             >
-              <ProductCard product={p} at={i} headingLevel="h2" sizes="(min-width: 1024px) 24rem, 50vw" />
+              <ProductCard product={p} headingLevel="h2" sizes="(min-width: 1024px) 24rem, 50vw" />
             </motion.li>
           ))}
         </AnimatePresence>

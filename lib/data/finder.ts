@@ -1,7 +1,7 @@
 import "server-only";
 import { toCard } from "@/lib/card";
 import type { FinderHoney } from "@/lib/finder";
-import { cutoutFor } from "@/lib/honey";
+import { cutoutFor, harvestOf } from "@/lib/honey";
 import type { Lang } from "@/lib/i18n";
 import { getCatalog } from "./catalog";
 import { getRecipes } from "./editorial";
@@ -19,5 +19,6 @@ export async function getFinderHoneys(lang: Lang): Promise<FinderHoney[]> {
       texture: named(p, /texture|بافت/i),
       words: p.words,
       recipes: recipes.filter((r) => r.productSlug === p.slug).map(({ slug, title, category }) => ({ slug, title, category })),
+      harvest: harvestOf(lang, p.origin),
     }));
 }

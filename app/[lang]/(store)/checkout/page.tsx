@@ -16,12 +16,14 @@ export default async function CheckoutPage() {
   const t = two(await pageLang());
   return (
     <div data-own-bar>
-      <h1 className="shell pt-8 pb-6 text-d1 md:pt-14 md:pb-12">{t("ثبت سفارش", "Checkout")}</h1>
+      <div className="shell pt-8 pb-7 md:pt-14 md:pb-9">
+        <h1 className="underlined text-d1">{t("ثبت سفارش", "Checkout")}</h1>
+      </div>
       <Suspense
         fallback={
-          <div role="status" aria-label={t("در حال باز شدن", "Loading checkout")} className="shell grid gap-5 pb-28 lg:mx-0 lg:max-w-3xl">
-            {Array.from({ length: 5 }, (_, i) => (
-              <Skeleton key={i} className="h-14 rounded-2xl" />
+          <div role="status" aria-label={t("در حال باز شدن", "Loading checkout")} className="shell grid gap-3 pb-28">
+            {Array.from({ length: 3 }, (_, i) => (
+              <Skeleton key={i} className="h-24 rounded-2xl" />
             ))}
           </div>
         }

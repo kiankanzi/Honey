@@ -15,6 +15,7 @@ import { Link, useLang, usePath, useTwo } from "./lang";
 import { settle } from "./motion";
 import { LivePrice } from "./price";
 
+/** The one filled button in the header: the cart, with how many things are in it. */
 export function CartButton() {
   const count = useCartCount();
   const lang = useLang();
@@ -22,24 +23,23 @@ export function CartButton() {
   return (
     <Button
       data-cart-button
-      variant="ghost"
-      size="icon"
-      className="relative -me-2.5"
+      className="gap-2 px-3 lg:ms-1.5 lg:px-4"
       aria-label={count ? t(`سبد خرید، ${number(lang, count)} قلم`, `Cart, ${amount(lang, count, "", "item")}`) : t("سبد خرید، خالی", "Cart, empty")}
       onClick={() => {
         lastAdded.set(null);
         cartPanel.set(true);
       }}
     >
-      <ShoppingBag strokeWidth={1.5} />
+      <ShoppingBag strokeWidth={2} className="size-5" />
+      <span className="max-lg:hidden">{t("سبد", "Cart")}</span>
       {count > 0 && (
         <motion.span
           key={count}
           aria-hidden
-          initial={{ scale: 0.6, y: -6 }}
-          animate={{ scale: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: settle }}
-          className="absolute end-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-honey px-1 text-xs font-semibold text-bark tabular-nums"
+          initial={{ opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: settle }}
+          className="grid h-5.5 min-w-5.5 place-items-center rounded-[7px] bg-foreground px-1.5 text-[0.8125rem] leading-none font-bold text-white tabular-nums"
         >
           {number(lang, count)}
         </motion.span>
@@ -89,9 +89,9 @@ export function Suggestion({ extras, lines, missing }: { extras: Extra[]; lines:
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
-          className="flex items-center gap-3.5 rounded-[1.5rem] bg-muted p-2.5 pe-3.5"
+          className="flex items-center gap-3.5 rounded-xl bg-muted p-2.5 pe-3.5"
         >
-          <Link href={`/shop/${pick.extra.slug}`} tabIndex={-1} aria-hidden className="relative aspect-4/5 w-13 shrink-0 overflow-hidden rounded-[10px_10px_22px_22px] bg-milk">
+          <Link href={`/shop/${pick.extra.slug}`} tabIndex={-1} aria-hidden className="relative aspect-4/5 w-13 shrink-0 overflow-hidden rounded-[10px] bg-card">
             <Image src={pick.extra.image} alt="" fill sizes="52px" className="object-cover" />
           </Link>
           <p className="min-w-0 flex-1 text-[0.9375rem] leading-snug">
@@ -110,7 +110,7 @@ export function Suggestion({ extras, lines, missing }: { extras: Extra[]; lines:
             aria-label={t(`افزودن به سبد: ${pick.extra.name.fa}، ${pick.extra.label.fa}`, `Add to cart: ${pick.extra.name.en}, ${pick.extra.label.en}`)}
             onClick={() => cart.add(pick.extra)}
           >
-            <Plus strokeWidth={1.5} />
+            <Plus strokeWidth={1.75} />
           </Button>
         </motion.div>
       )}
@@ -133,19 +133,19 @@ export function CartPanel({ freeOver, extras }: { freeOver: number; extras: Extr
         <SheetContent
           side={lang === "fa" ? "left" : "right"}
           aria-describedby={undefined}
-          className="gap-0 p-0 data-[side=left]:w-[min(29rem,100vw)] data-[side=left]:sm:max-w-none data-[side=right]:w-[min(29rem,100vw)] data-[side=right]:sm:max-w-none sm:rounded-s-[2.75rem]"
+          className="gap-0 p-0 data-[side=left]:w-[min(29rem,100vw)] data-[side=left]:sm:max-w-none data-[side=right]:w-[min(29rem,100vw)] data-[side=right]:sm:max-w-none sm:data-[side=left]:inset-y-3 sm:data-[side=left]:left-3 sm:data-[side=left]:h-auto sm:data-[side=right]:inset-y-3 sm:data-[side=right]:right-3 sm:data-[side=right]:h-auto sm:rounded-2xl sm:border! sm:border-border"
         >
-          <SheetHeader className="h-20 justify-center px-7">
+          <SheetHeader className="h-18 justify-center px-6">
             <SheetTitle className="text-d3">{t("سبد شما", "Your cart")}</SheetTitle>
           </SheetHeader>
           {lines.length === 0 ? (
-            <div className="flex flex-1 flex-col overflow-y-auto px-7 pb-8">
+            <div className="flex flex-1 flex-col overflow-y-auto px-6 pb-8">
               <p className="mt-2 text-lg text-muted-foreground">{t("هنوز چیزی اینجا نیست. بیشتر آدم‌ها از این‌ها شروع می‌کنند.", "Nothing in here yet. Here’s where most people start.")}</p>
               <ul className="mt-6 grid gap-2.5">
                 {extras.slice(0, 3).map((e) => (
-                  <li key={e.variantId} className="flex items-center gap-4 rounded-[1.5rem] bg-muted p-2.5 pe-3.5">
+                  <li key={e.variantId} className="flex items-center gap-4 rounded-xl bg-muted p-2.5 pe-3.5">
                     <Link href={`/shop/${e.slug}`} className="flex min-w-0 flex-1 items-center gap-4">
-                      <span className="relative aspect-4/5 w-15 shrink-0 overflow-hidden rounded-[10px_10px_22px_22px] bg-milk">
+                      <span className="relative aspect-4/5 w-15 shrink-0 overflow-hidden rounded-[10px] bg-card">
                         <Image src={e.image} alt="" fill sizes="60px" className="object-cover" />
                       </span>
                       <span className="text-base leading-snug font-medium">
@@ -156,7 +156,7 @@ export function CartPanel({ freeOver, extras }: { freeOver: number; extras: Extr
                       </span>
                     </Link>
                     <Button size="icon" variant="outline" aria-label={t(`افزودن به سبد: ${e.name.fa}، ${e.label.fa}`, `Add to cart: ${e.name.en}, ${e.label.en}`)} onClick={() => cart.add(e)}>
-                      <Plus strokeWidth={1.5} />
+                      <Plus strokeWidth={1.75} />
                     </Button>
                   </li>
                 ))}
@@ -172,11 +172,11 @@ export function CartPanel({ freeOver, extras }: { freeOver: number; extras: Extr
             </div>
           ) : (
             <>
-              <FreeShipping subtotal={subtotal} freeOver={freeOver} className="px-7 pb-5" />
-              <div className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-7">
+              <FreeShipping subtotal={subtotal} freeOver={freeOver} className="px-6 pb-5" />
+              <div className="flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-6">
                 <CartLines lines={lines} />
               </div>
-              <div className="px-7 pt-3 pb-7">
+              <div className="px-6 pt-3 pb-6">
                 <Suggestion extras={extras} lines={lines} missing={freeOver - subtotal} />
                 <div className="mt-4 flex items-baseline justify-between text-base">
                   <span>{t("جمع", "Subtotal")}</span>
@@ -215,8 +215,8 @@ export function CartNotice({ freeOver }: { freeOver: number }) {
   }, [added, held]);
 
   return (
-    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock-h)+0.5rem)] z-50 px-3 lg:top-[calc(var(--header-h)-0.25rem)] lg:bottom-auto lg:px-0">
-      <div className="mx-auto lg:max-w-[88rem] lg:px-8 xl:px-12">
+    <div role="status" className="pointer-events-none fixed inset-x-0 bottom-[calc(var(--dock-h)+0.5rem)] z-50 px-3 lg:top-[calc(var(--header-h)+0.625rem)] lg:bottom-auto lg:px-0">
+      <div className="shell max-lg:px-0">
         <AnimatePresence mode="popLayout">
           {added && (
             <motion.div
@@ -230,14 +230,14 @@ export function CartNotice({ freeOver }: { freeOver: number }) {
               onPointerLeave={() => setHeld(false)}
               onFocus={() => setHeld(true)}
               onBlur={() => setHeld(false)}
-              className="pointer-events-auto relative mx-auto max-w-lg rounded-[2rem] bg-milk p-5 text-bark shadow-[0_30px_50px_-26px_rgb(51_32_15/0.7),0_0_0_1px_rgb(82_50_20/0.06)] lg:me-0 lg:w-[25rem]"
+              className="pointer-events-auto relative mx-auto max-w-lg rounded-2xl border border-border bg-card p-4.5 shadow-floating lg:me-0 lg:w-[24rem]"
             >
               <div className="flex items-center gap-4 pe-9">
-                <span className="relative aspect-4/5 w-15 shrink-0 overflow-hidden rounded-[10px_10px_22px_22px] bg-muted">
+                <span className="relative aspect-4/5 w-15 shrink-0 overflow-hidden rounded-[10px] bg-muted">
                   {added.line.image && <Image src={added.line.image} alt="" fill sizes="60px" className="object-cover" />}
                 </span>
                 <div className="min-w-0">
-                  <p className="flex items-center gap-1.5 text-sm text-primary">
+                  <p className="flex items-center gap-1.5 text-sm font-semibold text-success">
                     <Check className="size-4" strokeWidth={2} aria-hidden /> {t("به سبد اضافه شد", "In your cart")}
                   </p>
                   <p className="mt-0.5 text-base leading-snug font-medium">{added.line.name[lang]}</p>
@@ -251,7 +251,7 @@ export function CartNotice({ freeOver }: { freeOver: number }) {
                 type="button"
                 aria-label={t("بستن این پیام", "Close this message")}
                 onClick={() => lastAdded.set(null)}
-                className="absolute end-2 top-2 grid size-10 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="absolute end-2 top-2 grid size-10 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <X className="size-4" />
               </button>

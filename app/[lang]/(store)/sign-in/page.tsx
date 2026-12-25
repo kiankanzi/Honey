@@ -31,7 +31,7 @@ async function Form({ searchParams }: Pick<PageProps<"/[lang]/sign-in">, "search
   return (
     <>
       {isReadOnly() && (
-        <p className="mb-5 rounded-[1.5rem] bg-honey/25 px-6 py-4">
+        <p className="mb-5 rounded-[1.5rem] bg-primary/25 px-6 py-4">
           <Say>{READ_ONLY_MESSAGE}</Say>
         </p>
       )}

@@ -31,7 +31,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
         </Button>
       </AdminHeader>
       <div className="mb-5">
-        <SearchBox lang={lang} action="/admin/products" q={q} label={t("جستجو در محصولات", "Search products")} />
+        <SearchBox lang={lang} action="/admin/products" q={q} label={t("جست‌وجو در محصولات", "Search products")} />
       </div>
       <Panel>
         {rows.length ? (
@@ -70,7 +70,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
                         </span>
                         <span>
                           {nameOf(lang, p)}
-                          {!p.fa && <span className="block font-normal text-amber-ink">{t("متن فارسی ندارد", "No Persian text yet")}</span>}
+                          {!p.fa && <span className="block font-normal text-brand">{t("متن فارسی ندارد", "No Persian text yet")}</span>}
                           <span className="mt-1 block sm:hidden">{state}</span>
                         </span>
                       </Link>
@@ -78,9 +78,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[lang]/
                     <TableCell className="max-sm:hidden">{state}</TableCell>
                     <TableCell className="max-sm:hidden">{p.category ? nameOf(lang, p.category) : t("هیچ‌کدام", "None")}</TableCell>
                     <TableCell className="text-end tabular-nums max-sm:whitespace-normal">
-                      {prices.length ? money(lang, Math.min(...prices)) : <span className="text-amber-ink">{t("تا قیمت نگیرد فروخته نمی‌شود", "Not on sale until it has a price")}</span>}
+                      {prices.length ? money(lang, Math.min(...prices)) : <span className="text-brand">{t("تا قیمت نگیرد فروخته نمی‌شود", "Not on sale until it has a price")}</span>}
                       {prices.length > 0 && missing > 0 && (
-                        <span className="block text-amber-ink">{t(`${number(lang, missing)} اندازه قیمت ندارد`, missing === 1 ? "1 size has no price" : `${missing} sizes have no price`)}</span>
+                        <span className="block text-brand">{t(`${number(lang, missing)} اندازه قیمت ندارد`, missing === 1 ? "1 size has no price" : `${missing} sizes have no price`)}</span>
                       )}
                     </TableCell>
                     <TableCell className={`text-end tabular-nums max-sm:hidden ${stock === 0 ? "font-medium text-destructive" : ""}`}>{number(lang, stock)}</TableCell>

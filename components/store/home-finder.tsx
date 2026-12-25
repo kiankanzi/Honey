@@ -3,70 +3,120 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { firstWish, rank, wishQuery, type FinderHoney, type Wish } from "@/lib/finder";
-import { cutoutFor, roomFor, roomProps } from "@/lib/honey";
+import { cutoutFor, gradeFor, roomFor, roomProps, scaleColour } from "@/lib/honey";
 import { number } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 import { AddButton } from "./add-button";
-import { Reasons, WishSentence } from "./finder";
+import { Questions, Reasons } from "./finder";
+import { Go } from "./heading";
 import { Carried, Jar, ProductLink, useCarried } from "./jar";
 import { Link, useLang, useTwo } from "./lang";
 import { settle } from "./motion";
-import { Photo } from "./photo";
+import { Segment } from "./segment";
 
-/** One sentence at the breakfast cloth. Fill in what you like, and the jar that fits is put down beside it. */
-export function HomeFinder({ honeys }: { honeys: FinderHoney[] }) {
+/** Answer on one side, the jar on the other. By three questions, or along the colour scale. */
+export function HomeFinder({ honeys, start }: { honeys: FinderHoney[]; start: number }) {
   const lang = useLang();
   const t = useTwo();
+  const [way, setWay] = useState("ask");
   const [wish, setWish] = useState<Wish>(firstWish);
-  const [carried, carry] = useCarried();
-  const [best] = useMemo(() => rank(lang, honeys, wish), [lang, honeys, wish]);
-  const { card } = best.honey;
+  const [at, setAt] = useState(start);
+  const best = useMemo(() => rank(lang, honeys, wish)[0], [lang, honeys, wish]);
+  const honey = way === "ask" ? best.honey : honeys[at];
+  const last = honeys.length - 1;
+  const { card, goodWith, texture, harvest } = honey;
 
   return (
-    <section aria-labelledby="finder" className="relative overflow-x-clip py-[clamp(3rem,7vw,7rem)]">
-      <div className="mx-auto grid max-w-[110rem] items-center gap-y-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,7fr)]">
-        <div className="shell relative z-10 lg:ps-[max(3rem,calc((100vw-82rem)/2))] lg:pe-0">
-          <h2 id="finder" className="text-d4 text-amber-ink">
-            {t("عسل خودتان را پیدا کنید", "Find your honey")}
-          </h2>
-          <WishSentence wish={wish} onChange={setWish} className="mt-3 text-[clamp(1.875rem,1.1rem+2.9vw,3.875rem)] leading-[1.62] lg:-me-24 ltr:leading-[1.3]" />
-          <div data-product className="mt-8 flex items-end gap-5 lg:mt-10 lg:gap-8">
-            <div {...roomProps(roomFor(card))} className="room room-shift room-light pebble-3 relative flex aspect-square w-[42%] max-w-64 shrink-0 items-end justify-center pb-[5%]">
-              <AnimatePresence initial={false} mode="popLayout">
-                <motion.div
-                  key={card.id}
-                  initial={{ opacity: 0, x: lang === "fa" ? 40 : -40 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: lang === "fa" ? -40 : 40 }}
-                  transition={{ duration: 0.55, ease: settle }}
-                  className="w-[74%]"
-                >
-                  <Carried slug={card.slug} active={carried}>
-                    <Jar src={cutoutFor(card.slug)!} sizes="12rem" />
-                  </Carried>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-            <div className="min-w-0 flex-1 pb-1">
-              <p role="status" className="heading text-d3">
-                <ProductLink slug={card.slug} onCarry={carry} className="decoration-1 underline-offset-[0.2em] hover:underline">
-                  {card.name}
-                </ProductLink>
-              </p>
-              <Reasons reasons={best.reasons} className="mt-2.5 text-[0.9375rem] max-sm:hidden" />
-              <p className="mt-1 leading-relaxed text-muted-foreground sm:hidden">{best.reasons[0]?.text}</p>
-              <AddButton product={card} price className="mt-4 h-13 max-w-full px-5 max-sm:w-full lg:min-w-60" label={t("افزودن", "Add")} />
+    <div className="panel grid overflow-hidden shadow-floating! lg:grid-cols-[minmax(0,1fr)_minmax(0,0.82fr)]">
+      <div className="p-4 md:p-7">
+        <Segment
+          aria-label={t("راه پیدا کردن", "How to look")}
+          value={way}
+          onChange={setWay}
+          items={[
+            { value: "ask", label: t("با سه پرسش", "Three questions") },
+            { value: "scale", label: t("از روی رنگ", "By colour") },
+          ]}
+          className="w-full"
+        />
+        {way === "ask" ? (
+          <Questions wish={wish} onChange={setWish} className="mt-6" />
+        ) : (
+          <div className="mt-6">
+            <p className="font-bold">{t("هرچه تیره‌تر، سنگین‌تر", "The darker, the heavier")}</p>
+            <p className="mt-1 text-[0.9375rem] text-muted-foreground">{t("از روشن شروع کنید و جلو بروید.", "Start pale and work your way along.")}</p>
+            <input
+              type="range"
+              min={0}
+              max={last}
+              step={1}
+              value={at}
+              onChange={(e) => setAt(Number(e.target.value))}
+              aria-label={t("رنگ عسل، از روشن تا تیره", "Honey colour, from pale to dark")}
+              aria-valuetext={`${card.name}${t("، ", ", ")}${gradeFor(card.pfund!).name[lang]}`}
+              className="rail mt-6"
+              style={
+                {
+                  "--track": `linear-gradient(to ${lang === "fa" ? "left" : "right"}, ${honeys.map((h, i) => `${scaleColour(h.card.pfund! / 130)} ${(i / last) * 100}%`).join(", ")})`,
+                  "--thumb": gradeFor(card.pfund!).swatch,
+                } as React.CSSProperties
+              }
+            />
+            <div className="mt-2 grid grid-flow-col auto-cols-fr gap-1">
+              {honeys.map((h, i) => (
+                <button key={h.card.id} type="button" aria-pressed={i === at} onClick={() => setAt(i)} className={cn("rounded-[10px] px-0.5 pt-1 pb-1.5 text-center text-xs leading-snug transition-colors duration-300 md:text-sm", i === at ? "bg-secondary font-bold" : "text-muted-foreground hover:bg-muted")}>
+                  <Jar src={cutoutFor(h.card.slug)!} sizes="5rem" flies={false} className="mx-auto mb-1.5 w-[70%] max-w-16" />
+                  {h.card.short}
+                </button>
+              ))}
             </div>
           </div>
-          <Link href={`/find?${wishQuery(wish)}`} className="textlink mt-7 inline-block py-1.5 font-medium">
-            {t(`مقایسهٔ هر ${number(lang, honeys.length)} عسل`, `Compare all ${honeys.length} honeys`)}
-          </Link>
-        </div>
-        <div className="relative max-lg:order-first max-lg:-mb-2 lg:-ms-6">
-          <div data-reveal="fill" className="relative aspect-[1.25] overflow-hidden bg-wax rounded-[0_0_48%_52%/0_0_26%_18%] lg:aspect-[1.02] lg:rounded-s-[46%_54%_50%_50%/52%_50%_50%_48%] rtl:lg:rounded-[0_44%_52%_0/0_52%_48%_0] ltr:lg:rounded-[44%_0_0_52%/52%_0_0_48%]">
-            <Photo src="/images/fa/sofreh.webp" alt={t("سفرهٔ صبحانه با نان، پنیر، گردو، سبزی، چای و یک کاسه عسل", "A breakfast cloth with flatbread, cheese, walnuts, herbs, tea and a bowl of honey")} sizes="(min-width: 1024px) 56vw, 100vw" className="drift" />
-          </div>
-        </div>
+        )}
       </div>
-    </section>
+
+      <div data-product {...roomProps(roomFor(card))} className="room flex flex-col items-center justify-center border-t px-5 py-7 text-center md:p-8 lg:border-s lg:border-t-0">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={card.id}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: 0.12 } }}
+            transition={{ duration: 0.6, ease: settle }}
+            className="flex w-full flex-col items-center"
+          >
+            <Answer card={card} />
+            <Reasons
+              reasons={
+                way === "ask"
+                  ? best.reasons
+                  : [harvest && t(`برداشت ${harvest.label}`, `Harvest, ${harvest.label.charAt(0).toLowerCase()}${harvest.label.slice(1)}`), texture, goodWith && t(`همراه خوبِ ${goodWith}`, `Good with ${goodWith.toLowerCase()}`)].filter((x) => !!x).map((text) => ({ ok: true, text: String(text) }))
+              }
+              className="mt-3 text-start text-[0.9375rem]"
+            />
+          </motion.div>
+        </AnimatePresence>
+        <AddButton product={card} price className="mt-5 w-full max-w-sm px-5" label={t("افزودن به سبد", "Add to cart")} />
+        <Link href={way === "ask" ? `/find?${wishQuery(wish)}` : "/find"} className="group mt-3 inline-flex items-center gap-2 py-1.5 font-bold text-brand">
+          {t(`مقایسهٔ هر ${number(lang, honeys.length)} عسل`, `Compare all ${honeys.length} honeys`)}
+          <Go />
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function Answer({ card }: { card: FinderHoney["card"] }) {
+  const [carried, carry] = useCarried();
+  return (
+    <>
+      <Carried slug={card.slug} active={carried}>
+        <Jar src={cutoutFor(card.slug)!} sizes="12rem" className="w-32 md:w-44" />
+      </Carried>
+      <p role="status" className="heading mt-5 text-d3">
+        <ProductLink slug={card.slug} onCarry={carry} className="underline-offset-[0.25em] hover:underline">
+          {card.name}
+        </ProductLink>
+      </p>
+    </>
   );
 }

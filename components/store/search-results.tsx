@@ -15,7 +15,7 @@ import { LiveSearch } from "./live-search";
 import { settle } from "./motion";
 import { Empty } from "./page-notes";
 import { Photo } from "./photo";
-import { ProductCard } from "./product-card";
+import { ProductCard, productGrid } from "./product-card";
 import { ArticleRow, RecipeCard } from "./story-cards";
 
 /** Places to begin: things people look for, with a picture of each. */
@@ -26,7 +26,6 @@ const starts = [
   { fa: "اسطوخودوس", en: "Lavender", image: "/images/lavender.webp" },
   { fa: "شانه", en: "Comb", image: "/images/comb-macro.webp" },
 ];
-const stones = ["pebble", "pebble-2", "pebble-3", "pebble-4"];
 const move = { duration: 0.6, ease: settle } as const;
 
 /** Everything on the site in one search. Results change as you type and the address keeps the search. */
@@ -43,9 +42,9 @@ export function SearchResults({ products, recipes, articles }: { products: { car
   const total = goods.length + dishes.length + reads.length;
   return (
     <>
-      <div className="relative mt-5 max-w-4xl md:mt-7">
-        <Search aria-hidden strokeWidth={1.5} className="pointer-events-none absolute start-6 top-1/2 z-1 size-6 -translate-y-1/2 text-muted-foreground md:start-8 md:size-7" />
-        <LiveSearch q={q} label={t("نام عسل، غذا یا هر چیزی دربارهٔ زنبورها", "A honey, a dish or anything about bees")} onSearch={set} className="h-18 rounded-full border-transparent bg-milk ps-15 pe-7 text-lg shadow-[0_24px_40px_-30px_rgb(51_32_15/0.6)] md:h-24 md:ps-19 md:text-2xl" />
+      <div className="panel relative mt-6 max-w-3xl p-2 shadow-floating! md:mt-8">
+        <Search aria-hidden strokeWidth={1.75} className="pointer-events-none absolute start-6 top-1/2 z-1 size-5.5 -translate-y-1/2 text-brand" />
+        <LiveSearch q={q} label={t("نام عسل، غذا یا هر چیزی دربارهٔ زنبورها", "A honey, a dish or anything about bees")} onSearch={set} className="h-13 border-transparent ps-12 text-base md:h-14 md:text-lg" />
       </div>
       <p role="status" className="mt-4 min-h-7 text-muted-foreground">
         {words.length > 0 && total > 0 && t(`${count(lang, total, "نتیجه", "result")} برای «${q.trim()}»`, `${count(lang, total, "", "result")} for “${q.trim()}”`)}
@@ -53,14 +52,14 @@ export function SearchResults({ products, recipes, articles }: { products: { car
       {!words.length ? (
         <div className="mt-6 md:mt-10">
           <h2 className="text-d3">{t("یا از یکی از این‌ها شروع کنید", "Or start with one of these")}</h2>
-          <ul className="no-scrollbar -mx-5 mt-6 flex gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:mt-8 md:grid md:grid-cols-5 md:gap-7 md:px-0">
-            {starts.map((s, i) => (
-              <li key={s.en} className={cn("w-36 shrink-0 md:w-auto", i % 2 === 1 && "md:mt-10")}>
-                <button type="button" onClick={() => set(lang === "fa" ? s.fa : s.en.toLowerCase())} className="group w-full text-center">
-                  <span className={cn("relative block aspect-square overflow-hidden bg-wax", stones[i % 4])}>
-                    <Photo src={s.image} alt="" sizes="(min-width: 768px) 16rem, 9rem" className="transition-[scale] duration-1200 ease-settle group-hover:scale-107" />
+          <ul className="mt-4 grid grid-cols-2 gap-2.5 md:grid-cols-5 md:gap-4">
+            {starts.map((s) => (
+              <li key={s.en} className="grid last:odd:col-span-2 md:last:odd:col-span-1">
+                <button type="button" onClick={() => set(lang === "fa" ? s.fa : s.en.toLowerCase())} className="panel panel-press p-2 text-start">
+                  <span className="relative block aspect-[1.5] overflow-hidden rounded-md bg-secondary">
+                    <Photo src={s.image} alt="" sizes="(min-width: 768px) 16rem, 50vw" />
                   </span>
-                  <span className="mt-3.5 block heading text-d4 decoration-honey decoration-2 underline-offset-6 group-hover:underline">{t(s.fa, s.en)}</span>
+                  <span className="block px-1.5 pt-2.5 pb-1 font-bold">{t(s.fa, s.en)}</span>
                 </button>
               </li>
             ))}
@@ -69,7 +68,7 @@ export function SearchResults({ products, recipes, articles }: { products: { car
       ) : total === 0 ? (
         <Empty
           title={t(`چیزی برای «${q.trim()}» پیدا نشد`, `Nothing found for “${q.trim()}”`)}
-          className="md:pt-14"
+         
           action={
             <>
               <Button asChild size="lg">
@@ -84,27 +83,27 @@ export function SearchResults({ products, recipes, articles }: { products: { car
           {t("املای کلمه را نگاه کنید، یا فقط یک کلمه بنویسید.", "Check the spelling, or try one word on its own.")}
         </Empty>
       ) : (
-        <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-20 md:mt-8 md:gap-28">
+        <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-10 md:mt-6 md:gap-14">
           {goods.length > 0 && (
-            <Group id="r-products" title={t("در فروشگاه", "In the shop")} className="grid gap-x-4 gap-y-10 min-[360px]:grid-cols-2 md:gap-x-10 md:gap-y-14 lg:grid-cols-4 lg:gap-x-10">
-              {goods.map(({ card }, i) => (
+            <Group id="r-products" title={t("در فروشگاه", "In the shop")} className={cn(productGrid, "xl:grid-cols-4")}>
+              {goods.map(({ card }) => (
                 <Item key={card.id} className="grid">
-                  <ProductCard product={card} at={i} sizes="(min-width: 1024px) 19rem, 50vw" />
+                  <ProductCard product={card} sizes="(min-width: 1024px) 19rem, 50vw" />
                 </Item>
               ))}
             </Group>
           )}
           {dishes.length > 0 && (
-            <Group id="r-recipes" title={t("در آشپزخانه", "In the kitchen")} className="grid grid-cols-2 gap-x-5 gap-y-10 md:gap-x-12 lg:grid-cols-4">
+            <Group id="r-recipes" title={t("در آشپزخانه", "In the kitchen")} className="grid gap-2.5 sm:grid-cols-2 md:gap-4 lg:grid-cols-3">
               {dishes.map((r) => (
                 <Item key={r.id}>
-                  <RecipeCard recipe={r} sizes="(min-width: 1024px) 19rem, 50vw" />
+                  <RecipeCard recipe={r} sizes="(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 90vw" />
                 </Item>
               ))}
             </Group>
           )}
           {reads.length > 0 && (
-            <Group id="r-journal" title={t("در یادداشت‌ها", "In the journal")} className="grid gap-x-16 gap-y-3 lg:grid-cols-2">
+            <Group id="r-journal" title={t("در یادداشت‌ها", "In the journal")} className="grid gap-2.5 md:gap-4 lg:grid-cols-2">
               {reads.map((a) => (
                 <Item key={a.id}>
                   <ArticleRow article={a} />
@@ -121,7 +120,7 @@ export function SearchResults({ products, recipes, articles }: { products: { car
 function Group({ id, title, className, children }: { id: string; title: string; className: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="mb-6 text-d2 md:mb-9">
+      <h2 id={id} className="mb-4 text-d3">
         {title}
       </h2>
       <ul className={className}>

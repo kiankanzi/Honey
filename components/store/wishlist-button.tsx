@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useWishlist, wishlist } from "@/lib/wishlist";
 import { cn } from "@/lib/utils";
 import { useTwo } from "./lang";
+import { settle } from "./motion";
 
 export function WishlistButton({
   productId,
@@ -38,11 +39,11 @@ export function WishlistButton({
     >
       <motion.span
         key={saved ? "saved" : "not"}
-        initial={saved ? { scale: 0.6 } : false}
-        animate={{ scale: 1 }}
-        transition={{ type: "spring", duration: 0.4, bounce: 0.45 }}
+        initial={saved ? { opacity: 0, scale: 0.8 } : false}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.35, ease: settle }}
       >
-        <Heart className={cn(saved && "fill-current")} strokeWidth={1.5} />
+        <Heart className={cn(saved && "fill-primary")} strokeWidth={1.75} />
       </motion.span>
       {withLabel && (saved ? t("پسندیده شد", "Saved") : t("پسندیدن", "Save"))}
     </Button>

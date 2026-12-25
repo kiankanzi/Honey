@@ -9,7 +9,7 @@ export function Stars({ lang, average, count, className }: { lang: Lang; average
     <p className={cn("flex items-center gap-1.5 text-sm text-muted-foreground", className)}>
       <span aria-hidden className="relative inline-flex">
         {[1, 2, 3, 4, 5].map((n) => (
-          <Star key={n} className={cn("size-4 text-honey", n <= Math.round(average) && "fill-honey")} strokeWidth={1.5} />
+          <Star key={n} className={cn("size-4 text-[#d98f00]", n <= Math.round(average) && "fill-primary")} strokeWidth={1.75} />
         ))}
       </span>
       <span className="sr-only">{lang === "fa" ? `امتیاز ${digits(lang, average.toFixed(1)).replace(".", "٫")} از ۵` : `Rated ${average.toFixed(1)} out of 5`}</span>

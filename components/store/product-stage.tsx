@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Truck } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import type { CardProduct } from "@/lib/card";
@@ -9,7 +9,6 @@ import type { ImageRef } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { AddButton } from "./add-button";
 import { ColourLine } from "./colour-line";
-import { Edge } from "./edge";
 import { Carried, Jar } from "./jar";
 import { Link, useLang, useTwo } from "./lang";
 import { settle } from "./motion";
@@ -20,12 +19,9 @@ import { Stars } from "./stars";
 
 type View = { kind: "jar"; src: string; alt: string } | ({ kind: "photo" } & ImageRef);
 
-/** Where each tasting note stands around the jar on a wide screen. */
-const around = ["start-0 top-[13%]", "end-0 top-[37%] text-end", "start-[3%] bottom-[17%]", "end-[4%] bottom-[8%] text-end"];
-
 /**
- * The first screen of a product. The jar stands in its own light with what it tastes of around it,
- * grows with the size you choose, and can be swiped aside for the photographs.
+ * The first screen of a product: its pictures in one card, what it is and how to buy it beside them.
+ * The jar grows with the size you choose, and can be swiped aside for the photographs.
  */
 export function ProductStage({ product, images, shipping, crumbs }: { product: CardProduct; images: ImageRef[]; shipping: string; crumbs: React.ReactNode }) {
   const lang = useLang();
@@ -36,7 +32,6 @@ export function ProductStage({ product, images, shipping, crumbs }: { product: C
   const [turn, setTurn] = useState(1);
   const [past, setPast] = useState(false);
   const buy = useRef<HTMLDivElement>(null);
-  const room = roomFor(product);
   const cutout = cutoutFor(product.slug);
   const views: View[] = [
     ...(cutout ? [{ kind: "jar" as const, src: cutout, alt: images[0]?.alt ?? product.name }] : []),
@@ -63,38 +58,12 @@ export function ProductStage({ product, images, shipping, crumbs }: { product: C
 
   return (
     <>
-      <section
-        data-product
-        data-opens={room.tone === "dark" ? "dark" : undefined}
-        data-own-bar
-        {...roomProps(room)}
-        aria-labelledby="product-name"
-        className="room relative mt-[calc(var(--header-h)*-1)] overflow-hidden pt-(--header-h)"
-      >
-        <div className="shell pt-3 lg:pt-5">{crumbs}</div>
-        <div className="shell grid gap-x-10 gap-y-7 pt-5 pb-[clamp(5.5rem,11vw,10rem)] lg:min-h-[min(100svh,58rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:pt-2 xl:gap-x-16">
-          <div className="grid gap-y-8 max-lg:contents">
-            <div>
-              <h1 id="product-name" className="rise text-d1 [--i:0]">
-                {product.name}
-              </h1>
-              <p className="rise mt-3 max-w-[40ch] text-lg text-pretty text-muted-foreground [--i:1] lg:mt-5 lg:text-xl lg:leading-[1.8]">{product.summary}</p>
-              {product.rating && (
-                <a href={`#reviews-${product.slug}`} className="mt-3 inline-block">
-                  <Stars lang={lang} average={product.rating.average} count={product.rating.count} />
-                </a>
-              )}
-            </div>
-            <div ref={buy} className="rise max-w-md [--i:2] max-lg:order-1 max-sm:max-w-none">
-              <h2 className="sr-only">{t(`خرید ${product.name}`, `Buy ${product.name}`)}</h2>
-              <Purchase product={product} variantId={variantId} onVariant={setVariantId} qty={qty} onQty={setQty} />
-              <p className="mt-1 text-[0.9375rem] text-pretty text-muted-foreground">{shipping}</p>
-            </div>
-          </div>
-
-          <div className="relative">
+      <section data-product data-own-bar aria-labelledby="product-name" className="shell pt-5 pb-8 md:pt-8 md:pb-10">
+        {crumbs}
+        <div className="mt-3 grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-5 lg:mt-4 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)]">
+          <div className="panel p-2.5 shadow-floating!">
             <motion.div
-              className="relative mx-auto aspect-square w-full max-w-[24rem] touch-pan-y lg:max-w-[min(100%,min(74svh,44rem))]"
+              className="relative aspect-[1.12] w-full touch-pan-y sm:aspect-[1.3] lg:aspect-[1.02] lg:max-h-[calc(100svh-15rem)]"
               drag={views.length > 1 ? "x" : false}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.16}
@@ -103,9 +72,8 @@ export function ProductStage({ product, images, shipping, crumbs }: { product: C
                 if (Math.abs(i.offset.x) > 48 || Math.abs(i.velocity.x) > 400) go(at + (i.offset.x > 0 ? 1 : -1) * forward);
               }}
             >
-              <span aria-hidden className="pebble absolute inset-[4%] bg-(--glow) lg:inset-[7%]" />
               <Carried slug={product.slug} active>
-                <div className="absolute inset-0">
+                <div {...roomProps(roomFor(product))} className="room absolute inset-0 overflow-hidden rounded-lg">
                   <AnimatePresence initial={false} custom={turn}>
                     <motion.div
                       key={view.kind + view.src}
@@ -119,39 +87,22 @@ export function ProductStage({ product, images, shipping, crumbs }: { product: C
                       animate="here"
                       exit="leave"
                       transition={{ duration: 0.6, ease: settle }}
-                      className={cn("absolute", view.kind === "jar" ? "inset-0 flex items-end justify-center pb-[9%]" : "pebble inset-[4%] overflow-hidden bg-(--glow) lg:inset-[7%]")}
+                      className={cn("absolute inset-0", view.kind === "jar" && "flex items-end justify-center pb-[8%]")}
                     >
                       {view.kind === "jar" ? (
-                        <motion.div className="w-[66%] origin-bottom lg:w-[60%]" initial={false} animate={{ scale: jarScale(product, variantId) }} transition={{ duration: 0.7, ease: settle }}>
-                          <Jar src={view.src} alt={view.alt} sizes="(min-width: 1024px) 30rem, 17rem" eager />
+                        <motion.div className="aspect-square h-[82%] max-w-[64%] origin-bottom content-end" initial={false} animate={{ scale: jarScale(product, variantId) }} transition={{ duration: 0.7, ease: settle }}>
+                          <Jar src={view.src} alt={view.alt} sizes="(min-width: 1024px) 28rem, 17rem" eager />
                         </motion.div>
                       ) : (
-                        <Photo src={view.src} alt={view.alt} loading="eager" fetchPriority="high" quality={85} draggable={false} sizes="(min-width: 1024px) 42rem, 24rem" />
+                        <Photo src={view.src} alt={view.alt} loading="eager" fetchPriority="high" quality={85} draggable={false} sizes="(min-width: 1024px) 42rem, 100vw" />
                       )}
                     </motion.div>
                   </AnimatePresence>
                 </div>
               </Carried>
-              {notes.length > 0 && (
-                <ul aria-label={t("مزه", "Tastes of")} className={cn("pointer-events-none absolute -inset-x-[4%] inset-y-0 transition-opacity duration-500 max-lg:hidden", view.kind === "photo" && "opacity-0")}>
-                  {notes.slice(0, 4).map((n, i) => (
-                    <li key={n} className={cn("absolute", around[i])}>
-                      <span className="rise block heading max-w-[9ch] text-d3 text-balance" style={{ "--i": i + 4 } as React.CSSProperties}>
-                        {n}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </motion.div>
-            {notes.length > 0 && (
-              <p className="mt-1 text-center lg:hidden">
-                <span className="sr-only">{t("مزه: ", "Tastes of: ")}</span>
-                <span className="heading text-d4 text-balance">{product.tasting}</span>
-              </p>
-            )}
             {views.length > 1 && (
-              <div role="group" aria-label={t("عکس‌ها", "Pictures")} className="mt-4 flex justify-center gap-3 lg:mt-0">
+              <div role="group" aria-label={t("عکس‌ها", "Pictures")} className="mt-2.5 flex gap-2">
                 {views.map((v, i) => (
                   <button
                     key={v.kind + v.src}
@@ -160,18 +111,48 @@ export function ProductStage({ product, images, shipping, crumbs }: { product: C
                     aria-label={v.kind === "jar" ? t("شیشه", "The jar") : t(`عکس: ${v.alt}`, `Photo: ${v.alt}`)}
                     onClick={() => go(i)}
                     className={cn(
-                      "relative size-14 overflow-hidden rounded-full bg-(--glow) transition-[box-shadow,opacity] duration-400 ease-settle",
-                      i === at ? "shadow-[0_0_0_3px_var(--wall),0_0_0_5px_var(--foreground)]" : "opacity-75 hover:opacity-100",
+                      "relative size-15 overflow-hidden rounded-[10px] bg-secondary transition-[box-shadow,opacity] duration-400 ease-settle md:size-18",
+                      i === at ? "shadow-[0_0_0_2px_var(--card),0_0_0_4px_var(--primary)]" : "opacity-75 hover:opacity-100",
                     )}
                   >
-                    {v.kind === "jar" ? <Jar src={v.src} sizes="56px" className="mx-auto w-9" flies={false} /> : <Photo src={v.src} alt="" sizes="56px" />}
+                    {v.kind === "jar" ? <Jar src={v.src} sizes="56px" className="mx-auto w-3/5" flies={false} /> : <Photo src={v.src} alt="" sizes="72px" />}
                   </button>
                 ))}
               </div>
             )}
           </div>
+
+          <div>
+            <h1 id="product-name" className="rise text-d1">
+              {product.name}
+            </h1>
+            <p className="rise mt-2 max-w-[52ch] text-[1.0625rem] text-pretty text-muted-foreground" style={{ "--i": 1 } as React.CSSProperties}>
+              {product.summary}
+            </p>
+            {product.rating && (
+              <a href={`#reviews-${product.slug}`} className="mt-3 inline-block">
+                <Stars lang={lang} average={product.rating.average} count={product.rating.count} />
+              </a>
+            )}
+            {notes.length > 0 && (
+              <ul aria-label={t("مزه", "Tastes of")} className="rise mt-4 flex flex-wrap gap-2" style={{ "--i": 2 } as React.CSSProperties}>
+                {notes.map((n) => (
+                  <li key={n} className="rounded-[10px] bg-secondary px-3 py-1.5 text-[0.9375rem] font-semibold text-secondary-foreground">
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div ref={buy} className="panel rise mt-5 p-4 shadow-floating! md:p-6" style={{ "--i": 3 } as React.CSSProperties}>
+              <h2 className="sr-only">{t(`خرید ${product.name}`, `Buy ${product.name}`)}</h2>
+              <Purchase product={product} variantId={variantId} onVariant={setVariantId} qty={qty} onQty={setQty} />
+              <p className="mt-3 flex items-start gap-2.5 border-t pt-4 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">
+                <Truck aria-hidden className="mt-1 size-4.5 shrink-0 text-brand" strokeWidth={2} />
+                {shipping}
+              </p>
+            </div>
+          </div>
         </div>
-        <Edge shape="swell" className="text-cream" />
       </section>
 
       <AnimatePresence>
@@ -182,12 +163,12 @@ export function ProductStage({ product, images, shipping, crumbs }: { product: C
             animate={{ y: 0 }}
             exit={{ y: "140%" }}
             transition={{ duration: 0.45, ease: settle }}
-            className="fixed inset-x-2.5 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-2 rounded-full bg-milk p-1.5 ps-2.5 shadow-[0_24px_44px_-20px_rgb(51_32_15/0.6),0_2px_8px_-2px_rgb(51_32_15/0.2)] lg:hidden"
+            className="panel fixed inset-x-2.5 bottom-[calc(0.625rem+env(safe-area-inset-bottom))] z-40 flex items-center gap-2.5 p-2.5 shadow-floating! lg:hidden"
           >
             {product.variants.length > 1 ? (
               <SizeWords product={product} value={variantId} onChange={setVariantId} className="flex-nowrap" />
             ) : (
-              <p className="line-clamp-1 min-w-0 flex-1 ps-2 text-[0.9375rem] font-medium">{product.name}</p>
+              <p className="line-clamp-1 min-w-0 flex-1 ps-1.5 font-bold">{product.name}</p>
             )}
             <AddButton product={product} variantId={variantId} qty={qty} label={t("افزودن", "Add")} price={product.variants.length < 3} compact={product.variants.length > 2} className="h-12 min-w-0 flex-1 px-4" />
           </motion.div>
@@ -202,10 +183,12 @@ export function OnTheScale({ product, lighter, darker, className }: { product: C
   const lang = useLang();
   if (product.pfund == null) return null;
   return (
-    <div className={cn("shell grid grid-cols-2 items-center gap-x-6 gap-y-7 lg:grid-cols-[13rem_minmax(0,1fr)_13rem] lg:gap-x-14", className)}>
-      <Neighbour product={lighter} way="lighter" />
-      <ColourLine lang={lang} mm={product.pfund} className="max-lg:order-first max-lg:col-span-2" />
-      <Neighbour product={darker} way="darker" />
+    <div className={cn("shell", className)}>
+      <div className="panel grid grid-cols-2 items-center gap-x-4 gap-y-5 p-4 md:px-6 lg:grid-cols-[14rem_minmax(0,1fr)_14rem] lg:gap-x-10">
+        <Neighbour product={lighter} way="lighter" />
+        <ColourLine lang={lang} mm={product.pfund} className="max-lg:order-first max-lg:col-span-2" />
+        <Neighbour product={darker} way="darker" />
+      </div>
     </div>
   );
 }
@@ -213,20 +196,20 @@ export function OnTheScale({ product, lighter, darker, className }: { product: C
 function Neighbour({ product, way }: { product: CardProduct | null; way: "lighter" | "darker" }) {
   const t = useTwo();
   const back = way === "lighter";
-  if (!product) return <p className={cn("text-pretty text-muted-foreground", !back && "text-end")}>{back ? t("روشن‌ترین عسل ما", "Our palest honey") : t("تیره‌ترین عسل ما", "Our darkest honey")}</p>;
+  if (!product) return <p className={cn("text-[0.9375rem] text-pretty text-muted-foreground", !back && "text-end")}>{back ? t("روشن‌ترین عسل ما", "Our palest honey") : t("تیره‌ترین عسل ما", "Our darkest honey")}</p>;
   const Arrow = back ? ArrowLeft : ArrowRight;
   return (
-    <Link href={`/shop/${product.slug}`} className={cn("group flex items-center gap-3 md:gap-4", !back && "flex-row-reverse text-end")}>
-      <span {...roomProps(roomFor(product))} className="room pebble-2 flex size-18 shrink-0 items-end justify-center overflow-hidden bg-(--glow) pb-1 md:size-22">
-        <Jar src={cutoutFor(product.slug) ?? product.images[0].src} sizes="4rem" flies={false} className="w-13 transition-transform duration-600 ease-settle group-hover:-translate-y-1.5 md:w-16" />
+    <Link href={`/shop/${product.slug}`} className={cn("group flex items-center gap-3", !back && "flex-row-reverse text-end")}>
+      <span {...roomProps(roomFor(product))} className="room flex size-16 shrink-0 items-end justify-center overflow-hidden rounded-md pb-1.5">
+        <Jar src={cutoutFor(product.slug) ?? product.images[0].src} sizes="4rem" flies={false} className="w-11" />
       </span>
       <span className="leading-tight">
-        <span className={cn("flex items-center gap-1 text-[0.9375rem] text-muted-foreground", !back && "justify-end")}>
-          {back && <Arrow className="flip size-4" strokeWidth={1.5} aria-hidden />}
+        <span className={cn("flex items-center gap-1 text-sm text-muted-foreground", !back && "justify-end")}>
+          {back && <Arrow className="flip size-4" strokeWidth={2} aria-hidden />}
           {back ? t("روشن‌تر", "Lighter") : t("تیره‌تر", "Darker")}
-          {!back && <Arrow className="flip size-4" strokeWidth={1.5} aria-hidden />}
+          {!back && <Arrow className="flip size-4" strokeWidth={2} aria-hidden />}
         </span>
-        <span className="mt-1 block heading text-d4 decoration-honey decoration-2 underline-offset-6 group-hover:underline">{product.short}</span>
+        <span className="mt-1 block font-bold underline-offset-4 group-hover:underline">{product.short}</span>
       </span>
     </Link>
   );

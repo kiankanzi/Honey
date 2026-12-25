@@ -20,8 +20,7 @@ import { LiveSearch } from "./live-search";
 import { settle } from "./motion";
 import { Empty } from "./page-notes";
 import { Pills } from "./pills";
-import { ProductCard } from "./product-card";
-import { Segment } from "./segment";
+import { ProductCard, productGrid } from "./product-card";
 
 /** The address bar holds the filters, so a view can be shared, bookmarked and gone back to. */
 function useFilters() {
@@ -55,55 +54,82 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
   const search = t("جست‌وجو در فروشگاه", "Search products");
   const total = count(lang, shown.length, "محصول", "product");
 
+  const filters = (place: string) => (
+    <>
+      <Filter label={t("چقدر تیره", "How dark")}>
+        <ColourBands />
+      </Filter>
+      <Filter label={t("قیمت به تومان", "Price in toman")}>
+        <PriceChoice />
+      </Filter>
+      <StockChoice id={`${place}-stock`} />
+    </>
+  );
+
   return (
-    <div className="pb-12 md:pb-20">
-      <div className="under-header shell">
-        <div className="flex items-center gap-4 rounded-full bg-milk/95 p-1.5 shadow-[0_22px_40px_-30px_rgb(51_32_15/0.6)]">
-          <Pills
-            id="shop-category"
-            label={t("دسته", "Category")}
-            value={params.get("category") ?? ""}
-            onChange={(category) => set({ category: category || null })}
-            items={[{ value: "", label: t("همه", "Everything"), count: products.length }, ...categories.map((c) => ({ value: c.slug, label: c.name, count: c.count }))]}
-            className="mx-0! rounded-full px-0! rtl:mask-l-from-94% ltr:mask-r-from-94%"
-          />
-          <LiveSearch q={params.get("q") ?? ""} label={search} onSearch={(q) => set({ q: q || null }, "replace")} className="ms-auto h-11 w-52 shrink-0 rounded-full border-0 bg-muted max-lg:hidden xl:w-64" />
+    <div className="shell grid grid-cols-[minmax(0,1fr)] items-start gap-x-5 gap-y-3 pb-12 md:pb-20 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
+      {/* On a wide screen every filter is in one card beside the shelf. */}
+      <aside aria-label={t("فیلتر", "Filter")} className="under-header panel p-4 max-lg:hidden">
+        <LiveSearch q={params.get("q") ?? ""} label={search} onSearch={(q) => set({ q: q || null }, "replace")} />
+        <div role="group" aria-label={t("دسته", "Category")} className="mt-4 grid gap-0.5">
+          {[{ slug: "", name: t("همه", "Everything"), count: products.length }, ...categories].map((c) => {
+            const on = (params.get("category") ?? "") === c.slug;
+            return (
+              <button
+                key={c.slug}
+                type="button"
+                aria-pressed={on}
+                onClick={() => set({ category: c.slug || null })}
+                className={cn("relative flex h-10 items-center justify-between rounded-[10px] px-3 text-start text-[0.9375rem] transition-colors duration-300", on ? "font-bold" : "hover:bg-muted")}
+              >
+                {on && <motion.span layoutId="shop-side" aria-hidden transition={{ duration: 0.5, ease: settle }} className="absolute inset-0 rounded-[10px] bg-secondary" />}
+                <span className="relative">{c.name}</span>
+                <span className="relative text-sm text-muted-foreground tabular-nums">{number(lang, c.count)}</span>
+              </button>
+            );
+          })}
         </div>
+        <div className="mt-4 grid gap-4 border-t pt-4">{filters("side")}</div>
+      </aside>
+
+      <div className="under-header lg:hidden">
+        <Pills
+          id="shop-category"
+          label={t("دسته", "Category")}
+          value={params.get("category") ?? ""}
+          onChange={(category) => set({ category: category || null })}
+          items={[{ value: "", label: t("همه", "Everything"), count: products.length }, ...categories.map((c) => ({ value: c.slug, label: c.name, count: c.count }))]}
+        />
       </div>
 
-      <div className="shell">
-        <div className="mt-6 flex flex-wrap items-center gap-x-9 gap-y-4 md:mt-8">
-          <div className="hidden flex-1 flex-wrap items-center gap-x-9 gap-y-4 lg:flex">
-            <ColourBands className="w-72" />
-            <PriceChoice />
-            <StockChoice id="bar-stock" />
-          </div>
-
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2 lg:min-h-12">
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="outline" className="flex-1 lg:hidden">
-                <SlidersHorizontal strokeWidth={1.5} />
+                <SlidersHorizontal strokeWidth={2} />
                 {t("فیلتر", "Filter")}
-                {inSheet.length > 0 && <span>({number(lang, inSheet.length)})</span>}
+                {inSheet.length > 0 && <span className="grid size-5.5 place-items-center rounded-full bg-primary text-xs">{number(lang, inSheet.length)}</span>}
               </Button>
             </SheetTrigger>
-            <SheetContent side="bottom" aria-describedby={undefined} className="max-h-[88svh] gap-0 rounded-t-[2rem] p-0">
+            <SheetContent
+              side="bottom"
+              aria-describedby={undefined}
+              // Focus lands on the sheet itself: in the search field it would bring the phone's keyboard up over the filters.
+              onOpenAutoFocus={(event) => {
+                event.preventDefault();
+                (event.currentTarget as HTMLElement).focus();
+              }}
+              className="max-h-[88svh] gap-0 p-0 outline-none"
+            >
               <SheetHeader className="h-16 shrink-0 justify-center px-5">
                 <SheetTitle className="text-d4">{t("فیلتر", "Filter")}</SheetTitle>
               </SheetHeader>
-              <div className="grid flex-1 gap-7 overflow-y-auto px-5 pt-1 pb-6">
+              <div className="grid flex-1 gap-5 overflow-y-auto px-5 pt-1 pb-6">
                 <LiveSearch q={params.get("q") ?? ""} label={search} onSearch={(q) => set({ q: q || null }, "replace")} />
-                <div>
-                  <p className="mb-2.5 font-medium">{t("چقدر تیره", "How dark")}</p>
-                  <ColourBands />
-                </div>
-                <div>
-                  <p className="mb-2.5 font-medium">{t("قیمت به تومان", "Price in toman")}</p>
-                  <PriceChoice />
-                </div>
-                <StockChoice id="sheet-stock" />
+                {filters("sheet")}
               </div>
-              <div className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              <div className="border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                 <SheetClose asChild>
                   <Button size="lg" className="w-full">
                     {t(`نشان دادن ${total}`, `Show ${total}`)}
@@ -113,8 +139,35 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
             </SheetContent>
           </Sheet>
 
+          <p aria-live="polite" className="text-[0.9375rem] font-semibold text-muted-foreground max-lg:sr-only lg:me-2 lg:ps-1">
+            {total}
+          </p>
+          <AnimatePresence initial={false} mode="popLayout">
+            {active.map((key) => (
+              <motion.button
+                layout
+                key={key}
+                type="button"
+                onClick={() => set({ [key]: null })}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25, ease: settle }}
+                className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-secondary ps-3.5 pe-3 text-[0.9375rem] font-semibold transition-colors hover:bg-accent max-lg:order-last"
+              >
+                <span className="sr-only">{t("برداشتن فیلتر", "Remove filter")}</span>
+                {chipLabel(lang, key, params.get(key)!, categories)}
+                <X className="size-4" strokeWidth={2} aria-hidden />
+              </motion.button>
+            ))}
+          </AnimatePresence>
+          {active.length > 1 && (
+            <button type="button" onClick={clear} className="textlink ms-1 py-2 text-[0.9375rem] max-lg:order-last">
+              {t("پاک کردن همه", "Clear all")}
+            </button>
+          )}
           <Select value={params.get("sort") ?? "popular"} onValueChange={(v) => set({ sort: v === "popular" ? null : v })}>
-            <SelectTrigger aria-label={t("ترتیب", "Sort by")} className="max-lg:flex-1 lg:w-52">
+            <SelectTrigger aria-label={t("ترتیب", "Sort by")} className="max-lg:flex-1 lg:ms-auto lg:w-48">
               <SelectValue>{(sorts.find((s) => s.id === params.get("sort")) ?? sorts[0]).label[lang]}</SelectValue>
             </SelectTrigger>
             <SelectContent align="end">
@@ -127,44 +180,13 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
           </Select>
         </div>
 
-        <div className="mt-3 mb-4 flex min-h-11 flex-wrap items-center gap-2 md:mb-8">
-          <p aria-live="polite" className={cn("me-3 text-muted-foreground", !active.length && "sr-only")}>
-            {total}
-          </p>
-          <AnimatePresence initial={false} mode="popLayout">
-            {active.map((key) => (
-              <motion.button
-                layout
-                key={key}
-                type="button"
-                onClick={() => set({ [key]: null })}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.9 }}
-                transition={{ duration: 0.2 }}
-                className="inline-flex h-11 items-center gap-2 rounded-full bg-secondary ps-4.5 pe-3.5 text-[0.9375rem] transition-colors hover:bg-honey"
-              >
-                <span className="sr-only">{t("برداشتن فیلتر", "Remove filter")}</span>
-                {chipLabel(lang, key, params.get(key)!, categories)}
-                <X className="size-4" strokeWidth={1.5} aria-hidden />
-              </motion.button>
-            ))}
-          </AnimatePresence>
-          {active.length > 1 && (
-            <button type="button" onClick={clear} className="textlink ms-1 py-2 text-[0.9375rem]">
-              {t("پاک کردن همه", "Clear all")}
-            </button>
-          )}
-        </div>
-
         {shown.length ? (
-          // Every other place sits lower, so the shelves never line up into a grid.
-          <ul className="grid gap-x-4 gap-y-10 min-[360px]:grid-cols-2 md:gap-x-10 md:gap-y-16 lg:grid-cols-3 lg:gap-x-14">
+          <ul className={cn(productGrid, "mt-3 lg:mt-4")}>
             <AnimatePresence initial={false} mode="popLayout">
               {/* A flat list: the exit animation measures each child, and a fragment has no size. */}
               {shown.flatMap((p, i) => [
                 whole && i === 6 && (
-                  <motion.li key="finder" layout="position" transition={move} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="col-span-full mt-10 lg:mt-20">
+                  <motion.li key="finder" layout="position" transition={move} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="col-span-full">
                     <FinderTile jars={jars} />
                   </motion.li>
                 ),
@@ -172,12 +194,12 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
                   key={p.id}
                   layout="position"
                   transition={move}
-                  initial={{ opacity: 0, y: 24 }}
+                  initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, transition: { duration: 0.18 } }}
-                  className={cn("grid", i % 2 === 1 && "max-lg:mt-10 max-lg:-mb-10", i % 3 === 1 && "lg:mt-20 lg:-mb-20", i % 3 === 2 && "lg:mt-6 lg:-mb-6")}
+                  className="grid"
                 >
-                  <ProductCard product={p} at={i} headingLevel="h2" priority={i < 3} sizes="(min-width: 1024px) 26rem, 50vw" />
+                  <ProductCard product={p} headingLevel="h2" priority={i < 3} sizes="(min-width: 1024px) 20rem, 50vw" />
                 </motion.li>,
               ])}
             </AnimatePresence>
@@ -189,8 +211,16 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
             onClear={clear}
           />
         )}
-        <div aria-hidden className="h-10 lg:h-20" />
       </div>
+    </div>
+  );
+}
+
+function Filter({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="mb-2 font-bold">{label}</p>
+      {children}
     </div>
   );
 }
@@ -213,9 +243,9 @@ function ColourBands({ className }: { className?: string }) {
             aria-pressed={on}
             onClick={() => set({ colour: on ? null : c.id })}
             className={cn(
-              "flex h-11 items-center justify-center gap-1.5 text-[0.9375rem] font-medium transition-[opacity,box-shadow] duration-200",
-              i === 0 && "rounded-s-full",
-              i === 2 ? "rounded-e-full text-cream" : "text-bark",
+              "flex h-11 items-center justify-center gap-1 text-sm font-semibold transition-[opacity,box-shadow] duration-300",
+              i === 0 && "rounded-s-[12px]",
+              i === 2 ? "rounded-e-[12px] text-white" : "text-foreground",
               current && !on && "opacity-45 hover:opacity-80",
               on && "shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--foreground)]",
             )}
@@ -234,14 +264,15 @@ function PriceChoice() {
   const lang = useLang();
   const t = useTwo();
   const { params, set } = useFilters();
+  const current = params.get("price") ?? "";
   return (
-    <Segment
-      aria-label={t("قیمت", "Price")}
-      size="sm"
-      value={params.get("price") ?? "any"}
-      onChange={(v) => set({ price: v === "any" ? null : v })}
-      items={[{ value: "any", label: t("هر قیمتی", "Any"), name: t("هر قیمتی", "Any price") }, ...prices.map((p) => ({ value: p.id, label: p.label[lang] }))]}
-    />
+    <div role="group" aria-label={t("قیمت", "Price")} className="grid grid-cols-2 gap-1.5">
+      {[{ id: "", label: { fa: "هر قیمتی", en: "Any price" } }, ...prices].map((p) => (
+        <button key={p.id} type="button" aria-pressed={current === p.id} onClick={() => set({ price: p.id || null })} className="choice min-h-11 rounded-[10px] px-2 py-1.5 text-[0.8125rem] leading-snug">
+          {p.label[lang]}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -274,7 +305,7 @@ function NothingLeft({
         <>
           {options.map((o) => (
             <Button key={o.key} variant="outline" onClick={() => onDrop(o.key)}>
-              <X strokeWidth={1.5} />
+              <X strokeWidth={1.75} />
               {o.label}
               <span className="text-muted-foreground">{t(`${number(lang, o.count)} مورد`, `shows ${o.count}`)}</span>
             </Button>

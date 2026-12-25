@@ -5,16 +5,17 @@ import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { JAR } from "@/lib/honey";
+import { JAR, roomFor, roomProps } from "@/lib/honey";
 import { number } from "@/lib/i18n";
 import { mainNav } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { Go } from "./heading";
 import { Link, useLang, usePath, useTwo } from "./lang";
 import { settle } from "./motion";
 
 export type ShopPanelData = {
   total: number;
-  jars: { slug: string; name: string; image: string; price: string }[];
+  jars: { slug: string; name: string; pfund: number | null; image: string; price: string }[];
   categories: { slug: string; name: string; count: number }[];
 };
 
@@ -86,15 +87,15 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
               <motion.span
                 layoutId="nav-pill"
                 aria-hidden
-                transition={{ type: "spring", duration: 0.4, bounce: 0.1 }}
-                className="absolute inset-0 rounded-full bg-[color-mix(in_srgb,currentColor_10%,transparent)]"
+                transition={{ duration: 0.45, ease: settle }}
+                className="absolute inset-0 rounded-[10px] bg-secondary"
               />
             )}
             <span className="relative flex items-center">
               <Link
                 href={href}
                 aria-current={active === href ? "page" : undefined}
-                className={cn("block py-2.5 text-base", shop ? "ps-4 pe-1" : "px-3.5 xl:px-4.5")}
+                className={cn("block py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-300", active === href && "text-brand", shop ? "ps-3.5 pe-0.5" : "px-3 xl:px-3.5")}
               >
                 {label[lang]}
               </Link>
@@ -108,9 +109,9 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
                     clearTimeout(timer.current);
                     setOpen(!open);
                   }}
-                  className="grid h-10 w-7 place-items-center rounded-full pe-1"
+                  className="grid h-10 w-7 place-items-center rounded-[10px] pe-1"
                 >
-                  <ChevronDown className={cn("size-4 transition-transform duration-200", open && "rotate-180")} strokeWidth={1.5} />
+                  <ChevronDown className={cn("size-4 transition-transform duration-200", open && "rotate-180")} strokeWidth={1.75} />
                 </button>
               )}
             </span>
@@ -121,13 +122,13 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
         {open && (
           <motion.li
             id={id}
-            initial={{ opacity: 0, y: -14 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
             transition={{ duration: 0.45, ease: settle }}
             onPointerEnter={() => clearTimeout(timer.current)}
             onPointerLeave={(e) => e.pointerType === "mouse" && later(false)}
-            className="absolute inset-x-0 top-full px-8 pt-2 text-bark xl:px-12"
+            className="absolute inset-x-0 top-full pt-2"
           >
             <ShopPanel {...panel} />
           </motion.li>
@@ -141,46 +142,41 @@ function ShopPanel({ jars, categories, total }: ShopPanelData) {
   const lang = useLang();
   const t = useTwo();
   return (
-    <div className="relative mx-auto grid max-w-[80rem] grid-cols-[17rem_minmax(0,1fr)] gap-x-6 overflow-hidden rounded-[2.75rem] bg-milk p-7 shadow-[0_40px_70px_-40px_rgb(51_32_15/0.6)]">
+    <div className="grid grid-cols-[15rem_minmax(0,1fr)] gap-5 rounded-2xl border border-border bg-card p-5 shadow-floating">
       <div className="flex flex-col">
         <ul>
           {categories.map((c) => (
             <li key={c.slug}>
               <Link
                 href={c.slug === "gift-sets" ? "/gift-sets" : `/shop?category=${c.slug}`}
-                className="group/row flex items-baseline justify-between rounded-2xl px-4 py-2.5 text-lg transition-colors duration-300 hover:bg-muted"
+                className="flex items-baseline justify-between rounded-[10px] px-3 py-2 font-semibold transition-colors duration-300 hover:bg-secondary"
               >
                 {c.name}
-                <span className="text-sm text-muted-foreground tabular-nums">{number(lang, c.count)}</span>
+                <span className="text-sm font-medium text-muted-foreground tabular-nums">{number(lang, c.count)}</span>
               </Link>
             </li>
           ))}
         </ul>
         <Button asChild className="mt-auto">
-          <Link href="/shop">{t(`همهٔ ${number(lang, total)} محصول`, `All ${total} products`)}</Link>
+          <Link href="/shop">
+            {t(`همهٔ ${number(lang, total)} محصول`, `All ${total} products`)}
+            <Go />
+          </Link>
         </Button>
       </div>
-      <div className="relative flex flex-col justify-end overflow-hidden rounded-[2rem] bg-cream px-6 pt-8 pb-5">
-        {/* The jars stand along a shelf the colour of what's in them. */}
-        <span aria-hidden className="absolute inset-x-0 bottom-0 h-[5.75rem] bg-wax" />
-        <ul className="relative grid grid-cols-6 items-end gap-x-2">
-          {jars.map((j) => (
-            <li key={j.slug}>
-              <Link href={`/shop/${j.slug}`} className="group/jar block text-center">
-                <Image
-                  src={j.image}
-                  alt=""
-                  {...JAR}
-                  sizes="8rem"
-                  className="mx-auto h-auto w-full max-w-30 transition-transform duration-500 ease-settle group-hover/jar:-translate-y-2.5"
-                />
-                <span className="mt-2.5 block heading text-lg leading-tight">{j.name}</span>
-                <span className="mt-0.5 block text-sm text-muted-foreground">{j.price}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ul className="grid grid-cols-6 gap-3">
+        {jars.map((j) => (
+          <li key={j.slug}>
+            <Link href={`/shop/${j.slug}`} className="group/jar block rounded-xl p-2 pb-3 text-center transition-colors duration-300 hover:bg-muted">
+              <span {...roomProps(roomFor(j))} className="room flex aspect-[0.86] items-end justify-center rounded-md px-3 pb-3">
+                <Image src={j.image} alt="" {...JAR} sizes="8rem" className="h-auto w-full max-w-26 transition-transform duration-500 ease-settle group-hover/jar:-translate-y-1" />
+              </span>
+              <span className="mt-2.5 block leading-tight font-bold">{j.name}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{j.price}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

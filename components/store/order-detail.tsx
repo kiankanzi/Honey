@@ -35,28 +35,32 @@ const path: { status: string; label: Both; next: Both }[] = [
   { status: "delivered", label: { fa: "رسید", en: "Delivered" }, next: { fa: "به دستتان رسیده.", en: "It has arrived." } },
 ];
 
-/** Where an order is between being reserved and arriving, on a thread of honey. Follows the status set in the admin area. */
+/** Where an order is between being reserved and arriving: five circles on one line. Follows the status set in the admin area. */
 export function OrderProgress({ lang, status }: { lang: Lang; status: string }) {
   const at = path.findIndex((p) => p.status === status);
   if (at < 0) return null;
   return (
-    <ol aria-label={two(lang)("سفارش تا کجا آمده", "Progress")} className="grid lg:grid-cols-5">
+    <ol aria-label={two(lang)("سفارش تا کجا آمده", "Progress")} className="panel grid p-5 shadow-floating! lg:grid-cols-5 lg:p-8">
       {path.map((p, i) => {
         const done = i <= at;
         return (
-          <li key={p.status} aria-current={i === at ? "step" : undefined} className="relative flex gap-5 pb-7 last:pb-0 lg:block lg:pe-6 lg:pb-0">
+          <li key={p.status} aria-current={i === at ? "step" : undefined} className="relative flex gap-4 pb-6 last:pb-0 lg:block lg:pb-0 lg:text-center">
             {i < path.length - 1 && (
-              <span
-                aria-hidden
-                className={cn("absolute start-[1.375rem] top-10 bottom-0 w-1.5 -translate-x-1/2 rtl:translate-x-1/2 lg:start-10 lg:end-0 lg:top-[1.375rem] lg:bottom-auto lg:h-1.5 lg:w-auto lg:translate-x-0! lg:-translate-y-1/2", i < at ? "bg-honey" : "bg-wax")}
-              />
+              <span aria-hidden className={cn("absolute start-5 top-5 h-full w-0.5 -translate-x-1/2 rtl:translate-x-1/2 lg:start-1/2 lg:h-0.5 lg:w-full lg:translate-x-0!", i < at ? "bg-primary" : "bg-edge")} />
             )}
-            <span aria-hidden className={cn("relative grid size-11 shrink-0 rotate-45 place-items-center rounded-[14%_50%_50%_50%] bg-wax heading text-muted-foreground", done && "bg-honey text-bark")}>
-              <span className="-rotate-45">{done ? <Check className="size-4.5" strokeWidth={2} /> : number(lang, i + 1)}</span>
+            <span
+              aria-hidden
+              className={cn(
+                "relative grid size-10 shrink-0 place-items-center rounded-full border bg-card font-extrabold text-muted-foreground lg:mx-auto",
+                done && "border-primary bg-primary text-foreground",
+                i === at && "shadow-[0_0_0_5px_#ffe9b8]",
+              )}
+            >
+              {done ? <Check className="size-5" strokeWidth={2.5} /> : number(lang, i + 1)}
             </span>
-            <div className="lg:mt-4">
-              <p className={cn("heading text-d4 max-lg:leading-10!", !done && "text-muted-foreground")}>{p.label[lang]}</p>
-              {i === at && <p className="mt-0.5 max-w-[26ch] text-muted-foreground">{p.next[lang]}</p>}
+            <div className="lg:mt-3">
+              <p className={cn("font-bold max-lg:leading-10", !done && "text-muted-foreground")}>{p.label[lang]}</p>
+              {i === at && <p className="mx-auto max-w-[24ch] text-[0.9375rem] text-pretty text-muted-foreground max-lg:mx-0 max-lg:-mt-1">{p.next[lang]}</p>}
             </div>
           </li>
         );
@@ -70,29 +74,29 @@ export function OrderDetail({ lang, order }: { lang: Lang; order: OrderView }) {
   const a = order.address;
   const method = shippingOptions(defaultSettings, 0).find((o) => o.id === order.shippingMethod);
   return (
-    <div className="grid gap-x-20 gap-y-12 lg:grid-cols-[minmax(0,1fr)_26rem]">
+    <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-5">
       <div>
-        <ul className="grid gap-6">
+        <ul className="panel px-4 md:px-6">
           {order.items.map((i) => (
-            <li key={i.id} className="flex items-center gap-5 md:gap-7">
+            <li key={i.id} className="flex items-center gap-4 py-4 not-last:border-b md:gap-5">
               <Link href={`/shop/${i.slug}`} tabIndex={-1} aria-hidden>
-                <Thumb slug={i.slug} image={i.image} className="w-22 md:w-28" />
+                <Thumb slug={i.slug} image={i.image} className="w-20 md:w-24" />
               </Link>
               <div className="min-w-0 flex-1">
-                <Link href={`/shop/${i.slug}`} className="heading text-d4 decoration-honey decoration-2 underline-offset-6 hover:underline">
+                <Link href={`/shop/${i.slug}`} className="font-bold underline-offset-4 hover:underline">
                   {i.name}
                 </Link>
-                <p className="mt-0.5 text-muted-foreground">
+                <p className="mt-0.5 text-[0.9375rem] text-muted-foreground">
                   <bdi>{i.label}</bdi>
                   {i.qty > 1 && t(`، ${number(lang, i.qty)} تا`, `, ${i.qty} of them`)}
                 </p>
               </div>
-              <p className="text-lg tabular-nums">{orderMoney(lang, i.price * i.qty, order.currency)}</p>
+              <p className="font-bold tabular-nums">{orderMoney(lang, i.price * i.qty, order.currency)}</p>
             </li>
           ))}
         </ul>
         {order.note && (
-          <p className="mt-8 max-w-[60ch] rounded-[2rem] bg-wax px-7 py-5 text-lg">
+          <p className="mt-3 rounded-2xl bg-secondary px-5 py-4 lg:mt-5">
             <span className="block text-[0.9375rem] text-muted-foreground">{t("یادداشت شما", "Your note")}</span>
             <span dir="auto" className="block whitespace-pre-line">
               {order.note}
@@ -100,9 +104,9 @@ export function OrderDetail({ lang, order }: { lang: Lang; order: OrderView }) {
           </p>
         )}
       </div>
-      <div className="rounded-[2.5rem_2.5rem_2.5rem_7rem] bg-milk p-7 md:p-9 lg:self-start">
+      <div className="panel p-5 md:p-6">
         <Totals subtotal={order.subtotal} shipping={order.shipping} total={order.total} currency={order.currency} />
-        <dl className="mt-8 grid gap-4">
+        <dl className="mt-5 grid gap-3.5 border-t pt-5">
           <Fact name={t("وضعیت", "Status")}>{orderStatusLabel[lang][order.status]}</Fact>
           <Fact name={t("تاریخ ثبت", "Placed")}>{longDate(lang, order.createdAt)}</Fact>
           <Fact name={t("راه تماس", "Contact")}>
@@ -136,8 +140,8 @@ export function OrderDetail({ lang, order }: { lang: Lang; order: OrderView }) {
 function Fact({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-[0.9375rem] text-muted-foreground">{name}</dt>
-      <dd>{children}</dd>
+      <dt className="text-sm text-muted-foreground">{name}</dt>
+      <dd className="font-semibold">{children}</dd>
     </div>
   );
 }

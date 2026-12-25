@@ -30,41 +30,35 @@ export const scaleGradient = (lang: Lang) => `linear-gradient(to ${lang === "fa"
   })
   .join(", ")})`;
 
-/* ---------- light ---------- */
+/* ---------- the tint a jar stands in ---------- */
 
-/**
- * Each honey lights the space around it. `glow` is where the light falls, `wall` is the rest.
- * The last two are dark enough that text on them has to be cream.
- */
+/** One pale tint for each grade, from the colour of the honey itself. Text on them is always dark. */
 const rooms = [
-  { wall: "#f8edcb", glow: "#fffaea", tone: "light" },
-  { wall: "#f7e4aa", glow: "#fff6da", tone: "light" },
-  { wall: "#f4d68c", glow: "#fdeec2", tone: "light" },
-  { wall: "#efc266", glow: "#fbe0a0", tone: "light" },
-  { wall: "#e7a943", glow: "#f8d389", tone: "light" },
-  { wall: "#7c3713", glow: "#a95626", tone: "dark" },
-  { wall: "#371710", glow: "#64301c", tone: "dark" },
+  { wall: "#fdf6dc", glow: "#ffffff" },
+  { wall: "#fdf0c6", glow: "#fffdf4" },
+  { wall: "#fde8ad", glow: "#fffaea" },
+  { wall: "#fcdc97", glow: "#fff6df" },
+  { wall: "#f8cf92", glow: "#fff1dc" },
+  { wall: "#ecc6a6", glow: "#fcece0" },
+  { wall: "#dfc0ae", glow: "#f9ebe3" },
 ] as const;
 
 /** For things that aren't graded by colour. */
 const categoryRooms: Record<string, Room> = {
-  honeycomb: { wall: "#f2cb70", glow: "#fce8b2", tone: "light" },
-  "bee-products": { wall: "#ddd6b8", glow: "#f2edd8", tone: "light" },
-  "gift-sets": { wall: "#1f4a48", glow: "#2f6a66", tone: "dark" },
+  honeycomb: { wall: "#fde2a0", glow: "#fffaea" },
+  "bee-products": { wall: "#f1ecd6", glow: "#fffef8" },
+  "gift-sets": { wall: "#f9e3c8", glow: "#fffaf3" },
 };
 
-export type Room = { wall: string; glow: string; tone: "light" | "dark" };
+export type Room = { wall: string; glow: string };
 
 export function roomFor(p: { pfund: number | null; category?: { slug: string } }): Room {
   if (p.pfund != null) return rooms[grades.indexOf(gradeFor(p.pfund))];
-  return categoryRooms[p.category?.slug ?? ""] ?? { wall: "#f0e4cd", glow: "#fdf8ee", tone: "light" };
+  return categoryRooms[p.category?.slug ?? ""] ?? { wall: "#fdf6e7", glow: "#ffffff" };
 }
 
 /** Spread onto an element with the `room` class. */
-export const roomProps = (room: Room) => ({
-  "data-tone": room.tone,
-  style: { "--wall": room.wall, "--glow": room.glow } as React.CSSProperties,
-});
+export const roomProps = (room: Room) => ({ style: { "--wall": room.wall, "--glow": room.glow } as React.CSSProperties });
 
 /* ---------- jars ---------- */
 

@@ -21,12 +21,12 @@ export function AdminHeader({ title, children, note }: { title: string; children
 }
 
 const tones = {
-  wait: "bg-honey/30 text-bark",
-  go: "bg-glaze-pale text-glaze-deep",
-  off: "bg-bark/8 text-bark-soft",
+  wait: "bg-primary/30 text-foreground",
+  go: "bg-secondary-pale text-brand",
+  off: "bg-bark/8 text-muted-foreground",
 };
 export function Tag({ tone, children }: { tone: keyof typeof tones; children: React.ReactNode }) {
-  return <span className={cn("inline-flex h-7 items-center rounded-full px-3 text-[0.8125rem] font-medium whitespace-nowrap", tones[tone])}>{children}</span>;
+  return <span className={cn("inline-flex h-7 items-center rounded-md px-3 text-[0.8125rem] font-medium whitespace-nowrap", tones[tone])}>{children}</span>;
 }
 
 export const orderTone = (status: string): keyof typeof tones =>
@@ -38,7 +38,7 @@ export function SearchBox({ lang, action, q, label, keep }: { lang: Lang; action
       {Object.entries(keep ?? {}).map(([k, v]) => v && <input key={k} type="hidden" name={k} value={v} />)}
       <Input key={q} type="search" name="q" defaultValue={q} aria-label={label} placeholder={label} className="h-11" />
       <Button type="submit" variant="outline">
-        {two(lang)("جستجو", "Search")}
+        {two(lang)("جست‌وجو", "Search")}
       </Button>
     </form>
   );

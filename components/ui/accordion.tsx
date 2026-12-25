@@ -3,7 +3,7 @@
 import * as React from "react"
 import { cn } from "cn"
 import { Accordion as AccordionPrimitive } from "radix-ui"
-import { PlusIcon } from "lucide-react"
+import { ChevronDownIcon } from "lucide-react"
 
 function Accordion({
   className,
@@ -12,7 +12,7 @@ function Accordion({
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
-      className={cn("flex w-full flex-col", className)}
+      className={cn("flex w-full flex-col gap-2.5", className)}
       {...props}
     />
   )
@@ -25,7 +25,7 @@ function AccordionItem({
   return (
     <AccordionPrimitive.Item
       data-slot="accordion-item"
-      className={cn("not-last:border-b", className)}
+      className={cn("panel", className)}
       {...props}
     />
   )
@@ -41,13 +41,15 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger relative flex flex-1 items-start justify-between gap-5 rounded-2xl border border-transparent py-4 text-start text-base font-medium transition-colors outline-none hover:text-foreground/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring focus-visible:after:border-ring disabled:pointer-events-none disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ms-auto **:data-[slot=accordion-trigger-icon]:size-5 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
+          "group/accordion-trigger relative flex flex-1 items-center justify-between gap-4 rounded-2xl py-3.5 ps-5 pe-3.5 text-start text-base font-bold outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 md:py-4 md:ps-6 md:pe-4",
           className
         )}
         {...props}
       >
         {children}
-        <PlusIcon data-slot="accordion-trigger-icon" strokeWidth={1.5} className="pointer-events-none mt-1.5 shrink-0 transition-transform duration-500 ease-settle group-aria-expanded/accordion-trigger:rotate-45" />
+        <span data-slot="accordion-trigger-icon" aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-brand transition-colors duration-300 group-hover/accordion-trigger:bg-accent">
+          <ChevronDownIcon strokeWidth={1.75} className="size-4.5 transition-transform duration-500 ease-settle group-aria-expanded/accordion-trigger:rotate-180" />
+        </span>
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   )
@@ -66,7 +68,7 @@ function AccordionContent({
     >
       <div
         className={cn(
-          "pt-0 pb-5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
+          "px-5 pb-5 md:px-6 md:pb-6 [&_a]:text-brand [&_a]:underline [&_a]:underline-offset-3 [&_p:not(:last-child)]:mb-4",
           className
         )}
       >

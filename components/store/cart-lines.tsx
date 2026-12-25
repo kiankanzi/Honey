@@ -26,7 +26,7 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
     <ul className="grid grid-cols-[minmax(0,1fr)]">
       <AnimatePresence initial={false}>
         {lines.map((l) => (
-          <motion.li key={l.variantId} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24 }} className="overflow-hidden">
+          <motion.li key={l.variantId} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24 }} className="overflow-hidden not-last:border-b">
             <SwipeRow
               direction={lang === "fa" ? "right" : "left"}
               label={t(`${l.name.fa}، ${l.label.fa}`, `${l.name.en}, ${l.label.en}`)}
@@ -46,14 +46,14 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
                   onClick={() => cartPanel.set(false)}
                   tabIndex={-1}
                   aria-hidden
-                  className="relative aspect-4/5 h-[102px] shrink-0 overflow-hidden rounded-[1.25rem_1.25rem_2.25rem_2.25rem] bg-muted"
+                  className="relative size-[102px] shrink-0 overflow-hidden rounded-lg bg-secondary"
                 >
-                  <Photo src={l.image} alt="" sizes="82px" />
+                  <Photo src={l.image} alt="" sizes="102px" />
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col text-base">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <Link href={`/shop/${l.slug}`} onClick={() => cartPanel.set(false)} className="line-clamp-1 font-medium hover:underline">
+                      <Link href={`/shop/${l.slug}`} onClick={() => cartPanel.set(false)} className="line-clamp-1 font-bold underline-offset-4 hover:underline">
                         {l.name[lang]}
                       </Link>
                       <p className="text-sm text-muted-foreground">{l.label[lang]}</p>
@@ -62,7 +62,7 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
                       type="button"
                       onClick={() => remove(l)}
                       aria-label={t(`حذف ${l.name.fa}، ${l.label.fa}`, `Remove ${l.name.en}, ${l.label.en}`)}
-                      className="-me-2 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      className="-me-2 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                     >
                       <X className="size-4" />
                     </button>
@@ -75,7 +75,7 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
                       onChange={(n) => cart.setQty(l.variantId, n)}
                       label={t(`تعداد ${l.name.fa}، ${l.label.fa}`, `Quantity of ${l.name.en}, ${l.label.en}`)}
                     />
-                    <LivePrice toman={l.price * l.qty} />
+                    <LivePrice toman={l.price * l.qty} className="font-extrabold" />
                   </div>
                   {l.qty >= l.stock && <p className="mt-1.5 text-sm text-muted-foreground">{t("همین تعداد را داریم.", "That’s all we have in stock.")}</p>}
                 </div>

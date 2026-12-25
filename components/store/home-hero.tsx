@@ -1,67 +1,177 @@
+"use client";
+
+import { CalendarDays, Plus, Utensils } from "lucide-react";
+import { motion, useScroll, useTransform } from "motion/react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { two } from "@/lib/i18n";
-import { pageLang } from "@/lib/lang";
-import styles from "./hero.module.css";
-import { Link } from "./lang";
-import { Lettering } from "./lettering";
-import { Pair } from "./pair";
+import type { FinderHoney } from "@/lib/finder";
+import { cutoutFor, gradeFor, months, roomFor, roomProps, scaleGradient, scalePosition, tasteOf } from "@/lib/honey";
+import { cn } from "@/lib/utils";
+import { AddButton } from "./add-button";
+import { Jar } from "./jar";
+import { Link, useLang, useTwo } from "./lang";
+import { useStill } from "./motion";
+import { Photo } from "./photo";
+import { LivePrice } from "./price";
+import { firstSize } from "./purchase";
+import { Segment } from "./segment";
 
-/**
- * «عسل», written wide the way Persian can be, with honey running out of the stretched stroke into
- * a turquoise bowl. The photo and the word are laid out together in hero.module.css.
- */
-export async function HomeHero() {
-  const lang = await pageLang();
-  const t = two(lang);
+const shades = [
+  { value: "mild", label: { fa: "روشن", en: "Pale" } },
+  { value: "round", label: { fa: "کهربایی", en: "Amber" } },
+  { value: "bold", label: { fa: "تیره", en: "Dark" } },
+] as const;
+
+/** What the shop is about, in one move: pick a shade, and the jar, its month, its table and its price follow. */
+export function HomeHero({ honeys }: { honeys: FinderHoney[] }) {
+  const lang = useLang();
+  const t = useTwo();
+  const picks = shades.flatMap((s) => {
+    const all = honeys.filter((h) => tasteOf(h.card.pfund!) === s.value);
+    const honey = all.find((h) => h.card.inStock && h.harvest) ?? all.find((h) => h.card.inStock) ?? all[0];
+    return honey ? [{ ...s, honey }] : [];
+  });
+  const [shade, setShade] = useState<string>(picks.some((p) => p.value === "round") ? "round" : (picks[0]?.value ?? ""));
+  const now = picks.find((p) => p.value === shade);
+
   return (
-    <section aria-labelledby="hero-title" className={styles.hero}>
-      <div className={styles.mirror}>
-        <div className={styles.photo}>
-          <Pair
-            from="40rem"
-            alt={t("عسل از بالا در کاسه‌ای فیروزه‌ای می‌ریزد که روی پارچهٔ کتان است", "Honey falling into a turquoise bowl on a linen cloth")}
-            tall={{ src: "/images/fa/hero-tall.webp", size: [1536, 2688] }}
-            wide={{ src: "/images/fa/hero-wide.webp", size: [2560, 2000] }}
-          />
-        </div>
-        <div className={styles.fall} aria-hidden>
-          <div className={styles.strip}>
-            <Pair from="40rem" alt="" tall={{ src: "/images/fa/hero-tall-thread.webp", size: [145, 1840] }} wide={{ src: "/images/fa/hero-wide-thread.webp", size: [350, 700] }} />
-          </div>
-          {lang === "fa" && (
-            <svg viewBox="0 0 80 60" className={styles.lip}>
-              <path d="M8 0H72C56 3 46 14 43 34C42.4 42 42 50 41.6 60H38.4C38 50 37.6 42 37 34C34 14 24 3 8 0Z" fill="#b8791c" />
-              <path d="M30 0H46C42 8 40.6 20 40.4 44C38.6 24 36 8 30 0Z" fill="#e7bd5e" opacity="0.8" />
-            </svg>
-          )}
-          <span className={styles.gleam} />
-        </div>
-      </div>
-
-      {lang === "fa" && <Lettering word="asal" hidden className={styles.word} />}
-
-      <div className={styles.text}>
-        <h1 id="hero-title" className="text-[clamp(1.75rem,7.4vw,2.25rem)] leading-[1.4] ltr:leading-[1.15] sm:text-[4.3vw] sm:leading-[1.35] ltr:sm:text-[5.2vw] ltr:sm:leading-[1.08]">
-          {lang === "fa" ? (
-            <>
-              <span className="sr-only">عسل، </span>همان‌طور که زنبور ساخته
-            </>
-          ) : (
-            "Honey, the way the bees left it"
-          )}
+    <section aria-labelledby="hero-title" className="shell grid items-center gap-x-10 gap-y-8 pt-8 pb-10 md:pt-14 lg:min-h-[calc(100svh-var(--header-h)-2rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pt-6 lg:pb-14">
+      <div className="lg:max-w-[36rem]">
+        <Link href="/our-story" className="rise inline-flex items-center gap-2 rounded-full border border-edge bg-card px-3.5 py-1 text-sm font-semibold text-brand transition-colors duration-300 hover:border-input hover:bg-secondary">
+          <span aria-hidden className="grid size-3.5 place-items-center rounded-full bg-accent">
+            <span className="size-2 rounded-full bg-primary" />
+          </span>
+          {t("داستان ما، از کندو تا شیشه", "Our story, from hive to jar")}
+        </Link>
+        <h1 id="hero-title" className="mt-4 text-d0 lg:text-[clamp(3.25rem,0.5rem+4.3vw,4.5rem)]">
+          <span className="rise block" style={{ "--i": 1 } as React.CSSProperties}>
+            {t("عسل دست‌نخورده،", "Honey left alone,")}{" "}
+          </span>
+          <span className="rise block" style={{ "--i": 2 } as React.CSSProperties}>
+            {t("از روشن تا تیره", "from pale to dark")}
+          </span>
         </h1>
-        <p className="mt-2 text-base leading-[1.8] text-pretty text-[#4a3017] sm:mt-[1vw] sm:max-w-[min(34ch,42vw)] max-[22rem]:text-[0.9375rem] max-[22rem]:leading-[1.65] sm:text-[clamp(1.0625rem,1.5vw,1.375rem)]">
-          {t("شش عسل خام، از روشن تا تیره. هیچ‌کدام با دیگری قاطی نمی‌شود.", "Six raw honeys, from pale to dark. We never blend one into another.")}
+        <p className="rise mt-3 text-lg text-pretty text-muted-foreground" style={{ "--i": 3 } as React.CSSProperties}>
+          {t("شش عسل خام که هیچ‌کدام با دیگری قاطی نشده.", "Six raw honeys, and we never blend one into another.")}
         </p>
-        <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 max-[22rem]:mt-3 max-[22rem]:gap-y-0 sm:mt-[2vw]">
-          <Button asChild size="lg" className="max-sm:h-13 max-[22rem]:h-12 max-sm:px-7">
-            <Link href="/shop">{t("خرید عسل", "Shop honey")}</Link>
-          </Button>
-          <Link href="/our-story" className="textlink py-2 text-base font-medium sm:text-lg">
-            {t("داستان ما", "Our story")}
-          </Link>
-        </div>
+
+        {now && (
+          <div data-product className="panel rise mt-6 p-4 shadow-floating md:p-5 lg:mt-7" style={{ "--i": 4 } as React.CSSProperties}>
+            <p className="font-bold">{t("عسل امروزتان چه رنگی باشد؟", "Which shade would you like today?")}</p>
+            <Segment aria-label={t("رنگ عسل", "Shade of honey")} value={shade} onChange={setShade} items={picks.map((p) => ({ value: p.value, label: p.label[lang] }))} className="mt-3 w-full" />
+            <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <Offer honey={now.honey} />
+            </div>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <AddButton product={now.honey.card} variantId={firstSize(now.honey.card)} label={t("افزودن به سبد", "Add to cart")} icon={<Plus strokeWidth={2.25} />} className="px-4" />
+              <Button asChild size="lg" variant="outline" className="px-4">
+                <Link href="/shop">{t("دیدن فروشگاه", "Shop collection")}</Link>
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
+      {now && <Fan honeys={picks.map((p) => p.honey)} now={now.honey} />}
     </section>
+  );
+}
+
+function Offer({ honey: { card } }: { honey: FinderHoney }) {
+  const size = card.variants.find((v) => v.id === firstSize(card))!;
+  const t = useTwo();
+  return (
+    <>
+      <LivePrice toman={size.price} className="heading text-[1.75rem] leading-tight" />
+      <p className="text-[0.9375rem] text-muted-foreground" aria-live="polite">
+        <Link href={`/shop/${card.slug}`} className="font-semibold text-foreground underline-offset-4 hover:underline">
+          {card.name}
+        </Link>
+        {t("، ", ", ")}
+        {size.label}
+      </p>
+    </>
+  );
+}
+
+/** Three cards about the chosen honey. They lie on one another, and scrolling lays them out. */
+function Fan({ honeys, now }: { honeys: FinderHoney[]; now: FinderHoney }) {
+  const lang = useLang();
+  const t = useTwo();
+  const still = useStill();
+  const dir = lang === "fa" ? -1 : 1;
+  const { scrollY } = useScroll();
+  const at = (from: number, to: number) => (y: number) => (still ? to : from + (to - from) * Math.min(1, Math.max(0, y / 420)));
+  const month = { x: useTransform(scrollY, (y) => at(-14, 10)(y) * dir), y: useTransform(scrollY, at(26, -18)), rotate: useTransform(scrollY, (y) => at(5, 1)(y) * dir) };
+  const jar = { rotate: useTransform(scrollY, (y) => at(-2, 0)(y) * dir) };
+  const table = { x: useTransform(scrollY, (y) => at(34, -8)(y) * dir), y: useTransform(scrollY, at(-30, 14)), rotate: useTransform(scrollY, (y) => at(4, 0)(y) * dir) };
+  const { card, harvest, goodWith } = now;
+  const grade = gradeFor(card.pfund!);
+  const here = harvest ? Math.floor(harvest.at) : -1;
+
+  return (
+    <div aria-hidden className="relative mx-auto h-[23.5rem] w-full max-w-[23rem] sm:h-[29rem] sm:max-w-[30rem] lg:h-[37rem] lg:max-w-[36rem]">
+      <motion.div style={month} className="absolute end-0 top-0 w-[62%] max-w-[18rem]">
+        <div className="panel rise p-4 shadow-floating" style={{ "--i": 5 } as React.CSSProperties}>
+          <p className="flex items-center gap-3 font-bold max-sm:text-sm">
+            <span className="tile size-9 rounded-[10px]">
+              <CalendarDays className="size-4.5!" />
+            </span>
+            {harvest ? t(`برداشت ${harvest.label}`, `Harvest, ${harvest.label.charAt(0).toLowerCase()}${harvest.label.slice(1)}`) : t("ترکیبی، بی برداشت جدا", "A blend, no single harvest")}
+          </p>
+          <div className="mt-4 flex h-20 items-end sm:h-24 gap-1 lg:h-32">
+            {months[lang].map((m, i) => (
+              <span key={m} className="grow relative h-full flex-1 origin-bottom" style={{ "--i": i } as React.CSSProperties}>
+                <span className={cn("absolute inset-x-0 bottom-0 rounded-[4px] transition-[height,background-color] duration-700 ease-settle", i === here ? "h-full bg-[linear-gradient(to_top,#fdd37a,#fbb41f)]" : "h-1.5 bg-secondary")} />
+              </span>
+            ))}
+          </div>
+          <p className="mt-2 flex justify-between text-xs text-muted-foreground">
+            <span>{months[lang][0]}</span>
+            <span>{months[lang][11]}</span>
+          </p>
+        </div>
+      </motion.div>
+
+      <motion.div style={jar} className="absolute start-0 top-[14%] z-10 w-[62%] max-w-[20rem] lg:start-[2%] lg:top-[17%]">
+        <div className="panel rise p-2.5 shadow-floating lg:p-3" style={{ "--i": 6 } as React.CSSProperties}>
+          <div {...roomProps(roomFor(card))} className="room relative aspect-[0.98] overflow-hidden rounded-md">
+            {honeys.map((h) => (
+              <span
+                key={h.card.id}
+                className={cn("absolute inset-x-0 bottom-[9%] mx-auto block w-[56%] transition-[opacity,translate] duration-600 ease-settle", h === now ? "opacity-100" : "translate-y-3 opacity-0")}
+              >
+                <Jar src={cutoutFor(h.card.slug)!} sizes="(min-width: 1024px) 14rem, 9rem" eager flies={false} />
+              </span>
+            ))}
+          </div>
+          <div className="px-1.5 pt-3 pb-1.5">
+            <p className="flex items-baseline justify-between gap-2 leading-snug">
+              <span className="font-bold lg:text-lg">{card.short}</span>
+              <span className="text-xs text-muted-foreground lg:text-sm">{grade.name[lang]}</span>
+            </p>
+            <span className="relative mt-3 block h-2.5 rounded-full" style={{ background: scaleGradient(lang) }}>
+              <span
+                className="absolute top-1/2 -ms-2.5 size-5 -translate-y-1/2 rounded-full border-[3px] border-white shadow-[0_2px_8px_rgb(104_66_8/0.5)] transition-[inset-inline-start,background-color] duration-700 ease-settle"
+                style={{ insetInlineStart: `${scalePosition(card.pfund!)}%`, background: grade.swatch }}
+              />
+            </span>
+          </div>
+        </div>
+      </motion.div>
+
+      <motion.div style={table} className="absolute end-[2%] bottom-0 z-20 w-[58%] max-w-[17rem]">
+        <div className="panel rise p-2.5 shadow-floating" style={{ "--i": 7 } as React.CSSProperties}>
+          <span className="relative block aspect-[2.3] overflow-hidden rounded-md">
+            <Photo src="/images/fa/sofreh.webp" alt="" sizes="17rem" loading="eager" />
+          </span>
+          <p className="flex items-start gap-2.5 px-1 pt-3 pb-1 text-[0.8125rem] leading-relaxed lg:text-[0.9375rem]">
+            <Utensils className="mt-1 size-4 shrink-0 text-brand" strokeWidth={2} />
+            <span>
+              <b>{t("همراه خوبِ", "Good with")}</b> {lang === "en" ? goodWith.toLowerCase() : goodWith}
+            </span>
+          </p>
+        </div>
+      </motion.div>
+    </div>
   );
 }

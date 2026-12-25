@@ -1,3 +1,4 @@
+import { Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/store/contact-form";
 import { PageHeader } from "@/components/store/page-header";
@@ -24,19 +25,23 @@ export default async function ContactPage() {
   ].filter((s) => s.href);
   return (
     <>
-      <PageHeader title={t("برایمان بنویسید", "Write to us")} className="md:pb-14">
+      <PageHeader title={t("برایمان بنویسید", "Write to us")}>
         <p>{t("هر پیام را یک آدم می‌خواند و جواب می‌دهد.", "A person reads everything that comes in, and answers it.")}</p>
       </PageHeader>
       <ContactForm questions={faq(lang, settings).flatMap((g) => g.items)}>
-        <section aria-labelledby="direct">
-          <h2 id="direct" className="text-d3">
+        <section aria-labelledby="direct" className="panel flex items-start gap-4 p-4 md:p-5">
+          <span aria-hidden className="tile">
+            <Mail />
+          </span>
+          <div className="min-w-0">
+          <h2 id="direct" className="font-bold!">
             {t("یا مستقیم", "Or directly")}
           </h2>
-          <a href={`mailto:${settings.contactEmail}`} dir="ltr" className="textlink mt-2 inline-block py-1 text-lg break-all">
+          <a href={`mailto:${settings.contactEmail}`} dir="ltr" className="textlink inline-block py-1 break-all">
             {settings.contactEmail}
           </a>
           {social.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-6">
+            <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
               {social.map((s) => (
                 <li key={s.label}>
                   <a href={s.href} target="_blank" rel="noopener noreferrer" className="textlink">
@@ -46,6 +51,7 @@ export default async function ContactPage() {
               ))}
             </ul>
           )}
+          </div>
         </section>
       </ContactForm>
     </>

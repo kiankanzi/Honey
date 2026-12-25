@@ -7,7 +7,7 @@ export default async function AdminLoading() {
   const t = two(await pageLang());
   return (
     <div role="status" aria-label={t("در حال باز شدن", "Loading")} className="grid gap-8">
-      <Skeleton className="h-10 w-56 max-w-full rounded-full" />
+      <Skeleton className="h-10 w-56 max-w-full rounded-lg" />
       <Skeleton className="h-96 rounded-lg" />
     </div>
   );

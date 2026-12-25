@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useDeferredValue, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { count } from "@/lib/format";
 import { localPath, type Both } from "@/lib/i18n";
 import { fold, searchItems, type SearchItem } from "@/lib/search";
@@ -57,19 +57,23 @@ export function SearchPanel() {
       }}
     >
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={t("جست‌وجو", "Search")}>
-          <Search strokeWidth={1.5} />
+        <Button variant="ghost" className="max-xl:w-11 max-xl:px-0" aria-label={t("جست‌وجو", "Search")}>
+          <Search strokeWidth={2} />
+          <span className="max-xl:hidden">{t("جست‌وجو", "Search")}</span>
         </Button>
       </SheetTrigger>
-      <SheetContent side="top" aria-describedby={undefined} className="max-h-svh gap-0 overflow-y-auto rounded-b-[2.5rem] bg-cream p-0 lg:rounded-b-[4rem]">
-        <div className="shell pt-6 pb-8 md:pt-10 md:pb-12">
-          <SheetHeader className="p-0">
-            <SheetTitle className="pe-12 text-d2">{t("دنبال چه می‌گردید؟", "What are you looking for?")}</SheetTitle>
-          </SheetHeader>
+      <SheetContent
+        side="top"
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="mx-auto max-h-[calc(100svh-1.5rem)] max-w-2xl gap-0 overflow-y-auto rounded-2xl border! border-border p-0 data-[side=top]:inset-x-3 data-[side=top]:top-3 md:data-[side=top]:top-20"
+      >
+        <SheetTitle className="sr-only">{t("جست‌وجو", "Search")}</SheetTitle>
+        <div className="p-2.5">
           <form
             action={localPath(lang, "/search")}
             role="search"
-            className="mt-6 flex items-center rounded-full bg-milk p-1.5 ring-1 ring-input focus-within:ring-2 focus-within:ring-ring"
+            className="flex items-center gap-1 rounded-xl ps-3 focus-within:bg-muted"
             onSubmit={(e) => {
               e.preventDefault();
               const text = q.trim();
@@ -77,29 +81,29 @@ export function SearchPanel() {
               router.push(localPath(lang, text ? `/search?q=${encodeURIComponent(text)}` : "/search"));
             }}
           >
+            <Search className="size-5 shrink-0 text-muted-foreground" strokeWidth={2} aria-hidden />
             <input
               name="q"
               type="search"
               aria-label={t("جست‌وجو", "Search")}
-              placeholder={t("اسطوخودوس، پنکیک، زمستان", "Lavender, crêpes, winter")}
-              className="h-13 min-w-0 flex-1 bg-transparent px-5 text-lg outline-none placeholder:text-muted-foreground"
+              placeholder={t("محصول، دستور آشپزی یا یادداشت", "A product, a recipe or an article")}
+              className="h-13 min-w-0 flex-1 bg-transparent px-2 text-lg outline-none placeholder:text-muted-foreground max-sm:text-base"
               autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
-            <Button type="submit" className="h-13 px-7">
+            <Button type="submit" className="max-sm:hidden">
               {t("بگرد", "Search")}
             </Button>
+            <SheetClose asChild>
+              <Button variant="ghost" size="icon" aria-label={t("بستن", "Close")}>
+                <X strokeWidth={2} />
+              </Button>
+            </SheetClose>
           </form>
-          <p className="mt-4 flex flex-wrap gap-2 text-[0.9375rem]">
+          <p className="mt-2.5 flex flex-wrap gap-2 px-1.5 pb-1.5 text-[0.9375rem]">
             {ideas[lang].map((idea) => (
-              <button
-                key={idea}
-                type="button"
-                aria-pressed={fold(typed) === fold(idea)}
-                onClick={() => setQ(idea)}
-                className="h-10 rounded-full bg-muted px-4.5 transition-colors duration-300 hover:bg-accent aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-              >
+              <button key={idea} type="button" aria-pressed={fold(typed) === fold(idea)} onClick={() => setQ(idea)} className="choice h-9 border-edge px-3.5 text-sm">
                 {idea}
               </button>
             ))}
@@ -115,24 +119,24 @@ export function SearchPanel() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4, ease: settle }}
-                className="mt-9"
+                className="mt-2 border-t px-1.5 pt-5 pb-3"
               >
                 {found.length ? (
-                  <div className="grid gap-x-10 gap-y-7 md:grid-cols-3">
+                  <div className="grid gap-x-6 gap-y-6 md:grid-cols-2">
                     {shown.map(
                       ({ kind, items: list }) =>
                         list.length > 0 && (
-                          <section key={kind} aria-label={kinds[kind][lang]}>
-                            <h3 className="font-sans text-[0.9375rem] font-medium text-muted-foreground">{kinds[kind][lang]}</h3>
+                          <section key={kind} aria-label={kinds[kind][lang]} className="md:first:row-span-2">
+                            <h3 className="px-2 text-sm font-semibold! text-muted-foreground">{kinds[kind][lang]}</h3>
                             <ul className="mt-2">
                               {list.map((i) => (
                                 <li key={i.href}>
-                                  <Link href={i.href} onClick={close} className="-mx-2 flex items-center gap-3.5 rounded-2xl p-2 transition-colors duration-300 hover:bg-muted">
-                                    <span className="relative aspect-4/5 w-12 shrink-0 overflow-hidden rounded-[10px_10px_22px_22px] bg-muted">
+                                  <Link href={i.href} onClick={close} className="flex items-center gap-3 rounded-xl p-2 transition-colors duration-300 hover:bg-secondary">
+                                    <span className="relative size-12 shrink-0 overflow-hidden rounded-[10px] bg-muted">
                                       {i.image && <Image src={i.image} alt="" fill sizes="48px" className="object-cover" />}
                                     </span>
                                     <span className="min-w-0">
-                                      <span className="block text-base leading-snug">{i.title}</span>
+                                      <span className="block text-base leading-snug font-semibold">{i.title}</span>
                                       <span className="mt-0.5 block text-sm text-muted-foreground">{i.line}</span>
                                     </span>
                                   </Link>
@@ -144,10 +148,10 @@ export function SearchPanel() {
                     )}
                   </div>
                 ) : (
-                  <p className="text-lg text-muted-foreground">{t(`چیزی با «${typed}» پیدا نشد. با یک کلمهٔ تنها امتحان کنید.`, `Nothing matches “${typed}”. Try one word on its own.`)}</p>
+                  <p className="px-2 text-muted-foreground">{t(`چیزی با «${typed}» پیدا نشد. با یک کلمهٔ تنها امتحان کنید.`, `Nothing matches “${typed}”. Try one word on its own.`)}</p>
                 )}
                 {found.length > 0 && (
-                  <Link href={`/search?q=${encodeURIComponent(typed)}`} onClick={close} className="textlink mt-6 inline-block">
+                  <Link href={`/search?q=${encodeURIComponent(typed)}`} onClick={close} className="textlink mt-4 inline-block px-2">
                     {t(`دیدن ${count(lang, found.length, "نتیجه", "result")} برای «${typed}»`, `See ${count(lang, found.length, "نتیجه", "result")} for “${typed}”`)}
                   </Link>
                 )}

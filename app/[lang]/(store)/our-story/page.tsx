@@ -1,9 +1,10 @@
+import { Check, Droplets, Filter, Palette, Thermometer, UtensilsCrossed } from "lucide-react";
 import type { Metadata } from "next";
 import { Blend } from "@/components/store/blend";
 import { ColourScale } from "@/components/store/colour-scale";
-import { Edge } from "@/components/store/edge";
+import { Go, SectionHead } from "@/components/store/heading";
 import { Link } from "@/components/store/lang";
-import { SceneHeader } from "@/components/store/page-header";
+import { PageHeader } from "@/components/store/page-header";
 import { Photo } from "@/components/store/photo";
 import { Year } from "@/components/store/year";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,6 @@ import { toYear } from "@/lib/data/story";
 import { two, type Both } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
-import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await pageLang();
@@ -42,6 +42,9 @@ const standards: Both<[string, string][]> = {
   ],
 };
 
+/** One for each of the standards above, in the same order. */
+const standardIcons = [Droplets, Thermometer, Filter, Palette, UtensilsCrossed];
+
 const principles: Both<[string, string][]> = {
   fa: [
     ["اول آن‌ها می‌خورند", "کندو برای گذراندن زمستان به ذخیرهٔ خودش نیاز دارد. ما اضافه‌اش را برمی‌داریم، و در سال بد شاید هیچ."],
@@ -63,40 +66,26 @@ export default async function OurStoryPage() {
   const honeys = catalog.filter((p) => p.pfund != null && !/blend/i.test(p.names.en) && !/ترکیب|عسل و /.test(p.names.fa)).sort((a, b) => a.pfund! - b.pfund!);
   return (
     <>
-      <SceneHeader
-        title={t("عسل نشانی یک جاست", "Honey is a record of a place")}
-        image="/images/dawn-tree.webp"
-        alt={t("نخستین روشنای صبح پشت درختی در دشت", "First light behind a tree in open country")}
-        tone="dark"
-        at="end"
-        shape="lean"
-        position="object-[42%_50%] rtl:-scale-x-100"
-        className="min-h-[min(46rem,150vw)]! md:min-h-[min(100svh,60rem)]! [&_h1]:max-w-[11ch] [&_h1]:lg:text-[clamp(4rem,7.4vw,7.5rem)] [&_h1]:lg:leading-[1.16]"
-      >
+      <PageHeader title={t("عسل نشانی یک جاست", "Honey is a record of a place")} image="/images/dawn-tree.webp" alt={t("نخستین روشنای صبح پشت درختی در دشت", "First light behind a tree in open country")} position="object-[42%_50%]">
         <p>
           {t(
             "زنبور از چند کیلومتری کندو دورتر نمی‌رود. هرچه آن ماه همان‌جا گل داده باشد، در شان می‌نشیند. هایون برای این است که همان به دست شما برسد، بی‌آنکه صافش کنیم.",
             "Bees work within a couple of miles of the hive. Whatever flowers there, in that month, is what ends up in the comb. HIVEN exists to get that to you without smoothing it over.",
           )}
         </p>
-      </SceneHeader>
+      </PageHeader>
 
-      <section className="shell pt-14 pb-[clamp(5rem,10vw,10rem)] md:pt-24" aria-labelledby="believe">
-        <div className="mx-auto max-w-3xl text-center" data-reveal>
-          <h2 id="believe" className="text-d1">
-            {t("خوبی‌اش به فرقش است", "Different is the point")}
-          </h2>
-          <p className="mt-5 text-lg text-pretty text-muted-foreground md:text-xl md:leading-[1.9]">
+      <section className="shell section" aria-labelledby="believe">
+        <SectionHead id="believe" title={t("خوبی‌اش به فرقش است", "Different is the point")} center>
+          <p>
             {t(
-              "بسته‌بندهای بزرگ عسل چند جا را قاطی می‌کنند تا همهٔ شیشه‌ها شبیه هم شود. قفسه را پر می‌کند، ولی هرچه جالب بود پنهان می‌شود. نخ عسل را بکشید و ببینید.",
-              "Large packers blend honeys from many places until every jar matches the last. It fills a shelf, and it hides everything interesting. Pull the thread and see.",
+              "بسته‌بندهای بزرگ عسل چند جا را قاطی می‌کنند تا همهٔ شیشه‌ها شبیه هم شود. قفسه را پر می‌کند، ولی هرچه جالب بود پنهان می‌شود. خط زیر را بکشید و ببینید.",
+              "Large packers blend honeys from many places until every jar matches the last. It fills a shelf, and it hides everything interesting. Pull the slider and see.",
             )}
           </p>
-        </div>
-        <div className="mt-10 md:mt-6">
-          <Blend honeys={honeys.map((p) => ({ slug: p.slug, name: p.short, pfund: p.pfund!, tasting: p.tasting ?? "" }))} />
-        </div>
-        <p className="mx-auto mt-6 max-w-[56ch] text-center text-pretty text-muted-foreground">
+        </SectionHead>
+        <Blend honeys={honeys.map((p) => ({ slug: p.slug, name: p.short, pfund: p.pfund!, tasting: p.tasting ?? "" }))} />
+        <p className="mx-auto mt-6 max-w-[60ch] text-center text-pretty text-muted-foreground">
           {t(
             "ما برعکس کار می‌کنیم. اقاقیا اقاقیا می‌ماند. وقتی یک برداشت تمام شد، تا برداشت بعدی خبری نیست، و بعدی کمی فرق خواهد داشت.",
             "We do the opposite. Acacia stays acacia. When a batch runs out, it’s gone until the bees make another, and the next one will be a little different.",
@@ -104,70 +93,76 @@ export default async function OurStoryPage() {
         </p>
       </section>
 
-      <Year
-        seasons={toYear(lang, catalog)}
-        title={t("یک سال کنار کندوها", "A year at the hives")}
-        intro={t("اسم هر عسل را از گلی می‌گیریم که زنبورها بیشتر رویش بوده‌اند. برای همین بیشتر شیشه‌های ما چند هفته از یک تابستان‌اند.", "We name a honey after what the bees were mostly working, so most of our jars are a few weeks of one summer.")}
-      />
+      <section className="shell section" aria-labelledby="year">
+        <SectionHead id="year" title={t("یک سال کنار کندوها", "A year at the hives")}>
+          <p>{t("اسم هر عسل را از گلی می‌گیریم که زنبورها بیشتر رویش بوده‌اند. برای همین بیشتر شیشه‌های ما چند هفته از یک تابستان‌اند.", "We name a honey after what the bees were mostly working, so most of our jars are a few weeks of one summer.")}</p>
+        </SectionHead>
+        <Year seasons={toYear(lang, catalog)} />
+      </section>
 
-      <section aria-labelledby="bees" className="on-glaze relative pt-10 pb-[clamp(7rem,14vw,14rem)] md:pt-20">
-        <div className="shell grid items-center gap-y-12 lg:min-h-[46rem] lg:grid-cols-2">
-          <div className="-ms-5 aspect-[1.05] w-[96%] overflow-hidden rounded-e-[46vw] bg-glaze-deep md:-ms-8 lg:absolute lg:inset-y-10 lg:start-0 lg:ms-0 lg:aspect-auto lg:w-[47vw] lg:rounded-e-[26vw] lg:bottom-[clamp(5rem,11vw,11rem)]">
-            <div className="relative size-full overflow-hidden">
-              <Photo src="/images/beekeeper.webp" alt={t("زنبورداری با تور روی صورت که جعبهٔ چوبی کندو را تمیز می‌کند", "A beekeeper in a veil brushing out a wooden hive box")} sizes="(min-width: 1024px) 47vw, 96vw" className="drift object-[24%_50%] [--drift:3%]" />
-            </div>
+      <section aria-labelledby="bees" className="shell section">
+        <div className="panel grid p-2.5 shadow-floating! lg:grid-cols-2">
+          <div className="relative aspect-[1.4] overflow-hidden rounded-md bg-secondary lg:aspect-auto lg:min-h-[32rem]">
+            <Photo src="/images/beekeeper.webp" alt={t("زنبورداری با تور روی صورت که جعبهٔ چوبی کندو را تمیز می‌کند", "A beekeeper in a veil brushing out a wooden hive box")} sizes="(min-width: 1024px) 40rem, 100vw" className="object-[24%_50%]" />
           </div>
-          <div className="lg:col-start-2 lg:ps-10">
-            <h2 id="bees" className="text-d2" data-reveal>
+          <div className="self-center px-2.5 pt-6 pb-3 lg:px-10 lg:py-10">
+            <h2 id="bees" className="underlined text-d2" data-reveal>
               {t("زنبورها مقدم‌اند", "The bees come first")}
             </h2>
-            <ul className="mt-8 grid gap-9 md:mt-12 md:gap-12">
-              {principles[lang].map(([name, text], i) => (
-                <li key={name} data-reveal className={cn(i === 1 && "lg:ms-14", i === 2 && "lg:ms-28")}>
-                  <h3 className="text-d3 text-honey">{name}</h3>
-                  <p className="mt-1.5 max-w-[46ch] text-lg text-pretty text-muted-foreground">{text}</p>
+            <ul className="mt-6 grid gap-5">
+              {principles[lang].map(([name, text]) => (
+                <li key={name} className="flex gap-3.5">
+                  <span aria-hidden className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-primary">
+                    <Check className="size-3.5" strokeWidth={2.75} />
+                  </span>
+                  <span>
+                    <h3 className="text-[1.0625rem] font-bold!">{name}</h3>
+                    <p className="mt-0.5 max-w-[50ch] text-pretty text-muted-foreground">{text}</p>
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
         </div>
-        <Edge shape="bowl" className="text-cream" />
       </section>
 
-      <section className="shell pt-10 pb-[clamp(5rem,10vw,10rem)] md:pt-16" aria-labelledby="standards">
-        <h2 id="standards" className="max-w-[18ch] text-d2" data-reveal>
-          {t("پیش از آنکه برچسب بخورد", "Before it gets a label")}
-        </h2>
-        <dl className="mt-8 md:mt-12">
-          {standards[lang].map(([name, text]) => (
-            <div key={name} data-reveal className="group grid items-center gap-x-14 gap-y-1 py-4 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:py-3">
-              <dt className="heading text-d1 text-amber-ink transition-transform duration-700 ease-settle md:text-end lg:text-[clamp(4rem,7vw,7rem)] lg:leading-[1.25] md:rtl:group-hover:-translate-x-3 md:ltr:group-hover:translate-x-3">{name}</dt>
-              <dd className="max-w-[48ch] text-lg text-pretty text-muted-foreground transition-colors duration-500 group-hover:text-foreground">{text}</dd>
-            </div>
-          ))}
-        </dl>
+      <section className="shell section" aria-labelledby="standards">
+        <SectionHead id="standards" title={t("پیش از آنکه برچسب بخورد", "Before it gets a label")} center />
+        <ul className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-6 lg:gap-4">
+          {standards[lang].map(([name, text], i) => {
+            const Icon = standardIcons[i];
+            return (
+              <li key={name} data-reveal style={{ "--i": i } as React.CSSProperties} className="panel flex gap-4 p-4 last:odd:md:max-lg:col-span-2 md:flex-col md:gap-3 md:p-5 lg:col-span-2 lg:nth-[4]:col-span-3 lg:nth-[5]:col-span-3">
+                <span aria-hidden className="tile">
+                  <Icon />
+                </span>
+                <div>
+                  <h3 className="text-d4">{name}</h3>
+                  <p className="mt-0.5 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">{text}</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
       </section>
 
-      <section className="into-footer relative bg-wax pt-8 pb-[clamp(9rem,17vw,16rem)] md:pt-12" aria-labelledby="next">
-        <Edge at="top" shape="swell" className="text-wax" />
-        <div className="shell">
-          <div className="grid items-end gap-x-16 gap-y-4 lg:grid-cols-2">
-            <h2 id="next" className="text-d2">
-              {t("خودتان بچشید", "Taste the difference yourself")}
-            </h2>
-            <p className="max-w-[50ch] text-lg text-pretty text-muted-foreground lg:justify-self-end">
-              {t("از یک سر خط شروع کنید و جلو بروید. شاید آنی که بیشتر دوست دارید، همانی نباشد که فکرش را می‌کردید.", "Start at one end of the scale and work along. The one you like best may not be the one you expected.")}
-            </p>
-          </div>
-          <ColourScale lang={lang} products={honeys} className="mt-10 md:mt-16" />
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-4">
-            <Button asChild size="lg">
-              <Link href="/find">{t("عسل من کدام است؟", "Find your honey")}</Link>
-            </Button>
-            <Link href="/experience" className="textlink py-1.5 text-lg">
-              {t("شیشهٔ عسل در چهار پرده", "See the jar in four scenes")}
+      <section className="shell section" aria-labelledby="next">
+        <SectionHead id="next" title={t("خودتان بچشید", "Taste the difference yourself")}>
+          <p>{t("از یک سر خط شروع کنید و جلو بروید. شاید آنی که بیشتر دوست دارید، همانی نباشد که فکرش را می‌کردید.", "Start at one end of the scale and work along. The one you like best may not be the one you expected.")}</p>
+        </SectionHead>
+        <div className="panel overflow-hidden px-4 pt-7 pb-2 md:px-8 md:pt-10">
+          <ColourScale lang={lang} products={honeys} />
+        </div>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Button asChild size="lg" className="max-sm:w-full">
+            <Link href="/find">
+              {t("عسل من کدام است؟", "Find your honey")}
+              <Go />
             </Link>
-          </div>
+          </Button>
+          <Link href="/experience" className="textlink py-1.5">
+            {t("شیشهٔ عسل در چهار پرده", "See the jar in four scenes")}
+          </Link>
         </div>
       </section>
     </>

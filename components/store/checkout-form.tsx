@@ -11,7 +11,7 @@ import { placeOrder, type CheckoutState } from "@/lib/actions/cart";
 import { cart, subtotalOf, type CartLine } from "@/lib/cart";
 import { money, orderMoney } from "@/lib/format";
 import { cutoutFor } from "@/lib/honey";
-import { localPath, number } from "@/lib/i18n";
+import { digits, localPath, number } from "@/lib/i18n";
 import { provinceName } from "@/lib/iran";
 import { shippingOptions, type Settings, type ShippingMethod } from "@/lib/settings";
 import type { Address } from "@/lib/types";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { Notes } from "./cart-page";
 import { Fold } from "./motion";
 import { LivePrice } from "./price";
+import { Go } from "./heading";
 import { FormNote, Submit, submitWith, TextField } from "./form";
 import { Jar } from "./jar";
 import { Link, Say, useLang, useTwo } from "./lang";
@@ -146,22 +147,22 @@ export function CheckoutForm({
   const free = t("رایگان", "Free");
 
   return (
-    <div className="shell grid grid-cols-[minmax(0,1fr)] gap-x-20 gap-y-6 pb-16 md:pb-28 lg:grid-cols-[minmax(0,1fr)_26rem] xl:gap-x-28">
-      <aside aria-label={t("خلاصهٔ سفارش", "Order summary")} className="lg:order-last">
-        <div className="hidden rounded-[2.5rem_2.5rem_2.5rem_7rem] bg-milk p-9 lg:sticky lg:top-28 lg:block">
-          <h2 className="mb-6 flex items-baseline justify-between text-d3">
+    <div className="shell grid grid-cols-[minmax(0,1fr)] items-start gap-3 pb-10 md:pb-16 lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-5">
+      <aside aria-label={t("خلاصهٔ سفارش", "Order summary")} className="under-header max-lg:static! lg:order-last">
+        <div className="panel hidden p-6 shadow-floating! lg:block">
+          <h2 className="mb-5 flex items-baseline justify-between text-d4">
             {t("سفارش شما", "Your order")}
-            <Link href="/cart" className="textlink font-sans text-[0.9375rem] font-normal">
+            <Link href="/cart" className="textlink text-[0.9375rem] font-semibold">
               {t("تغییر", "Change")}
             </Link>
           </h2>
           <Summary lines={lines} shipping={shipping.cost} total={total} />
         </div>
         <h2 className="sr-only lg:hidden">{t("خلاصهٔ سفارش", "Order summary")}</h2>
-        <Accordion type="single" collapsible className="rounded-[1.75rem] bg-milk px-6 lg:hidden">
+        <Accordion type="single" collapsible className="lg:hidden">
           <AccordionItem value="summary">
             <AccordionTrigger>
-              <span className="flex flex-1 items-baseline justify-between">
+              <span className="flex flex-1 items-baseline justify-between pe-3">
                 {t("سفارش شما", "Your order")} <LivePrice toman={total} />
               </span>
             </AccordionTrigger>
@@ -185,10 +186,10 @@ export function CheckoutForm({
         }}
         noValidate
       >
-        <div className="mb-6 grid gap-4 empty:hidden">
+        <div className="mb-3 grid gap-3 empty:hidden">
           <Notes notes={notes} />
           {readOnly && (
-            <p className="rounded-[1.5rem] bg-honey/25 px-6 py-4">
+            <p className="rounded-2xl border border-edge bg-secondary px-5 py-3.5">
               <Say>{readOnly}</Say>
             </p>
           )}
@@ -199,7 +200,7 @@ export function CheckoutForm({
         <input type="hidden" name="country" value="Iran" />
         <input type="hidden" name="lang" value={lang} />
 
-        <Step {...step(0)} summary={[typed.name, typed.email, typed.phone]}>
+        <Step {...step(0)} summary={[typed.name, typed.email, typed.phone && digits(lang, typed.phone)]}>
           {!defaults.signedIn && (
             <p className="text-muted-foreground sm:col-span-6">
               {t("حساب دارید؟ ", "Have an account? ")}
@@ -214,6 +215,7 @@ export function CheckoutForm({
           <TextField name="email" label={t("ایمیل", "Email")} type="email" latin autoComplete="email" state={local} defaultValue={defaults.email} className="sm:col-span-3" />
           <Button type="submit" size="lg" className="mt-1 w-full sm:col-span-6 sm:w-auto sm:justify-self-start">
             {t("بعدی: تحویل", "Continue to delivery")}
+            <Go />
           </Button>
         </Step>
 
@@ -237,15 +239,15 @@ export function CheckoutForm({
               {t("این نشانی در حسابم بماند", "Save this address to my account")}
             </label>
           )}
-          <RadioGroup name="shipping" value={method} onValueChange={(v) => setMethod(v as ShippingMethod)} aria-label={t("روش ارسال", "Delivery")} className="mt-3 gap-3 sm:col-span-6 sm:grid-cols-2">
+          <RadioGroup name="shipping" value={method} onValueChange={(v) => setMethod(v as ShippingMethod)} aria-label={t("روش ارسال", "Delivery")} className="mt-1 gap-2.5 sm:col-span-6 sm:grid-cols-2">
             {options.map((o) => (
               <label
                 key={o.id}
-                className="flex cursor-pointer items-start gap-3.5 rounded-[1.75rem] bg-muted p-5 transition-[background-color,box-shadow] duration-300 ease-settle hover:bg-wax has-data-[state=checked]:bg-wax has-data-[state=checked]:shadow-[inset_0_0_0_2px_var(--primary)]"
+                className="flex cursor-pointer items-start gap-3 rounded-xl border bg-card p-4 transition-[background-color,border-color,box-shadow] duration-300 ease-settle hover:border-edge has-data-[state=checked]:border-primary has-data-[state=checked]:bg-secondary/60 has-data-[state=checked]:shadow-[0_0_0_1px_var(--primary)]"
               >
                 <RadioGroupItem value={o.id} className="mt-1" />
                 <span className="flex-1">
-                  <span className="flex flex-wrap justify-between gap-x-3 font-medium">
+                  <span className="flex flex-wrap justify-between gap-x-3 font-bold">
                     {o.label[lang]}
                     <span className="tabular-nums">{o.cost ? money(lang, o.cost) : free}</span>
                   </span>
@@ -266,6 +268,7 @@ export function CheckoutForm({
           </div>
           <Button type="submit" size="lg" className="mt-1 w-full sm:col-span-6 sm:w-auto sm:justify-self-start">
             {t("بعدی: مرور سفارش", "Review your order")}
+            <Go />
           </Button>
         </Step>
 
@@ -276,7 +279,7 @@ export function CheckoutForm({
               <bdi>{typed.note}</bdi>
             </p>
           )}
-          <div className="rounded-[2rem] bg-wax p-6 sm:col-span-6 md:p-8">
+          <div className="rounded-xl bg-secondary p-5 sm:col-span-6 md:p-6">
             <h3 className="text-d4">{t("پرداخت آنلاین هنوز فعال نیست", "Online payment isn’t available yet")}</h3>
             <p className="mt-1.5 max-w-[60ch] text-pretty text-muted-foreground">
               {t(
@@ -307,7 +310,7 @@ export function CheckoutForm({
   );
 }
 
-/** One step on a thread of honey. The thread fills as far as you've come. */
+/** One step in its own card. The number fills when you reach it, and turns into a tick once it is done. */
 function Step({
   index,
   title,
@@ -331,28 +334,28 @@ function Step({
   const lang = useLang();
   const t = useTwo();
   return (
-    <section aria-labelledby={`step-${index}`} className="relative pb-8 md:pb-11">
+    <section aria-labelledby={`step-${index}`} className={cn("panel relative p-4 transition-shadow duration-500 md:p-6", !last && "mb-3 lg:mb-4", open && "shadow-floating!")}>
       {!last && (
-        <span aria-hidden className={cn("absolute start-[1.5rem] top-12 bottom-0 w-1 -translate-x-1/2 overflow-hidden rounded-full bg-wax rtl:translate-x-1/2 md:start-[1.75rem]", open && "max-sm:hidden")}>
-          <span className={cn("block h-full origin-top bg-honey transition-transform duration-900 ease-settle", !done && "scale-y-0")} />
-        </span>
+        // Joins this card to the next one, and fills once the step is done.
+        <span aria-hidden className={cn("absolute start-[2.25rem] top-full z-1 h-3 w-0.5 -translate-x-1/2 transition-colors duration-700 rtl:translate-x-1/2 md:start-[2.75rem] lg:h-4", done ? "bg-primary" : "bg-edge")} />
       )}
-      <div className="flex items-start gap-4 md:gap-6">
+      <div className="flex items-center gap-3.5 md:gap-4">
         <span
           aria-hidden
           className={cn(
-            "relative z-1 grid size-12 shrink-0 rotate-45 place-items-center rounded-[14%_50%_50%_50%] bg-wax heading text-lg text-muted-foreground transition-colors duration-500 md:size-14 md:text-xl",
-            (open || done) && "bg-honey text-bark",
+            "grid size-10 shrink-0 place-items-center self-start rounded-full bg-muted text-lg font-extrabold text-muted-foreground transition-[background-color,color,box-shadow] duration-500",
+            (open || done) && "bg-primary text-foreground",
+            open && "shadow-[0_0_0_5px_#ffe9b8]",
           )}
         >
-          <span className="-rotate-45">{done ? <Check className="size-5" strokeWidth={2} /> : number(lang, index + 1)}</span>
+          {done ? <Check className="size-5" strokeWidth={2.5} /> : number(lang, index + 1)}
         </span>
         <div className={cn("min-w-0 flex-1", !open && !done && "text-muted-foreground")}>
-          <h2 id={`step-${index}`} data-step={index} tabIndex={-1} aria-current={open ? "step" : undefined} className="scroll-mt-26 text-d2 leading-[1.35]! outline-none">
+          <h2 id={`step-${index}`} data-step={index} tabIndex={-1} aria-current={open ? "step" : undefined} className="scroll-mt-32 text-d4 outline-none md:text-d3">
             {title}
           </h2>
           {done && (
-            <p className="mt-1.5 grid justify-items-start text-lg leading-relaxed break-words text-muted-foreground">
+            <p className="mt-0.5 grid justify-items-start leading-relaxed break-words text-muted-foreground">
               {summary?.filter(Boolean).map((line) => (
                 <bdi key={line}>{line}</bdi>
               ))}
@@ -360,14 +363,14 @@ function Step({
           )}
         </div>
         {done && (
-          <button type="button" onClick={onOpen} className="textlink mt-2 py-2">
+          <button type="button" onClick={onOpen} className="textlink self-start py-2">
             {t("تغییر", "Change")}
             <span className="sr-only"> {title}</span>
           </button>
         )}
       </div>
-      <Fold open={open} className="sm:ps-16 md:ps-20">
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-5 pt-5 pb-2 sm:grid-cols-6">{children}</div>
+      <Fold open={open}>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-4 px-0.5 pt-6 pb-1 sm:grid-cols-6 md:gap-y-5">{children}</div>
       </Fold>
     </section>
   );
@@ -377,8 +380,8 @@ function Step({
 export function Thumb({ slug, image, className }: { slug: string; image: string; className?: string }) {
   const cutout = cutoutFor(slug);
   return (
-    <span className={cn("pebble relative flex aspect-square shrink-0 items-end justify-center overflow-hidden bg-wax pb-[7%]", className)}>
-      {cutout ? <Jar src={cutout} sizes="5rem" flies={false} className="w-[66%]" /> : <Photo src={image} alt="" sizes="6rem" />}
+    <span className={cn("relative flex aspect-square shrink-0 items-end justify-center overflow-hidden rounded-md bg-secondary pb-[6%]", className)}>
+      {cutout ? <Jar src={cutout} sizes="5rem" flies={false} className="w-[68%]" /> : <Photo src={image} alt="" sizes="6rem" />}
     </span>
   );
 }
@@ -393,17 +396,17 @@ function Summary({ lines, shipping, total }: { lines: CartLine[]; shipping: numb
           <li key={l.variantId} className="flex items-center gap-4">
             <Thumb slug={l.slug} image={l.image} className="w-16" />
             <div className="min-w-0 flex-1">
-              <p className="leading-snug font-medium">{l.name[lang]}</p>
+              <p className="leading-snug font-bold">{l.name[lang]}</p>
               <p className="mt-0.5 text-[0.9375rem] leading-snug text-muted-foreground">
                 {l.label[lang]}
                 {l.qty > 1 && t(`، ${number(lang, l.qty)} تا`, `, ${l.qty} of them`)}
               </p>
             </div>
-            <p className="tabular-nums">{money(lang, l.price * l.qty)}</p>
+            <p className="font-semibold tabular-nums">{money(lang, l.price * l.qty)}</p>
           </li>
         ))}
       </ul>
-      <Totals subtotal={total - shipping} shipping={shipping} total={total} className="mt-7" />
+      <Totals subtotal={total - shipping} shipping={shipping} total={total} className="mt-5 border-t pt-5" />
     </>
   );
 }
@@ -414,12 +417,12 @@ export function Totals({ subtotal, shipping, total, currency = "IRT", className 
   const t = useTwo();
   return (
     <dl className={cn("grid grid-cols-[1fr_auto] gap-y-2.5", className)}>
-      <dt>{t("کالاها", "Subtotal")}</dt>
+      <dt className="text-muted-foreground">{t("کالاها", "Subtotal")}</dt>
       <dd className="text-end tabular-nums">{orderMoney(lang, subtotal, currency)}</dd>
-      <dt>{t("ارسال", "Shipping")}</dt>
+      <dt className="text-muted-foreground">{t("ارسال", "Shipping")}</dt>
       <dd className="text-end tabular-nums">{shipping ? orderMoney(lang, shipping, currency) : t("رایگان", "Free")}</dd>
-      <dt className="pt-2 text-lg font-medium">{t("جمع کل", "Total")}</dt>
-      <dd className="pt-2 text-end">{currency === "IRT" ? <LivePrice toman={total} className="heading text-d4" /> : <span className="heading text-d4">{orderMoney(lang, total, currency)}</span>}</dd>
+      <dt className="self-baseline pt-2 font-bold">{t("جمع کل", "Total")}</dt>
+      <dd className="pt-2 text-end">{currency === "IRT" ? <LivePrice toman={total} className="heading text-2xl" /> : <span className="heading text-2xl">{orderMoney(lang, total, currency)}</span>}</dd>
     </dl>
   );
 }

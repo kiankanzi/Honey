@@ -14,6 +14,8 @@ export type FinderHoney = {
   /** The same two lines in both languages, for matching. */
   words: { goodWith: string; texture: string };
   recipes: { slug: string; title: string; category: string }[];
+  /** When it comes in: «اوایل مرداد», and where that is in the year, 0 to 12. */
+  harvest: { label: string; at: number } | null;
 };
 
 export const uses = [

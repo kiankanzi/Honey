@@ -476,7 +476,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
               >
                 <span className="grid justify-items-center gap-1 text-[11px] leading-none font-medium tracking-[0.01em] [transition:transform_160ms_cubic-bezier(0.23,1,0.32,1)] group-active/action:scale-[0.92] motion-reduce:group-active/action:scale-100">
                   <span className="inline-flex">
-                    {primary.icon ?? <Trash2 size={20} strokeWidth={1.5} />}
+                    {primary.icon ?? <Trash2 size={20} strokeWidth={1.75} />}
                   </span>
                   <span>{primary.label}</span>
                 </span>

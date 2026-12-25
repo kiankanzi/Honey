@@ -110,7 +110,7 @@ export function ProductForm({ product: p, categories }: { product?: Product; cat
           <Panel title={t("متن فارسی", "Persian text")}>
             <Body text="fa">
               <TextField name="nameFa" label={t("نام", "Name")} state={state} defaultValue={fa?.name} maxLength={80} />
-              <TextField name="summaryFa" label={t("توضیح کوتاه", "Short description")} state={state} defaultValue={fa?.summary} maxLength={160} hint={t("یک خط، برای کارت محصول و نتیجهٔ جستجو.", "One line, shown on cards and in search results.")} />
+              <TextField name="summaryFa" label={t("توضیح کوتاه", "Short description")} state={state} defaultValue={fa?.summary} maxLength={160} hint={t("یک خط، برای کارت محصول و نتیجهٔ جست‌وجو.", "One line, shown on cards and in search results.")} />
               <TextField name="descriptionFa" label={t("توضیح", "Description")} multiline rows={7} state={state} defaultValue={fa?.description} hint={t("بند اول درشت نوشته می‌شود. بین بندها یک خط خالی بگذارید.", "The first paragraph is shown large. Leave an empty line between paragraphs.")} />
             </Body>
           </Panel>

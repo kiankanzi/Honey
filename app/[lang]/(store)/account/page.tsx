@@ -1,3 +1,4 @@
+import { Heart, KeyRound, MapPin, Package, UserRound, type LucideIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AddressForm, PasswordForm, ProfileForm, SignOutButton } from "@/components/store/account-forms";
@@ -19,12 +20,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: two(await pageLang())("حساب شما", "Your account"), robots: { index: false } };
 }
 
-const sections: { id: string; label: Both }[] = [
-  { id: "orders", label: { fa: "سفارش‌ها", en: "Orders" } },
-  { id: "saved", label: { fa: "پسندیده‌ها", en: "Saved products" } },
-  { id: "details", label: { fa: "مشخصات", en: "Details" } },
-  { id: "address", label: { fa: "نشانی", en: "Address" } },
-  { id: "password", label: { fa: "رمز", en: "Password" } },
+const sections: { id: string; icon: LucideIcon; label: Both }[] = [
+  { id: "orders", icon: Package, label: { fa: "سفارش‌ها", en: "Orders" } },
+  { id: "saved", icon: Heart, label: { fa: "پسندیده‌ها", en: "Saved products" } },
+  { id: "details", icon: UserRound, label: { fa: "مشخصات", en: "Details" } },
+  { id: "address", icon: MapPin, label: { fa: "نشانی", en: "Address" } },
+  { id: "password", icon: KeyRound, label: { fa: "رمز", en: "Password" } },
 ];
 
 export default async function AccountPage() {
@@ -32,10 +33,10 @@ export default async function AccountPage() {
   return (
     <Suspense
       fallback={
-        <div role="status" aria-label={t("حساب دارد باز می‌شود", "Loading your account")} className="shell grid gap-6 py-16 md:py-20">
+        <div role="status" aria-label={t("حساب دارد باز می‌شود", "Loading your account")} className="shell grid gap-3 py-14">
           <Skeleton className="h-16 max-w-sm rounded-2xl" />
-          <Skeleton className="h-32 rounded-[2.5rem]" />
-          <Skeleton className="h-32 rounded-[2.5rem]" />
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
         </div>
       }
     >
@@ -50,96 +51,107 @@ async function Account() {
   const user = await requireUser(lang, "/account");
   const [orders, catalog] = await Promise.all([getOrders(user.id), getCatalog(lang)]);
   return (
-    <div className="pt-10 pb-16 md:pt-16 md:pb-24">
-      <div className="shell flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
-        <h1 className="text-d1">
-          <span className="block text-d4 text-muted-foreground">{t("حساب شما", "Your account")}</span>
-          <bdi>{user.name}</bdi>
-        </h1>
-        <div className="flex gap-3 md:pb-3">
-          {user.role === "admin" && (
-            <Button asChild>
-              <Link href="/admin">{t("مدیریت فروشگاه", "Open shop admin")}</Link>
-            </Button>
-          )}
-          <SignOutButton />
+    <div className="shell pt-8 pb-10 md:pt-14 md:pb-16">
+      <h1 className="text-d1">
+        <span className="block text-lg font-semibold text-muted-foreground">{t("حساب شما", "Your account")}</span>
+        <bdi className="underlined">{user.name}</bdi>
+      </h1>
+      <div className="mt-7 grid grid-cols-[minmax(0,1fr)] items-start gap-3 md:mt-9 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-5">
+        <aside className="under-header grid gap-3">
+          <nav aria-label={t("بخش‌های حساب", "Account")} className="panel p-1.5 lg:p-2">
+            <ul className="no-scrollbar flex gap-1 overflow-x-auto lg:grid lg:gap-0.5">
+              {sections.map(({ id, label, icon: Icon }) => (
+                <li key={id} className="shrink-0">
+                  <a href={`#${id}`} className="flex h-11 items-center gap-3 rounded-[10px] px-3.5 font-semibold transition-colors duration-300 hover:bg-accent">
+                    <Icon aria-hidden className="size-4.5 text-brand max-lg:hidden" strokeWidth={2} />
+                    {label[lang]}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="flex gap-2 max-lg:hidden [&_button]:w-full [&_form]:flex-1">
+            {user.role === "admin" && (
+              <Button asChild className="flex-1">
+                <Link href="/admin">{t("مدیریت", "Shop admin")}</Link>
+              </Button>
+            )}
+            <SignOutButton />
+          </div>
+        </aside>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:gap-5">
+          <Section id="orders" title={t("سفارش‌ها", "Orders")}>
+            {orders.length ? (
+              <ul className="-my-1">
+                {orders.map((o) => (
+                  <li key={o.id} className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2 py-4 not-last:border-b sm:grid-cols-[8.5rem_minmax(0,1fr)_auto]">
+                    <div className="flex max-sm:col-span-2">
+                      {o.items.slice(0, 3).map((i, n) => (
+                        <Thumb key={i.id} slug={i.slug} image={i.image} className={cn("w-14 ring-2 ring-card", n > 0 && "-ms-3")} />
+                      ))}
+                    </div>
+                    <div>
+                      <Link href={`/account/orders/${o.number}`} className="cover-link font-bold tabular-nums underline-offset-4 hover:underline">
+                        <bdi>{o.number}</bdi>
+                      </Link>
+                      <p className="text-sm text-muted-foreground">
+                        {longDate(lang, o.createdAt)}
+                        {t("، ", ", ")}
+                        {count(lang, o.items.reduce((n, i) => n + i.qty, 0), "قلم", "item")}
+                      </p>
+                    </div>
+                    <div className="text-end">
+                      <p className="font-bold tabular-nums">{orderMoney(lang, o.total, o.currency)}</p>
+                      <p className="text-sm text-muted-foreground">{orderStatusLabel[lang][o.status]}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">
+                {t("هنوز سفارشی ندارید. هرچه با این حساب سفارش بدهید اینجا می‌آید. ", "No orders yet. Anything you order while signed in will show up here. ")}
+                <Link href="/shop" className="textlink text-foreground">
+                  {t("رفتن به فروشگاه", "Go to the shop")}
+                </Link>
+              </p>
+            )}
+          </Section>
+          <section id="saved" aria-labelledby="saved-title" className="scroll-mt-40 py-4 lg:scroll-mt-28">
+            <h2 id="saved-title" className="mb-4 text-d3">
+              {t("پسندیده‌ها", "Saved products")}
+            </h2>
+            <SavedProducts products={catalog.map(toCard)} />
+          </section>
+          <Section id="details" title={t("مشخصات", "Details")}>
+            <ProfileForm name={user.name} phone={user.phone} email={user.email} />
+          </Section>
+          <Section id="address" title={t("نشانی", "Address")}>
+            <AddressForm address={user.address} />
+          </Section>
+          <Section id="password" title={t("رمز", "Password")}>
+            <PasswordForm />
+          </Section>
+          <div className="grid gap-2 lg:hidden [&_button]:w-full">
+            {user.role === "admin" && (
+              <Button asChild size="lg">
+                <Link href="/admin">{t("مدیریت فروشگاه", "Open shop admin")}</Link>
+              </Button>
+            )}
+            <SignOutButton />
+          </div>
         </div>
       </div>
-
-      <nav aria-label={t("بخش‌های حساب", "Account")} className="under-header sticky top-[calc(var(--header-h)+0.25rem)] z-20 mx-auto mt-8 w-fit max-w-full px-3 md:mt-12">
-        <ul className="no-scrollbar flex gap-1 overflow-x-auto rounded-full bg-milk p-1.5 shadow-[0_18px_30px_-22px_rgb(51_32_15/0.6)]">
-          {sections.map((s) => (
-            <li key={s.id} className="shrink-0">
-              <a href={`#${s.id}`} className="flex h-11 items-center rounded-full px-4.5 transition-colors duration-300 hover:bg-wax">
-                {s.label[lang]}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      <Section id="orders" title={t("سفارش‌ها", "Orders")}>
-        {orders.length ? (
-          <ul className="grid gap-3">
-            {orders.map((o) => (
-              <li key={o.id} className="group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-7 gap-y-4 rounded-[2.25rem] bg-milk p-5 transition-colors duration-400 hover:bg-wax sm:grid-cols-[auto_minmax(0,1fr)_auto] md:pe-8">
-                <div className="flex max-sm:col-span-2">
-                  {o.items.slice(0, 3).map((i, n) => (
-                    <Thumb key={i.id} slug={i.slug} image={i.image} className={cn("w-18 ring-4 ring-milk transition-shadow duration-400 group-hover:ring-wax", n > 0 && "-ms-4")} />
-                  ))}
-                </div>
-                <div>
-                  <Link href={`/account/orders/${o.number}`} className="cover-link text-lg font-semibold tabular-nums">
-                    <bdi>{o.number}</bdi>
-                  </Link>
-                  <p className="text-[0.9375rem] text-muted-foreground">
-                    {longDate(lang, o.createdAt)}
-                    {t("، ", ", ")}
-                    {count(lang, o.items.reduce((n, i) => n + i.qty, 0), "قلم", "item")}
-                  </p>
-                </div>
-                <div className="text-end">
-                  <p className="text-lg tabular-nums">{orderMoney(lang, o.total, o.currency)}</p>
-                  <p className="text-[0.9375rem] text-muted-foreground">{orderStatusLabel[lang][o.status]}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-lg text-muted-foreground">
-            {t("هنوز سفارشی ندارید. هرچه با این حساب سفارش بدهید اینجا می‌آید. ", "No orders yet. Anything you order while signed in will show up here. ")}
-            <Link href="/shop" className="textlink text-foreground">
-              {t("رفتن به فروشگاه", "Go to the shop")}
-            </Link>
-          </p>
-        )}
-      </Section>
-      <section id="saved" aria-labelledby="saved-title" className="shell scroll-mt-40 pt-16 md:pt-28">
-        <h2 id="saved-title" className="mb-8 text-d2">
-          {t("پسندیده‌ها", "Saved products")}
-        </h2>
-        <SavedProducts products={catalog.map(toCard)} />
-      </section>
-      <Section id="details" title={t("مشخصات", "Details")}>
-        <ProfileForm name={user.name} phone={user.phone} email={user.email} />
-      </Section>
-      <Section id="address" title={t("نشانی", "Address")}>
-        <AddressForm address={user.address} />
-      </Section>
-      <Section id="password" title={t("رمز", "Password")}>
-        <PasswordForm />
-      </Section>
     </div>
   );
 }
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="shell grid scroll-mt-40 gap-x-16 gap-y-6 pt-16 md:pt-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-      <h2 id={`${id}-title`} className="text-d2">
+    <section id={id} aria-labelledby={`${id}-title`} className="panel scroll-mt-40 p-4 md:p-7 lg:scroll-mt-28">
+      <h2 id={`${id}-title`} className="mb-4 text-d4">
         {title}
       </h2>
-      <div className="min-w-0">{children}</div>
+      {children}
     </section>
   );
 }

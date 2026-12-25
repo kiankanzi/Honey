@@ -46,33 +46,25 @@ export function Sizes({
   );
 }
 
-/** The same choice set as a line of words, for places where a control would be too much. */
+/** The same choice as small boxes, for cards. */
 export function SizeWords({ product, value, onChange, className }: { product: CardProduct; value: string; onChange: (variantId: string) => void; className?: string }) {
   const t = useTwo();
-  if (product.variants.length < 2) return <p className={cn("text-[0.9375rem] text-muted-foreground", className)}>{product.variants[0].label}</p>;
+  if (product.variants.length < 2) return <p className={cn("flex h-9 items-center text-sm text-muted-foreground", className)}>{product.variants[0].label}</p>;
   return (
-    <div role="group" aria-label={t(`اندازهٔ ${product.name}`, `Size of ${product.name}`)} className={cn("flex flex-wrap justify-center gap-x-1", className)}>
-      {product.variants.map((v) => {
-        const on = v.id === value;
-        const gone = v.stock <= 0;
-        return (
-          <button
-            key={v.id}
-            type="button"
-            aria-pressed={on}
-            disabled={gone}
-            aria-label={gone ? t(`${v.label}، تمام شده`, `${v.label}, sold out`) : undefined}
-            onClick={() => onChange(v.id)}
-            className={cn(
-              "rounded-full px-2.5 py-1.5 text-[0.9375rem] leading-tight whitespace-nowrap transition-colors duration-300",
-              on ? "bg-[color-mix(in_srgb,var(--foreground)_10%,transparent)] font-medium" : "text-muted-foreground hover:text-foreground",
-              gone && "line-through opacity-60",
-            )}
-          >
-            {v.label}
-          </button>
-        );
-      })}
+    <div role="group" aria-label={t(`اندازهٔ ${product.name}`, `Size of ${product.name}`)} className={cn("flex flex-wrap gap-1.5", className)}>
+      {product.variants.map((v) => (
+        <button
+          key={v.id}
+          type="button"
+          aria-pressed={v.id === value}
+          disabled={v.stock <= 0}
+          aria-label={v.stock <= 0 ? t(`${v.label}، تمام شده`, `${v.label}, sold out`) : undefined}
+          onClick={() => onChange(v.id)}
+          className="choice h-9 rounded-[10px] px-2.5 text-[0.8125rem] whitespace-nowrap"
+        >
+          {v.label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -103,7 +95,7 @@ export function Purchase({
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-end justify-between gap-x-4">
-        <p className="heading text-[2.25rem] leading-tight">
+        <p className="heading text-[2rem] leading-tight">
           <LivePrice toman={variant.price * qty} />
         </p>
         {per && <p className="pb-0.5 text-[0.9375rem] whitespace-nowrap text-muted-foreground tabular-nums">{per}</p>}

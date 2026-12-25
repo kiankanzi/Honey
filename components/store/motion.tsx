@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { motion, MotionConfig } from "motion/react";
 
 /** The site's one curve, shared with --ease-settle in globals.css. */
-export const settle = [0.2, 0.7, 0.2, 1] as const;
+export const settle = [0.16, 1, 0.3, 1] as const;
 
 const query = "(prefers-reduced-motion: reduce)";
 const watch = (changed: () => void) => {

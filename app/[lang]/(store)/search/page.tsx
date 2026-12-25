@@ -15,11 +15,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SearchPage(props: PageProps<"/[lang]/search">) {
   const t = two(await pageLang());
   return (
-    <div className="shell pt-10 pb-16 md:pt-16 md:pb-28">
-      <h1 className="text-d1">{t("دنبال چه می‌گردید؟", "What are you after?")}</h1>
+    <div className="shell pt-10 pb-16 md:pt-16 md:pb-20">
+      <h1 className="rise underlined text-d1">{t("دنبال چه می‌گردید؟", "What are you after?")}</h1>
       <Suspense
         fallback={
-          <div role="status" aria-label={t("در حال جست‌وجو", "Searching")} className="mt-32">
+          <div role="status" aria-label={t("در حال جست‌وجو", "Searching")} className="mt-24">
             <CardSkeletons count={3} />
           </div>
         }
