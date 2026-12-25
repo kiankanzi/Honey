@@ -1,5 +1,6 @@
 import { Link } from "./lang";
 import type { ReactNode } from "react";
+import { paragraphs } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /**
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
  * so nothing typed in the editor can run on the page.
  */
 export function Prose({ text, className }: { text: string; className?: string }) {
-  const blocks = text.replace(/\r/g, "").trim().split(/\n{2,}/);
+  const blocks = paragraphs(text);
   return <div className={cn("prose-page", className)}>{blocks.map((b, i) => block(b, i))}</div>;
 }
 

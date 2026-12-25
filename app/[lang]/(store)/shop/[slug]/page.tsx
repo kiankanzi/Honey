@@ -21,7 +21,7 @@ import { toCard } from "@/lib/card";
 import { getReviewStatus } from "@/lib/data/account";
 import { getCatalog, getProduct, getRelated, getReviews, getSettings } from "@/lib/data/catalog";
 import { getRecipes, recipeCard } from "@/lib/data/editorial";
-import { longDate, money } from "@/lib/format";
+import { longDate, money, paragraphs } from "@/lib/format";
 import { cutoutFor, harvestOf, roomFor, roomProps } from "@/lib/honey";
 import { localPath, two, type Lang } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
@@ -47,7 +47,7 @@ export default async function ProductPage({ params }: PageProps<"/[lang]/shop/[s
   const product = await getProduct(lang, (await params).slug);
   if (!product) notFound();
   const [catalog, related, reviews, settings, recipes] = await Promise.all([getCatalog(lang), getRelated(lang, product), getReviews(product.id), getSettings(), getRecipes(lang)]);
-  const [lead, ...rest] = product.description.split("\n\n");
+  const [lead, ...rest] = paragraphs(product.description);
   const isFood = product.category.slug !== "bee-products";
   const card = toCard(product);
 

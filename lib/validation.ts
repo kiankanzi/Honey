@@ -84,6 +84,8 @@ export type FormState = {
   errors?: Record<string, string>;
   /** What was typed, so a rejected form keeps its values. */
   values?: Record<string, string>;
+  /** All went well, and this is the page to go on to. See lib/go-on.ts. */
+  go?: string;
   /** Changes on every submit, so the same message can be announced twice. */
   at?: number;
 };
@@ -97,7 +99,8 @@ export function fieldErrors(error: z.ZodError) {
 export function formValues(data: FormData, omit: string[] = []) {
   const out: Record<string, string> = {};
   for (const [k, v] of data.entries())
-    if (typeof v === "string" && !k.startsWith("$") && !omit.includes(k)) out[k] = v;
+    // Browsers send line breaks as \r\n, whatever was in the field.
+    if (typeof v === "string" && !k.startsWith("$") && !omit.includes(k)) out[k] = v.replace(/\r\n/g, "\n");
   return out;
 }
 

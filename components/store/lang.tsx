@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext } from "react";
 import { Direction } from "radix-ui";
 import { barePath, dirOf, localPath, other, two, type Lang } from "@/lib/i18n";
@@ -34,25 +34,27 @@ export function Say({ children }: { children: string | undefined }) {
   return <>{say(useLang(), children)}</>;
 }
 
-/**
- * The same page in the other language. A plain link, because the two languages have their own <html>
- * and changing it means loading the page anew.
- */
-export function LangSwitch({ className }: { className?: string }) {
+/** The same page in the other language, kept at the same place. */
+export function LangSwitch({ className, onClick }: { className?: string; onClick?: () => void }) {
   const to = other(useLang());
   const href = localPath(to, usePath());
+  const router = useRouter();
   return (
-    <a
+    <NextLink
       href={href}
+      scroll={false}
       hrefLang={to}
       lang={to}
       className={className}
+      onClick={onClick}
       // Filters and searches live in the address, and they should survive the change.
-      onClick={(e) => {
-        if (window.location.search) e.currentTarget.href = href + window.location.search;
+      onNavigate={(e) => {
+        if (!window.location.search) return;
+        e.preventDefault();
+        router.push(href + window.location.search, { scroll: false });
       }}
     >
       {to === "fa" ? "فارسی" : "English"}
-    </a>
+    </NextLink>
   );
 }

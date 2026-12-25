@@ -3,8 +3,9 @@
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { currentUser, endAllSessions, endSession, safeNext, startSession } from "@/lib/auth";
+import { currentUser, endAllSessions, endSession, landing, safeNext, startSession } from "@/lib/auth";
 import { db, isReadOnly, READ_ONLY_MESSAGE, users } from "@/lib/db";
+import { goOn } from "@/lib/go-on";
 import { localPath } from "@/lib/i18n";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { clientIp, withinLimit } from "@/lib/rate-limit";
@@ -43,7 +44,7 @@ export async function register(_: FormState, data: FormData): Promise<FormState>
     return { at, values, errors: { email: "email.taken" }, message: CHECK };
 
   await startSession(user.id);
-  redirect(safeNext(data.get("next"), localPath(formLang(data), "/account")));
+  return goOn({ at, values }, safeNext(data.get("next"), landing(formLang(data), "customer")));
 }
 
 export async function signIn(_: FormState, data: FormData): Promise<FormState> {
@@ -66,7 +67,7 @@ export async function signIn(_: FormState, data: FormData): Promise<FormState> {
     return { at, values, message: "no-match" };
 
   await startSession(user.id);
-  redirect(safeNext(data.get("next"), localPath(formLang(data), user.role === "admin" ? "/admin" : "/account")));
+  return goOn({ at, values }, safeNext(data.get("next"), landing(formLang(data), user.role)));
 }
 
 export async function signOut(data: FormData) {

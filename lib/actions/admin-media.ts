@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAdmin } from "@/lib/auth";
+import { currentUser, requireAdmin } from "@/lib/auth";
 import { db, isReadOnly, media, READ_ONLY_MESSAGE } from "@/lib/db";
 import { formLang } from "@/lib/validation";
 
@@ -16,6 +16,7 @@ function sniff(b: Buffer) {
 
 /** `error` is a key from lib/messages.ts. */
 export async function uploadImage(data: FormData): Promise<{ src: string } | { error: string }> {
+  if (!(await currentUser())) return { error: "expired" };
   await requireAdmin(formLang(data));
   if (isReadOnly()) return { error: READ_ONLY_MESSAGE };
   const file = data.get("file");

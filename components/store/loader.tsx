@@ -58,6 +58,8 @@ export function Loader() {
     const el = box.current;
     if (!el || !("loading" in root.dataset)) return;
     let over = false;
+    // Changing the language puts another loading screen in this one's place.
+    let gone = false;
     let undo = () => {};
 
     const show = (part: number) => {
@@ -72,6 +74,7 @@ export function Loader() {
       show(1);
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!still) await wait(120);
+      if (gone) return;
       el.dataset.leaving = "";
       delete root.dataset.loading;
       undo();
@@ -97,6 +100,7 @@ export function Loader() {
       // Pictures wait to be scrolled to by themselves. Here they're all asked for, except the ones this screen never shows.
       const { parts, pictures } = await unfold();
       undo = () => parts.forEach((part) => part.style.removeProperty("content-visibility"));
+      if (gone) return undo();
       const jobs = [
         code,
         document.fonts.ready,
@@ -112,7 +116,12 @@ export function Loader() {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
     else start();
     const late = setTimeout(leave, Math.max(0, LONGEST - performance.now()));
-    return () => clearTimeout(late);
+    return () => {
+      over = gone = true;
+      clearTimeout(late);
+      undo();
+      delete el.dataset.leaving;
+    };
   }, [lang]);
 
   return (

@@ -2,11 +2,10 @@
 
 import { and, eq, gte, ne, notInArray, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { sizeOf } from "@/lib/admin/fields";
 import { articleSchema, categorySchema, productSchema, recipeSchema } from "@/lib/admin/schemas";
-import { requireAdmin } from "@/lib/auth";
+import { currentUser, requireAdmin } from "@/lib/auth";
 import {
   articles,
   categories,
@@ -28,6 +27,7 @@ import {
 } from "@/lib/db";
 import { changed } from "@/lib/data/changed";
 import { slugify } from "@/lib/format";
+import { goOn } from "@/lib/go-on";
 import { latinDigits, localPath, type Lang } from "@/lib/i18n";
 import { settingsSchema, type Settings } from "@/lib/settings";
 import { fieldErrors, formLang, formValues, type FormState } from "@/lib/validation";
@@ -40,6 +40,8 @@ const failed = (message: string, detail?: string): Result => ({ ok: false, messa
 
 /** Every action starts here. Being able to see the page is never enough. */
 async function open(lang: Lang): Promise<Result | null> {
+  // Staying on the page keeps what was typed.
+  if (!(await currentUser())) return failed("expired");
   await requireAdmin(lang === "en" ? "en" : "fa");
   return isReadOnly() ? failed(READ_ONLY_MESSAGE) : null;
 }
@@ -104,7 +106,7 @@ export async function saveProduct(id: string | null, _: FormState, data: FormDat
     throw error;
   }
   changed("catalog");
-  redirect(localPath(lang, `/admin/products?saved=${Date.now()}`));
+  return goOn({ at, values }, localPath(lang, `/admin/products?saved=${at}`));
 }
 
 export async function deleteProduct(lang: Lang, id: string): Promise<Result> {
@@ -243,7 +245,7 @@ export async function saveArticle(id: string | null, _: FormState, data: FormDat
     throw error;
   }
   changed("articles");
-  redirect(localPath(lang, `/admin/articles?saved=${Date.now()}`));
+  return goOn({ at, values }, localPath(lang, `/admin/articles?saved=${at}`));
 }
 
 export async function deleteArticle(lang: Lang, id: string): Promise<Result> {
@@ -276,7 +278,7 @@ export async function saveRecipe(id: string | null, _: FormState, data: FormData
     throw error;
   }
   changed("recipes");
-  redirect(localPath(lang, `/admin/recipes?saved=${Date.now()}`));
+  return goOn({ at, values }, localPath(lang, `/admin/recipes?saved=${at}`));
 }
 
 export async function deleteRecipe(lang: Lang, id: string): Promise<Result> {

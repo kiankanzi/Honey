@@ -91,7 +91,7 @@ Pages are cached and refresh when something is saved in the admin area or an ord
 
 ## Two languages
 
-- Every page lives under `app/[lang]`. `next.config.ts` serves Persian at addresses without a language and sends `/fa/…` to them.
+- Every page lives under `app/[lang]`. `next.config.ts` serves Persian at addresses without a language and sends `/fa/…` to them. The rule has to stay in both `beforeFiles` and `afterFiles`: on Vercel, clicks need the first and forms need the second. `next start` is happy with just one of them, so a local test won't show the mistake.
 - Text sits next to its translation: `t("سبد", "Cart")`. Links go through `Link` in `components/store/lang.tsx`, which keeps people in their language.
 - Products, recipes and articles have Persian fields and optional English ones in the admin area. If English is missing, the English page shows the Persian text.
 - Layout uses logical directions only (`ms-4`, `start-0`), so one set of styles serves both. Icons that point somewhere get the `flip` class.

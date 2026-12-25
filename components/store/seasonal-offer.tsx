@@ -1,4 +1,5 @@
 import { toCard } from "@/lib/card";
+import { paragraphs } from "@/lib/format";
 import { cutoutFor, roomFor, roomProps } from "@/lib/honey";
 import { two } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
@@ -32,7 +33,7 @@ export async function SeasonalOffer({ product, catalog, className }: { product: 
         <h2 id="season" data-reveal className="underlined text-d2">
           {product.name}
         </h2>
-        <p className="mt-4 text-[1.0625rem] text-pretty text-muted-foreground">{product.description.split("\n\n")[0]}</p>
+        <p className="mt-4 text-[1.0625rem] text-pretty text-muted-foreground">{paragraphs(product.description)[0]}</p>
         {jars.length > 0 && (
           <ul className="mt-6 grid grid-cols-3 gap-2.5">
             {jars.slice(0, 3).map((p) => (

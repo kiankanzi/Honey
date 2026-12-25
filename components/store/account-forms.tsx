@@ -24,7 +24,7 @@ export function SignInForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
       <TextField name="email" label={t("ایمیل", "Email")} type="email" latin autoComplete="username" state={state} />
       <TextField name="password" label={t("رمز", "Password")} type="password" latin autoComplete="current-password" state={state} />
-      <Submit pending={pending} busy={t("در حال ورود", "Signing in")} className="mt-1">
+      <Submit pending={pending || !!state.go} busy={t("در حال ورود", "Signing in")} className="mt-1">
         {t("ورود", "Sign in")}
       </Submit>
       <div className="mt-2 grid gap-2 text-muted-foreground">
@@ -57,7 +57,7 @@ export function RegisterForm({ next }: { next: string }) {
       <TextField name="name" label={t("نام و نام خانوادگی", "Name")} autoComplete="name" state={state} />
       <TextField name="email" label={t("ایمیل", "Email")} type="email" latin autoComplete="username" state={state} />
       <TextField name="password" label={t("رمز", "Password")} type="password" latin autoComplete="new-password" hint={t("دست‌کم ۱۰ نویسه. سه چهار کلمهٔ پشت سر هم خوب است.", "At least 10 characters. Three or four words work well.")} state={state} />
-      <Submit pending={pending} busy={t("در حال ساختن", "Creating account")} className="mt-1">
+      <Submit pending={pending || !!state.go} busy={t("در حال ساختن", "Creating account")} className="mt-1">
         {t("ساختن حساب", "Create account")}
       </Submit>
       <div className="mt-2 grid gap-2 text-muted-foreground">

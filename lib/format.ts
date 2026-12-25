@@ -28,6 +28,11 @@ export function minutes(lang: Lang, total: number) {
   return [h && `${h} hr`, m && `${m} min`].filter(Boolean).join(" ") || "0 min";
 }
 
+/* ---------- text ---------- */
+
+/** What was typed with empty lines between, as separate paragraphs. */
+export const paragraphs = (text: string) => text.replace(/\r/g, "").trim().split(/\n{2,}/);
+
 /* ---------- counts ---------- */
 
 /** Persian nouns stay singular after a number: ۳ محصول. */

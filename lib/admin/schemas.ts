@@ -25,7 +25,7 @@ const whole = (max: number) =>
     .refine((v) => /^\d{1,9}$/.test(v) && Number(v) <= max, `admin.whole|${max}`)
     .transform(Number);
 
-export const imagePath = z.string().regex(/^\/(images|media)\/[\w.-]+$/, "admin.image.path");
+export const imagePath = z.string().regex(/^\/(images|media)\/(?:[\w-]+\/)?[\w.-]+$/, "admin.image.path");
 
 /** Parses a hidden field that holds JSON. */
 const json = <T extends z.ZodType>(schema: T) =>

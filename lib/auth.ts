@@ -55,6 +55,9 @@ export async function requireAdmin(lang: Lang = "fa") {
   return user;
 }
 
+/** Where someone lands after signing in, if they weren't on their way somewhere. */
+export const landing = (lang: Lang, role: SessionUser["role"]) => localPath(lang, role === "admin" ? "/admin" : "/account");
+
 export async function startSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + DAYS * 86_400_000);

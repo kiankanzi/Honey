@@ -16,12 +16,19 @@ const nextConfig: NextConfig = {
   experimental: {
     // The styles arrive with the page, so the first paint waits for one answer instead of two.
     inlineCss: true,
+    // Next would guess what's behind an address it hasn't seen, and it takes the first word for the
+    // language: from an English page, /cart looked like the home page in a language called "cart".
+    optimisticRouting: false,
     // Admin image uploads are capped at 4 MB in lib/actions/admin-media.ts.
     serverActions: { bodySizeLimit: "5mb" },
   },
   async rewrites() {
     // Persian lives at the plain addresses: /shop is app/[lang]/shop with "fa" in it.
-    return [{ source: "/:path((?!(?:fa|en|_next|experience|images|media)(?:/|$)|.*\\.).*)", destination: "/fa/:path" }];
+    const persian = { source: "/:path((?!(?:fa|en|_next|experience|images|media)(?:/|$)|.*\\.).*)", destination: "/fa/:path" };
+    // Both places are for Vercel. A click asks for the page's data, and from the files step on that is
+    // /shop.rsc, which this rule takes for a file: the link then opened the wrong page. Forms and the
+    // cart (server actions) skip the first step there, so they need the second.
+    return { beforeFiles: [persian], afterFiles: [persian] };
   },
   async redirects() {
     return [

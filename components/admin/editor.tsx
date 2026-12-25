@@ -55,7 +55,7 @@ function Frame({
         <div className="grid grid-cols-1 gap-6">{side}</div>
       </div>
       <div className="sticky bottom-0 z-10 -mx-5 flex gap-2.5 border-t bg-background px-5 py-4 lg:-mx-10 lg:px-10">
-        <Submit pending={pending} busy={t("در حال ذخیره", "Saving")} size="default">
+        <Submit pending={pending || !!state.go} busy={t("در حال ذخیره", "Saving")} size="default">
           {save}
         </Submit>
         <Button asChild variant="outline">

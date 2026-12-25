@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useId, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -72,11 +73,15 @@ export function TextField({
   );
 }
 
-/** Says what went wrong and moves focus to the first field that needs attention. */
+/** Says what went wrong and moves focus to the first field that needs attention, or leads on when all is well. */
 export function FormNote({ state }: { state: FormState }) {
   const ref = useRef<HTMLParagraphElement>(null);
+  const router = useRouter();
   useEffect(() => {
-    if (!state.at || state.ok) return;
+    if (state.go) router.replace(state.go);
+  }, [state, router]);
+  useEffect(() => {
+    if (!state.at || state.ok || state.go) return;
     const first = ref.current?.closest("form")?.querySelector<HTMLElement>('[aria-invalid="true"]');
     (first ?? ref.current)?.focus();
   }, [state]);

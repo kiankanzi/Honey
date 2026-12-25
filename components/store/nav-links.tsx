@@ -34,6 +34,7 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLUListElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const wanted = useRef(false);
   const id = useId();
   const lang = useLang();
   const t = useTwo();
@@ -55,6 +56,8 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
 
   // A short wait either way, so brushing past the word doesn't open or lose the panel.
   const later = (next: boolean) => {
+    if (wanted.current === next) return;
+    wanted.current = next;
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setOpen(next), next ? 120 : 220);
   };
@@ -77,7 +80,8 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
           <li
             key={href}
             className="relative"
-            onPointerEnter={(e) => {
+            // Moving, not entering: changing the language can put this word under a pointer that lies still.
+            onPointerMove={(e) => {
               if (e.pointerType !== "mouse") return;
               setOver(href);
               later(shop);
@@ -127,7 +131,7 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.18 } }}
             transition={{ duration: 0.45, ease: settle }}
-            onPointerEnter={() => clearTimeout(timer.current)}
+            onPointerEnter={(e) => e.pointerType === "mouse" && later(true)}
             onPointerLeave={(e) => e.pointerType === "mouse" && later(false)}
             className="absolute inset-x-0 top-full pt-2"
           >

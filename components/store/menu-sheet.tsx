@@ -70,7 +70,7 @@ export default function MenuSheet({ open, onOpenChange, back }: { open: boolean;
               </li>
             ))}
             <li>
-              <LangSwitch className="block py-1.5" />
+              <LangSwitch onClick={close} className="block py-1.5" />
             </li>
           </ul>
           <div className="mt-3 grid grid-cols-2 gap-2">
