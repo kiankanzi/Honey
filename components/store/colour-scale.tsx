@@ -19,7 +19,7 @@ export function ColourScale({ products, className }: { products: ProductView[]; 
   const honeys = placed.reverse();
   return (
     <div className={className}>
-      <div aria-hidden className="h-4 rounded-[2px] md:h-6" style={{ background: scaleGradient }} />
+      <div aria-hidden className="h-4 rounded-full md:h-6" style={{ background: scaleGradient }} />
       <ul className="relative max-md:mt-2 md:h-34">
         {honeys.map(({ p, at, flip, row }) => (
           <li

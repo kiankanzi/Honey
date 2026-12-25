@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function ShopPage(props: PageProps<"/shop">) {
   return (
     <>
-      <PageHeader title="The shop">
+      <PageHeader title="The shop" className="pb-4! md:pt-10">
         <p>Every honey we carry, along with the comb, pollen and propolis that come from the same hives.</p>
       </PageHeader>
       <Suspense fallback={<ShopSkeleton />}>

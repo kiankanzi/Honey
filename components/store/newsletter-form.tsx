@@ -27,9 +27,9 @@ export function NewsletterForm({ id, className }: { id: string; className?: stri
           defaultValue={state.values?.email}
           aria-invalid={!!state.errors?.email || undefined}
           aria-describedby={state.message ? `${id}-note` : undefined}
-          className="bg-transparent"
+          className="h-13 [footer_&]:h-11 [footer_&]:bg-transparent"
         />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" disabled={pending} className="h-13 [footer_&]:h-11">
           {pending ? "Signing up" : "Sign up"}
         </Button>
       </div>

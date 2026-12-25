@@ -9,7 +9,7 @@ export function AuthFrame({ title, intro, children }: { title: string; intro: st
         <p className="mt-3 mb-8 text-lg text-muted-foreground">{intro}</p>
         {children}
       </div>
-      <div className="relative hidden aspect-4/5 max-h-[44rem] overflow-hidden rounded-sm bg-ivory lg:block">
+      <div className="jar-shape relative hidden min-h-[38rem] self-stretch overflow-hidden bg-ivory lg:block">
         <Photo src="/images/dipper.webp" alt="" sizes="(min-width: 1024px) 40rem, 1px" />
       </div>
     </div>

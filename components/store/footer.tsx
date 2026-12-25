@@ -20,7 +20,7 @@ export async function Footer() {
   ].filter((s) => s.href);
 
   return (
-    <footer className="on-forest">
+    <footer className="on-forest pb-(--dock-h)">
       <div className="shell grid gap-12 pt-14 pb-10 md:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
         <p data-footer-line className="hidden max-w-[14ch] font-heading text-d2">
           Raw honey, kept separate
@@ -32,9 +32,9 @@ export async function Footer() {
           </p>
           <NewsletterForm id="footer-news" className="mt-6" />
         </div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 max-sm:grid-rows-[auto_1fr] sm:grid-cols-3">
           {footerNav.map((group) => (
-            <div key={group.title}>
+            <div key={group.title} className="max-sm:first:row-span-2">
               <h2 className="font-sans text-[0.9375rem] font-medium">{group.title}</h2>
               <ul className="mt-3">
                 {group.links.map((l) => (

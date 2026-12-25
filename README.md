@@ -60,7 +60,7 @@ To connect a provider such as Stripe:
 1. After the order is saved, create a payment session for `order.totalCents` and send the customer to it.
 2. Add a webhook route that verifies the provider's signature, then sets that order's status to `paid`. Don't trust the browser's return trip for this.
 3. Cancel orders that are never paid, so their stock goes back on sale.
-4. Change the "Payment" step in `components/store/checkout-form.tsx` and the wording in `components/store/order-detail.tsx`.
+4. Change the "Review" step in `components/store/checkout-form.tsx` and the wording in `components/store/order-detail.tsx`.
 
 ## Where things are
 
@@ -73,16 +73,26 @@ components/store   Shop components
 components/admin   Admin components
 components/ui      shadcn/ui, adjusted to the brand
 components/experience  The four-scene page: markup, styles and the animation (`story.ts`)
-components/Counter.tsx  Rolling price digits, from React Bits
+components/reactbits  Five interactive parts from React Bits, with a note in each on what was changed
 lib/actions        Everything that writes data (server actions)
 lib/data           Everything the shop reads, cached
 lib/admin          What the admin area reads, uncached, and its form rules
 lib/db             Schema, connection and sample content
-lib/honey.ts       The Pfund colour scale used for swatches and filters
+lib/honey.ts       The Pfund colour scale, and the light, jar and harvest time that go with each honey
+lib/finder.ts      How the honey finder ranks an answer
 public/images      Photographs
 ```
 
 Pages are cached and refresh when something is saved in the admin area or an order is placed (`lib/data/changed.ts`). If a customer opens a page at the moment of a save, it can show the old details for about three seconds. Checkout always uses the database. If you change the database some other way, the shop can take up to an hour to notice.
+
+## How the interface works
+
+- **One colour scale.** Each honey has a Pfund reading. It decides the jar's place on the home slider, the light it stands in, its colour band in the shop and its place on the story page. Set it on the product in the admin area and the rest follows.
+- **A jar on a clear background** is what lets a honey appear in the slider, the finder, the gift builder and on recipe cards. They're in `public/images/cutout-*.webp` and listed in `lib/honey.ts`. A product without one uses its photograph, and doesn't appear in those four places.
+- **Everything reads the database.** The finder, the gift builder, the year at the hives and the recipe links are built from products and recipes, so changes in the admin area show up there too.
+- **Motion** answers something the visitor did. It uses [Motion](https://motion.dev) and the browser's view transitions, and it's cut to a minimum for people who ask their device for less motion.
+
+The [React Bits](https://reactbits.dev) parts are under the MIT licence with the Commons Clause: fine to use in this shop, not to sell as a component library.
 
 ## Images
 

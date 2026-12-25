@@ -55,3 +55,15 @@ export const orderStatusLabel: Record<string, string> = {
   delivered: "Delivered",
   cancelled: "Cancelled",
 };
+
+/** The weight a size label describes: "500 g", "1 kg", "3 × 250 g". Null for anything else. */
+export function gramsIn(label: string) {
+  const m = /^(?:(\d+)\s*×\s*)?(\d+(?:\.\d+)?)\s*(kg|g)$/i.exec(label.trim());
+  return m ? Number(m[1] ?? 1) * Number(m[2]) * (m[3].toLowerCase() === "kg" ? 1000 : 1) : null;
+}
+
+/** "$4.80 per 100 g", so sizes can be compared. */
+export function perHundred(cents: number, label: string) {
+  const grams = gramsIn(label);
+  return grams ? `${moneyExact((cents / grams) * 100)} per 100 g` : null;
+}

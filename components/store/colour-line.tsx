@@ -28,10 +28,10 @@ export function ColourLine({ mm, className }: { mm: number; className?: string }
       <div className="relative pt-3">
         <span
           aria-hidden
-          className="absolute top-0 size-0 -translate-x-1/2 border-x-[5px] border-t-[7px] border-x-transparent border-t-charcoal"
+          className="absolute top-0 size-0 -translate-x-1/2 border-x-[5px] border-t-[7px] border-x-transparent border-t-foreground"
           style={{ left: `${scalePosition(mm)}%` }}
         />
-        <div className="h-3 rounded-[2px]" style={{ background: scaleGradient }} />
+        <div className="h-3 rounded-full" style={{ background: scaleGradient }} />
       </div>
       <figcaption aria-hidden className="mt-2 flex justify-between text-sm text-muted-foreground">
         <span>Light</span>

@@ -1,7 +1,12 @@
 import { money } from "./format";
 import type { Settings } from "./settings";
 
-export type Faq = { q: string; a: string };
+export type Faq = {
+  q: string;
+  a: string;
+  /** Other words people search for. Not shown. */
+  also?: string;
+};
 
 /** Answers use the Markdown subset from components/store/prose.tsx. */
 export const faq = (s: Settings): { title: string; items: Faq[] }[] => [
@@ -49,6 +54,7 @@ export const faq = (s: Settings): { title: string; items: Faq[] }[] => [
       {
         q: "My honey has gone solid. Is it still good?",
         a: "Yes. Raw honey sets with time, and some kinds do it within weeks. Stand the closed jar in warm water, no hotter than your hand can bear, until it loosens. [More on why honey sets](/journal/why-honey-sets).",
+        also: "crystals crystallised hard sugary thick microwave melt",
       },
       {
         q: "How should I store it?",

@@ -24,7 +24,7 @@ async function Form({ searchParams }: Pick<PageProps<"/register">, "searchParams
   if (user) redirect(next || "/account");
   return (
     <>
-      {isReadOnly() && <p className="mb-5 rounded-md border border-gold-ink/40 bg-gold/10 px-4 py-3">{READ_ONLY_MESSAGE}</p>}
+      {isReadOnly() && <p className="mb-5 rounded-lg bg-gold/20 px-4 py-3">{READ_ONLY_MESSAGE}</p>}
       <RegisterForm next={next} />
     </>
   );

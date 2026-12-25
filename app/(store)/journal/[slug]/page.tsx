@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Crumbs } from "@/components/store/page-header";
 import { Photo } from "@/components/store/photo";
 import { Prose } from "@/components/store/prose";
+import { ReadingLine } from "@/components/store/reading-line";
 import { ArticleSkeleton } from "@/components/store/skeletons";
 import { ArticleRow } from "@/components/store/story-cards";
 import { getArticles } from "@/lib/data/editorial";
@@ -68,6 +69,7 @@ async function Article({ params }: Pick<PageProps<"/journal/[slug]">, "params">)
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <ReadingLine>
       <article className="pt-5 pb-16 md:pt-7 md:pb-24">
         <header className="shell">
           <Crumbs trail={[{ href: "/journal", label: "Journal" }]} current={article.title} />
@@ -80,7 +82,7 @@ async function Article({ params }: Pick<PageProps<"/journal/[slug]">, "params">)
           </div>
         </header>
         <div className="shell mt-8 md:mt-12">
-          <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-ivory md:aspect-2/1">
+          <div className="relative aspect-4/3 overflow-hidden rounded-2xl bg-ivory md:aspect-2/1">
             <Photo src={article.cover.src} alt={article.cover.alt} loading="eager" fetchPriority="high" quality={85} sizes="(min-width: 1440px) 82rem, 100vw" />
           </div>
         </div>
@@ -91,13 +93,14 @@ async function Article({ params }: Pick<PageProps<"/journal/[slug]">, "params">)
           </div>
         </div>
       </article>
+      </ReadingLine>
       <section aria-labelledby="more" className="shell pb-20 md:pb-28">
         <h2 id="more" className="mb-4 text-d3">
           Read next
         </h2>
-        <div className="divide-y border-y">
+        <div className="grid gap-x-12 max-lg:divide-y max-lg:border-y lg:grid-cols-3 lg:border-t">
           {related.map((a) => (
-            <ArticleRow key={a.id} article={a} />
+            <ArticleRow key={a.id} article={a} compact />
           ))}
         </div>
       </section>

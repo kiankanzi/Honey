@@ -22,6 +22,19 @@ export const sorts = [
 
 export type Params = { get(name: string): string | null };
 
+/** The filters that can be taken away one at a time. */
+export const filterKeys = ["category", "colour", "price", "stock", "q"] as const;
+export type FilterKey = (typeof filterKeys)[number];
+
+/** For a search with no results: how many products each filter is hiding on its own. */
+export function without(products: CardProduct[], params: Params) {
+  return filterKeys
+    .filter((k) => params.get(k))
+    .map((key) => ({ key, count: applyFilters(products, { get: (n) => (n === key ? null : params.get(n)) }).length }))
+    .filter((x) => x.count > 0)
+    .sort((a, b) => b.count - a.count);
+}
+
 export function matchesText(p: CardProduct, q: string) {
   const hay = `${p.name} ${p.summary} ${p.category.name} ${p.tasting ?? ""}`.toLowerCase();
   return q

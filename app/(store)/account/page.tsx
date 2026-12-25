@@ -27,9 +27,9 @@ export default function AccountPage() {
     <Suspense
       fallback={
         <div role="status" aria-label="Loading your account" className="shell grid gap-6 py-16">
-          <Skeleton className="h-14 max-w-sm rounded-sm" />
-          <Skeleton className="h-28 rounded-sm" />
-          <Skeleton className="h-28 rounded-sm" />
+          <Skeleton className="h-14 max-w-sm rounded-lg" />
+          <Skeleton className="h-28 rounded-xl" />
+          <Skeleton className="h-28 rounded-xl" />
         </div>
       }
     >
@@ -58,12 +58,12 @@ async function Account() {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-x-16 md:mt-14 lg:grid-cols-[12rem_minmax(0,1fr)]">
-        <nav aria-label="Account" className="max-lg:hidden">
-          <ul className="sticky top-28">
+      <div className="mt-6 grid gap-x-16 md:mt-14 lg:grid-cols-[12rem_minmax(0,1fr)]">
+        <nav aria-label="Account" className="max-lg:no-scrollbar max-lg:sticky max-lg:top-(--header-h) max-lg:z-20 max-lg:-mx-5 max-lg:mb-8 max-lg:overflow-x-auto max-lg:bg-background max-lg:px-5 max-lg:py-2.5 md:max-lg:-mx-8 md:max-lg:px-8">
+          <ul className="flex gap-2 lg:sticky lg:top-28 lg:grid lg:gap-1">
             {sections.map((s) => (
-              <li key={s.id}>
-                <a href={`#${s.id}`} className="block py-1.5 text-muted-foreground transition-colors hover:text-foreground">
+              <li key={s.id} className="shrink-0">
+                <a href={`#${s.id}`} className="flex min-h-11 items-center rounded-full bg-ivory px-4 transition-colors hover:bg-accent lg:-ms-4 lg:bg-transparent lg:hover:bg-ivory">
                   {s.label}
                 </a>
               </li>
@@ -78,7 +78,7 @@ async function Account() {
                   <li key={o.id} className="relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 gap-y-3 py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
                     <div className="flex gap-2 max-sm:col-span-2">
                       {o.items.slice(0, 3).map((i) => (
-                        <span key={i.id} className="relative aspect-4/5 w-14 overflow-hidden rounded-sm bg-ivory">
+                        <span key={i.id} className="relative aspect-4/5 w-14 overflow-hidden rounded-[8px_8px_16px_16px] bg-ivory">
                           <Photo src={i.image} alt="" sizes="56px" />
                         </span>
                       ))}
@@ -133,7 +133,7 @@ async function Account() {
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28 pb-14 md:pb-20">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-36 pb-14 lg:scroll-mt-28 md:pb-20">
       <h2 id={`${id}-title`} className="mb-5 text-d3">
         {title}
       </h2>

@@ -112,21 +112,29 @@ export const cart = {
 export const subtotalOf = (items: CartLine[]) =>
   items.reduce((sum, l) => sum + l.priceCents * l.qty, 0);
 
-/* The basket panel can be opened from anywhere, so its state lives here too. */
-let open = false;
-const openListeners = new Set<() => void>();
-export const cartPanel = {
-  set(value: boolean) {
-    open = value;
-    openListeners.forEach((l) => l());
-  },
-  use: () =>
-    useSyncExternalStore(
-      (l) => {
-        openListeners.add(l);
-        return () => openListeners.delete(l);
-      },
-      () => open,
-      () => false,
-    ),
-};
+/** A value outside React that any component can set and read. */
+function shared<T>(first: T) {
+  let value = first;
+  const watching = new Set<() => void>();
+  return {
+    set(next: T) {
+      value = next;
+      watching.forEach((l) => l());
+    },
+    use: () =>
+      useSyncExternalStore(
+        (l) => {
+          watching.add(l);
+          return () => watching.delete(l);
+        },
+        () => value,
+        () => first,
+      ),
+  };
+}
+
+/** Whether the cart panel is open. It can be opened from anywhere. */
+export const cartPanel = shared(false);
+
+/** The last thing added, for the short confirmation under the cart button. */
+export const lastAdded = shared<{ line: Omit<CartLine, "stock">; at: number } | null>(null);

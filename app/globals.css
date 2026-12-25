@@ -39,13 +39,13 @@
   --font-sans: var(--font-hanken), "Vazirmatn", system-ui, sans-serif;
   --font-heading: var(--font-goudy), "Vazirmatn", Georgia, serif;
 
-  --radius-sm: 3px;
-  --radius-md: 5px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
-  --radius-2xl: 10px;
-  --radius-3xl: 12px;
-  --radius-4xl: 14px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+  --radius-4xl: 32px;
 
   --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
 
@@ -81,7 +81,7 @@
   --border: rgb(37 40 32 / 0.14);
   --input: rgb(37 40 32 / 0.32);
   --ring: #263d30;
-  --radius: 6px;
+  --radius: 12px;
 }
 
 /* Anything placed on forest green flips its neutrals. */
@@ -112,6 +112,16 @@
     @apply font-sans;
     scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
+  }
+  /* The clear button of search fields, drawn in the text colour instead of the browser's blue. */
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-inline-start: 0.5rem;
+    cursor: pointer;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E") center / contain no-repeat;
   }
   body {
     @apply bg-background text-foreground antialiased;
@@ -148,6 +158,66 @@
   @media (width >= 80rem) {
     padding-inline: 3rem;
   }
+}
+
+/* The outline of the jar: square shoulders, round base. Everything we sell sits in one of these. */
+@utility jar-shape {
+  border-radius: 14px 14px 36px 36px;
+  @media (width >= 64rem) {
+    border-radius: 16px 16px 48px 48px;
+  }
+}
+
+/*
+ * A space lit by one honey. The colours come from roomFor() in lib/honey.ts, and data-tone says
+ * whether text on them is charcoal or cream.
+ */
+@property --wall {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f7f4ec;
+}
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fbf9f4;
+}
+@utility room {
+  --background: var(--wall);
+  --foreground: #252820;
+  --muted-foreground: #473f25;
+  --primary: #263d30;
+  --primary-foreground: #f7f4ec;
+  --muted: rgb(37 40 32 / 0.08);
+  --accent: rgb(37 40 32 / 0.12);
+  --accent-foreground: #252820;
+  --border: rgb(37 40 32 / 0.2);
+  --input: rgb(37 40 32 / 0.42);
+  --ring: #252820;
+  background-color: var(--wall);
+  color: var(--foreground);
+  &[data-tone="dark"] {
+    --foreground: #fbf4e6;
+    --muted-foreground: #e6d3bb;
+    --primary: #fbf4e6;
+    --primary-foreground: #34170f;
+    --muted: rgb(251 244 230 / 0.12);
+    --accent: rgb(251 244 230 / 0.18);
+    --accent-foreground: #fbf4e6;
+    --border: rgb(251 244 230 / 0.24);
+    --input: rgb(251 244 230 / 0.5);
+    --ring: #fbf4e6;
+  }
+}
+/* When a choice changes the honey, the light changes with it. */
+@utility room-shift {
+  transition:
+    --wall 600ms var(--ease-settle),
+    --glow 600ms var(--ease-settle),
+    color 300ms var(--ease-settle);
+}
+@utility room-light {
+  background-image: radial-gradient(ellipse 55% 75% at var(--light-x, 50%) var(--light-y, 45%), var(--glow), transparent);
 }
 
 /* Space above and below a page section. */
@@ -195,13 +265,92 @@
   }
 }
 
-/* The home page opens on forest green, and the header joins it. */
-body:has([data-forest-hero]) [data-site-header] {
-  --background: #263d30;
-  --foreground: #f7f4ec;
-  --muted: #1d3026;
-  --border: transparent;
-  --ring: #f7f4ec;
+/*
+ * The header has no colour of its own until the page is scrolled. A page that opens in a room says so
+ * on its outermost element, and the header takes the matching text colour. Pages kept in the background
+ * are hidden with an inline style, so they're skipped.
+ */
+:root {
+  --header-h: 4rem;
+  --dock-h: 0px;
+}
+@media (width >= 64rem) {
+  :root {
+    --header-h: 5rem;
+  }
+}
+[data-site-header] {
+  --header-ink: #252820;
+  color: var(--header-ink);
+}
+body:has(#main > [data-opens="dark"]:not([style*="display: none"])) [data-site-header]:not([data-scrolled]) {
+  --header-ink: #fbf4e6;
+  --muted: rgb(251 244 230 / 0.14);
+  --ring: #fbf4e6;
+}
+[data-site-header][data-scrolled] {
+  background-color: #f7f4ec;
+  box-shadow: 0 1px 0 rgb(37 40 32 / 0.12);
+}
+
+/* The dock is the phone's main menu. It gives way where a page has its own bar at the bottom. */
+@media (width < 64rem) {
+  :root {
+    --dock-h: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+  body:has(#main > [data-own-bar]:not([style*="display: none"])) {
+    --dock-h: 0px;
+    [data-dock] {
+      display: none;
+    }
+  }
+}
+
+/* ---------- moving between pages ---------- */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--ease-settle);
+}
+::view-transition-old(.page) {
+  animation: 120ms ease-out both page-out;
+}
+::view-transition-new(.page) {
+  animation: 280ms var(--ease-settle) 60ms both page-in;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+::view-transition-group(site-header),
+::view-transition-group(site-dock) {
+  z-index: 100;
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-old(site-dock) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(site-dock) {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
 }
 
 /* Long-form text: journal articles, product descriptions, policies. */
@@ -260,9 +409,9 @@ body:has([data-forest-hero]) [data-site-header] {
 }
 
 /* The home page has its own sign-up right above the footer, so the footer doesn't ask twice. */
-body:has([data-home-letter]) [data-footer-letter] {
+body:has(#main > [data-home-letter]:not([style*="display: none"])) [data-footer-letter] {
   display: none;
 }
-body:has([data-home-letter]) [data-footer-line] {
+body:has(#main > [data-home-letter]:not([style*="display: none"])) [data-footer-line] {
   display: block;
 }

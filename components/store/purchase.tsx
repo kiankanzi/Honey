@@ -1,119 +1,110 @@
 "use client";
 
-import { useState } from "react";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { useId } from "react";
 import type { CardProduct } from "@/lib/card";
-import { cart, cartPanel } from "@/lib/cart";
-import { money } from "@/lib/format";
-import { MAX_PER_LINE } from "@/lib/site";
-import { cn } from "@/lib/utils";
+import { perHundred } from "@/lib/format";
+import { AddButton } from "./add-button";
 import { LivePrice } from "./price";
 import { Quantity } from "./quantity";
+import { Segment } from "./segment";
 import { WishlistButton } from "./wishlist-button";
 
-export function addToCart(product: CardProduct, variantId: string, qty = 1) {
-  const variant = product.variants.find((v) => v.id === variantId);
-  if (!variant) return;
-  const added = cart.add(
-    {
-      variantId,
-      slug: product.slug,
-      name: product.name,
-      label: variant.label,
-      priceCents: variant.priceCents,
-      image: product.images[0]?.src ?? "",
-      stock: variant.stock,
-    },
-    qty,
+export const firstSize = (product: CardProduct) => (product.variants.find((v) => v.stock > 0) ?? product.variants[0]).id;
+
+/** Jar sizes as one control. Sizes we've run out of are struck through. */
+export function Sizes({
+  product,
+  value,
+  onChange,
+  size = "sm",
+  className,
+}: {
+  product: CardProduct;
+  value: string;
+  onChange: (variantId: string) => void;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}) {
+  return (
+    <Segment
+      aria-label={`Size of ${product.name}`}
+      size={size}
+      value={value}
+      onChange={onChange}
+      className={className}
+      items={product.variants.map((v) => ({
+        value: v.id,
+        label: v.label,
+        disabled: v.stock <= 0,
+        name: v.stock <= 0 ? `${v.label}, sold out` : v.label,
+      }))}
+    />
   );
-  const reason = variant.stock <= MAX_PER_LINE ? `we have ${variant.stock} in stock` : `an order can hold ${MAX_PER_LINE} of one size`;
-  if (added === 0) toast.error(`Your cart is full of this one: ${reason}.`);
-  else {
-    if (added < qty) toast(`We added ${added}, because ${reason}.`);
-    cartPanel.set(true);
-  }
 }
 
-/** Size, quantity and the two actions. Used on the product page and in quick view. */
-export function Purchase({ product, onAdded }: { product: CardProduct; onAdded?: () => void }) {
-  const [variantId, setVariantId] = useState(
-    () => (product.variants.find((v) => v.stock > 0) ?? product.variants[0]).id,
-  );
-  const [qty, setQty] = useState(1);
+/** Size, quantity and the two actions. The page or dialog around it holds the choice, so the jar can follow it. */
+export function Purchase({
+  product,
+  variantId,
+  onVariant,
+  qty,
+  onQty,
+  onAdded,
+}: {
+  product: CardProduct;
+  variantId: string;
+  onVariant: (id: string) => void;
+  qty: number;
+  onQty: (n: number) => void;
+  onAdded?: () => void;
+}) {
+  const label = useId();
   const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
   const soldOut = variant.stock <= 0;
+  const per = perHundred(variant.priceCents, variant.label);
 
   return (
-    <div className="grid gap-6">
-      <p className="text-[1.75rem] leading-none">
-        <LivePrice cents={variant.priceCents * qty} />
-        {qty > 1 && (
-          <span className="ms-3 text-base text-muted-foreground">{money(variant.priceCents)} each</span>
-        )}
-      </p>
+    <div className="grid gap-5">
+      <div className="flex items-end justify-between gap-4">
+        <p className="font-heading text-[2.5rem] leading-none">
+          <LivePrice cents={variant.priceCents * qty} />
+        </p>
+        {per && <p className="pb-0.5 text-[0.9375rem] text-muted-foreground tabular-nums">{per}</p>}
+      </div>
 
       {product.variants.length > 1 ? (
-        <fieldset>
-          <legend className="mb-2.5 text-[0.9375rem] font-medium">Size</legend>
-          <RadioGroup
-            value={variantId}
-            onValueChange={(v) => {
-              setVariantId(v);
-              setQty(1);
-            }}
-            className="grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-2.5"
-          >
-            {product.variants.map((v) => (
-              <label
-                key={v.id}
-                className={cn(
-                  "relative flex cursor-pointer flex-col rounded-md border border-input px-3.5 py-2.5 transition-colors hover:bg-muted",
-                  "has-data-checked:border-primary has-data-checked:bg-muted has-data-checked:shadow-[inset_0_0_0_1px_var(--primary)]",
-                  "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring",
-                )}
-              >
-                <RadioGroupItem value={v.id} className="absolute size-px opacity-0" />
-                <span className="font-medium">{v.label}</span>
-                <span className="text-sm text-muted-foreground">
-                  {v.stock > 0 ? money(v.priceCents) : "Sold out"}
-                </span>
-              </label>
-            ))}
-          </RadioGroup>
-        </fieldset>
+        <Sizes
+          product={product}
+          value={variantId}
+          onChange={(v) => {
+            onVariant(v);
+            onQty(1);
+          }}
+          size="lg"
+          className="justify-self-start"
+        />
       ) : (
-        <p className="text-[0.9375rem]">
-          <span className="font-medium">Size</span> <span className="text-muted-foreground">{variant.label}</span>
+        <p className="text-base">
+          <span className="text-muted-foreground">Size</span> {variant.label}
         </p>
       )}
 
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex gap-2.5">
         {!soldOut && (
-          <Quantity value={qty} max={Math.min(variant.stock, 20)} onChange={setQty} label={`Quantity of ${product.name}`} />
+          <Quantity value={qty} max={Math.min(variant.stock, 20)} onChange={onQty} label={`Quantity of ${product.name}`} />
         )}
-        <Button
-          size="lg"
-          className="min-w-44 grow-[999]"
-          disabled={soldOut}
-          onClick={() => {
-            addToCart(product, variant.id, qty);
-            onAdded?.();
-          }}
-        >
-          {soldOut ? "Sold out" : "Add to cart"}
-        </Button>
-        <WishlistButton productId={product.id} name={product.name} withLabel className="grow" />
+        <AddButton product={product} variantId={variant.id} qty={qty} className="min-w-0 flex-1 px-4" onAdded={onAdded} />
       </div>
-
-      <p className="text-[0.9375rem] text-muted-foreground" aria-live="polite">
-        {soldOut
-          ? "Save it to your wishlist and check back. We restock as each batch is jarred."
-          : variant.stock <= 5
-            ? `Only ${variant.stock} left`
-            : "In stock"}
-      </p>
+      <div className="flex items-center justify-between gap-4 border-t pt-3">
+        <p id={label} className="text-[0.9375rem] text-pretty text-muted-foreground" aria-live="polite">
+          {soldOut
+            ? "Save it and check back. We restock as each batch is jarred."
+            : variant.stock <= 5
+              ? `Only ${variant.stock} left`
+              : "In stock, ready to pack"}
+        </p>
+        <WishlistButton productId={product.id} name={product.name} withLabel />
+      </div>
     </div>
   );
 }

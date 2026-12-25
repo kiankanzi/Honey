@@ -11,20 +11,20 @@ export const metadata: Metadata = { title: "Checkout", robots: { index: false } 
 
 export default function CheckoutPage() {
   return (
-    <>
-      <PageHeader title="Checkout" className="md:pb-8" />
+    <div data-own-bar>
+      <PageHeader title="Checkout" className="pb-5 md:pt-12 md:pb-8" />
       <Suspense
         fallback={
           <div role="status" aria-label="Loading checkout" className="shell grid gap-5 pb-28 lg:max-w-3xl lg:mx-0">
-            {Array.from({ length: 6 }, (_, i) => (
-              <Skeleton key={i} className="h-11 rounded-md" />
+            {Array.from({ length: 5 }, (_, i) => (
+              <Skeleton key={i} className="h-14 rounded-lg" />
             ))}
           </div>
         }
       >
         <Form />
       </Suspense>
-    </>
+    </div>
   );
 }
 

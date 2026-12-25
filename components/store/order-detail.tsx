@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import type { OrderView } from "@/lib/data/account";
 import { longDate, moneyExact, orderStatusLabel } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { Totals } from "./checkout-form";
 import { Photo } from "./photo";
 
@@ -13,6 +15,47 @@ export const statusNote: Record<string, string> = {
   cancelled: "This order was cancelled. Nothing more will happen with it.",
 };
 
+const path = [
+  { status: "awaiting_payment", label: "Reserved", next: "We’ll email you to arrange payment." },
+  { status: "paid", label: "Paid", next: "We’re about to pack it." },
+  { status: "packed", label: "Packed", next: "It’s waiting for the courier." },
+  { status: "shipped", label: "Shipped", next: "It’s on its way to you." },
+  { status: "delivered", label: "Delivered", next: "It has arrived." },
+];
+
+/** Where an order is between being reserved and arriving. Follows the status set in the admin area. */
+export function OrderProgress({ status }: { status: string }) {
+  const at = path.findIndex((p) => p.status === status);
+  if (at < 0) return null;
+  return (
+    <ol aria-label="Progress" className="grid lg:grid-cols-5">
+      {path.map((p, i) => {
+        const done = i <= at;
+        return (
+          <li key={p.status} aria-current={i === at ? "step" : undefined} className="relative flex gap-4 pb-6 last:pb-0 lg:block lg:pb-0 lg:pe-6">
+            {i < path.length - 1 && (
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute start-4 top-9 bottom-0 w-0.5 -translate-x-1/2 lg:start-9 lg:top-4 lg:end-0 lg:bottom-auto lg:h-0.5 lg:w-auto lg:translate-x-0 lg:-translate-y-1/2",
+                  i < at ? "bg-primary" : "bg-border",
+                )}
+              />
+            )}
+            <span className={cn("relative grid size-8 shrink-0 place-items-center rounded-full border border-input text-sm tabular-nums", done && "border-primary bg-primary text-primary-foreground", i === at && "border-gold bg-gold text-charcoal")}>
+              {done ? <Check className="size-4" strokeWidth={2} aria-hidden /> : i + 1}
+            </span>
+            <div className="lg:mt-3">
+              <p className={cn("text-lg leading-8 lg:leading-tight", i === at ? "font-medium" : !done && "text-muted-foreground")}>{p.label}</p>
+              {i === at && <p className="mt-0.5 max-w-[24ch] text-[0.9375rem] leading-snug text-muted-foreground">{p.next}</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function OrderDetail({ order }: { order: OrderView }) {
   const a = order.address;
   return (
@@ -21,7 +64,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
         <ul className="divide-y border-y">
           {order.items.map((i) => (
             <li key={i.id} className="flex items-center gap-5 py-5">
-              <Link href={`/shop/${i.slug}`} className="relative aspect-4/5 w-18 shrink-0 overflow-hidden rounded-sm bg-ivory">
+              <Link href={`/shop/${i.slug}`} className="relative aspect-4/5 w-18 shrink-0 overflow-hidden rounded-[10px_10px_20px_20px] bg-ivory">
                 <Photo src={i.image} alt="" sizes="72px" />
               </Link>
               <div className="flex-1">
@@ -42,7 +85,7 @@ export function OrderDetail({ order }: { order: OrderView }) {
           </p>
         )}
       </div>
-      <div className="rounded-lg bg-ivory p-6 md:p-8 lg:self-start">
+      <div className="rounded-2xl bg-ivory p-6 md:p-8 lg:self-start">
         <dl className="grid gap-4 text-[0.9375rem]">
           <div>
             <dt className="text-muted-foreground">Status</dt>

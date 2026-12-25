@@ -1,6 +1,6 @@
 "use client";
 
-import Counter from "@/components/Counter";
+import Counter from "@/components/reactbits/Counter";
 import { cn } from "@/lib/utils";
 
 const format = { style: "currency", currency: "USD" } as const;

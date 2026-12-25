@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [products, recipes, articles] = await Promise.all([getCatalog(), getRecipes(), getArticles()]);
-  const pages = ["", "/shop", "/gift-sets", "/our-story", "/recipes", "/journal", "/contact", "/faq", "/shipping-returns", "/privacy", "/terms", "/credits", "/experience"];
+  const pages = ["", "/shop", "/find", "/gift-sets", "/our-story", "/recipes", "/journal", "/contact", "/faq", "/shipping-returns", "/privacy", "/terms", "/credits", "/experience"];
   return [
     ...pages.map((p) => ({ url: `${site.url}${p}` })),
     ...products.map((p) => ({ url: `${site.url}/shop/${p.slug}` })),

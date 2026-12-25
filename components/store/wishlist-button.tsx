@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart } from "lucide-react";
+import { motion } from "motion/react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useWishlist, wishlist } from "@/lib/wishlist";
@@ -21,18 +22,27 @@ export function WishlistButton({
   return (
     <Button
       type="button"
-      variant={withLabel ? "outline" : "ghost"}
-      size={withLabel ? "lg" : "icon"}
+      variant="ghost"
+      size={withLabel ? "default" : "icon"}
       aria-pressed={saved}
       aria-label={withLabel ? undefined : `Save ${name} to your wishlist`}
-      className={className}
-      onClick={() =>
-        toast(wishlist.toggle(productId) ? `Saved ${name}` : `Removed ${name} from your wishlist`)
-      }
+      className={cn(withLabel && "-me-2 px-3", className)}
+      onClick={() => {
+        const now = wishlist.toggle(productId);
+        toast(now ? `Saved ${name}` : `Removed ${name} from your wishlist`, {
+          action: { label: "Undo", onClick: () => wishlist.toggle(productId) },
+        });
+      }}
     >
-      <Heart className={cn(saved && "fill-current")} strokeWidth={1.5} />
+      <motion.span
+        key={saved ? "saved" : "not"}
+        initial={saved ? { scale: 0.6 } : false}
+        animate={{ scale: 1 }}
+        transition={{ type: "spring", duration: 0.4, bounce: 0.45 }}
+      >
+        <Heart className={cn(saved && "fill-current")} strokeWidth={1.5} />
+      </motion.span>
       {withLabel && (saved ? "Saved" : "Save")}
     </Button>
   );
 }
-

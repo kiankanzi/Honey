@@ -1,55 +1,24 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Photo } from "./photo";
 
-export type Collection = { href: string; name: string; line: string; image: string; alt: string };
+export type Collection = { href: string; name: string; line: string; image: string };
 
-/** An index you read down. The photograph follows whichever name you're on. */
-export function CollectionIndex({ items }: { items: Collection[] }) {
-  const [active, setActive] = useState(0);
+/** Six ways into the shop, in a row you can take in at once. */
+export function CollectionIndex({ items, className }: { items: Collection[]; className?: string }) {
   return (
-    <div className="grid gap-x-16 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-      <ul className="border-t max-sm:border-0">
-        {items.map((item, i) => (
-          <li
-            key={item.href}
-            onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
-            onFocus={() => setActive(i)}
-            className="border-b"
-          >
-            <Link href={item.href} className="group flex items-center gap-5 py-4 md:py-5">
-              <span className="relative size-16 shrink-0 overflow-hidden rounded-sm bg-ivory lg:hidden">
-                <Photo src={item.image} alt="" sizes="64px" />
-              </span>
-              <span className="flex flex-1 flex-col gap-x-8 sm:flex-row sm:items-baseline sm:justify-between">
-                <span
-                  className={cn(
-                    "font-heading text-d3 transition-colors duration-200 lg:text-[2.5rem] lg:leading-tight",
-                    i === active ? "lg:text-forest" : "lg:text-olive-ink/75",
-                  )}
-                >
-                  {item.name}
-                </span>
-                <span className="text-[0.9375rem] text-muted-foreground sm:text-end">{item.line}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <div className="relative hidden overflow-hidden rounded-sm bg-ivory lg:block" aria-hidden>
-        {items.map((item, i) => (
-          <Photo
-            key={item.href}
-            src={item.image}
-            alt=""
-            sizes="(min-width: 1024px) 36rem, 1px"
-            className={cn("transition-opacity duration-300 ease-settle", i === active ? "opacity-100" : "opacity-0")}
-          />
-        ))}
-      </div>
-    </div>
+    <ul className={cn("no-scrollbar -mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-6 md:gap-4 md:overflow-visible md:px-0 lg:gap-6", className)}>
+      {items.map((item) => (
+        <li key={item.href} className="w-[34vw] max-w-40 shrink-0 snap-start md:w-auto md:max-w-none">
+          <Link href={item.href} className="group block">
+            <span className="jar-shape relative block aspect-square overflow-hidden bg-ivory">
+              <Photo src={item.image} alt="" sizes="(min-width: 768px) 14rem, 34vw" className="transition-transform duration-600 ease-settle group-hover:scale-[1.04]" />
+            </span>
+            <span className="mt-3 block font-heading text-[1.1875rem] leading-tight decoration-1 underline-offset-4 group-hover:underline">{item.name}</span>
+            <span className="mt-1 block text-[0.9375rem] text-muted-foreground">{item.line}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

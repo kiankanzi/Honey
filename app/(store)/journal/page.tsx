@@ -21,22 +21,22 @@ export default async function JournalPage(props: PageProps<"/journal">) {
   const lead = leadOf(articles);
   return (
     <>
-      <PageHeader title="Journal">
+      <PageHeader title="Journal" className="pb-7 md:pt-12 md:pb-9">
         <p>What we&rsquo;ve learned about bees, tasting and keeping honey, written down plainly.</p>
       </PageHeader>
       {lead && (
-        <article className="shell relative pb-14 md:pb-20">
-          <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-ivory md:aspect-21/9">
-            <Photo src={lead.cover.src} alt={lead.cover.alt} loading="eager" quality={85} sizes="(min-width: 1440px) 82rem, 100vw" />
-          </div>
-          <div className="mt-6 grid gap-x-16 gap-y-3 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-            <h2 className="text-d2">
-              <Link href={`/journal/${lead.slug}`} className="cover-link decoration-1 underline-offset-6 hover:underline">
-                {lead.title}
-              </Link>
-            </h2>
-            <div className="lg:pt-2">
-              <p className="max-w-[52ch] text-lg leading-relaxed text-muted-foreground">{lead.excerpt}</p>
+        <article className="shell pb-9 md:pb-12">
+          <div className="on-forest group relative grid overflow-hidden rounded-3xl lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <div className="relative aspect-3/2 overflow-hidden lg:aspect-auto lg:min-h-[30rem]">
+              <Photo src={lead.cover.src} alt={lead.cover.alt} loading="eager" quality={85} sizes="(min-width: 1024px) 50rem, 100vw" />
+            </div>
+            <div className="flex flex-col justify-end p-6 md:p-10">
+              <h2 className="text-d3 text-balance lg:text-d2">
+                <Link href={`/journal/${lead.slug}`} className="cover-link decoration-1 underline-offset-6 hover:underline">
+                  {lead.title}
+                </Link>
+              </h2>
+              <p className="mt-3 max-w-[48ch] text-lg leading-relaxed text-pretty max-md:text-base">{lead.excerpt}</p>
               <p className="mt-3 text-sm text-muted-foreground">
                 <time dateTime={new Date(lead.publishedAt).toISOString()}>{longDate(lead.publishedAt)}</time>, {lead.readingMinutes} min read
               </p>
@@ -48,7 +48,7 @@ export default async function JournalPage(props: PageProps<"/journal">) {
         fallback={
           <div role="status" aria-label="Loading articles" className="shell grid gap-6 pb-28">
             {Array.from({ length: 4 }, (_, i) => (
-              <Skeleton key={i} className="h-32 rounded-sm" />
+              <Skeleton key={i} className="h-32 rounded-xl" />
             ))}
           </div>
         }

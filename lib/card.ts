@@ -20,6 +20,10 @@ export type CardProduct = Pick<
   | "createdAt"
 >;
 
+/** A line from the product's details table, by its label. */
+export const specOf = (p: Pick<ProductView, "specs">, label: string) =>
+  p.specs.find((s) => s.label.toLowerCase() === label.toLowerCase())?.value ?? null;
+
 /** Only what a card and its quick view need, so listings stay light. */
 export const toCard = (p: ProductView): CardProduct => ({
   id: p.id,

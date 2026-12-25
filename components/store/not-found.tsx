@@ -15,11 +15,17 @@ export function NotFound() {
             <Link href="/shop">Go to the shop</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/search">Search the site</Link>
+            <Link href="/find">Find your honey</Link>
           </Button>
         </div>
+        <p className="mt-6 text-muted-foreground">
+          Looking for something in particular?{" "}
+          <Link href="/search" className="textlink text-foreground">
+            Search the site
+          </Link>
+        </p>
       </div>
-      <div className="relative aspect-4/3 overflow-hidden rounded-sm bg-ivory">
+      <div className="jar-shape relative aspect-4/3 overflow-hidden bg-ivory">
         <Photo src="/images/bee-flower.webp" alt="A bumblebee on a yellow flower" loading="eager" sizes="(min-width: 1024px) 42rem, 100vw" />
       </div>
     </div>

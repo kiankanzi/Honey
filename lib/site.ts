@@ -20,6 +20,7 @@ export const MAX_PER_LINE = 99;
 
 export const mainNav = [
   { href: "/shop", label: "Shop" },
+  { href: "/find", label: "Find yours" },
   { href: "/our-story", label: "Our story" },
   { href: "/recipes", label: "Recipes" },
   { href: "/journal", label: "Journal" },
@@ -31,6 +32,7 @@ export const footerNav = [
     title: "Shop",
     links: [
       { href: "/shop", label: "All products" },
+      { href: "/find", label: "Find your honey" },
       { href: "/shop?category=raw-honey", label: "Raw honey" },
       { href: "/shop?category=floral-honey", label: "Floral honey" },
       { href: "/shop?category=honeycomb", label: "Honeycomb" },

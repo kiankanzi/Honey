@@ -1,27 +1,30 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { SlidersHorizontal, X } from "lucide-react";
+import { Check, SlidersHorizontal, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import type { CardProduct } from "@/lib/card";
 import { plural } from "@/lib/format";
-import { scaleGradient } from "@/lib/honey";
-import { applyFilters, colours, prices, sorts } from "@/lib/shop-filters";
+import { cutoutFor, scaleColour } from "@/lib/honey";
+import { applyFilters, colours, filterKeys, prices, sorts, without, type FilterKey } from "@/lib/shop-filters";
 import type { CategoryView } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { FinderTile } from "./finder";
 import { LiveSearch } from "./live-search";
-import { Empty } from "./page-header";
+import { Pills } from "./pills";
 import { ProductCard } from "./product-card";
+import { Segment } from "./segment";
 
 /** The address bar holds the filters, so a view can be shared, bookmarked and gone back to. */
 function useFilters() {
   const params = useSearchParams();
-  const set = (changes: Record<string, string | null>, mode: "push" | "replace" = "push") => {
-    const next = new URLSearchParams(params);
+  const set = (changes: Partial<Record<FilterKey | "sort", string | null>>, mode: "push" | "replace" = "push") => {
+    // From the address itself: two quick changes can both come before the next render.
+    const next = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(changes)) {
       if (v) next.set(k, v);
       else next.delete(k);
@@ -32,53 +35,97 @@ function useFilters() {
   return { params, set };
 }
 
+const move = { type: "spring", duration: 0.5, bounce: 0.06 } as const;
+
+/**
+ * How the unfiltered shop is laid out: one or two products get a double place and the finder fills
+ * what's left, so four columns always end in a straight line.
+ */
+function plan(count: number) {
+  return [
+    { wide: 2, tile: 2 },
+    { wide: 1, tile: 2 },
+    { wide: 1, tile: 1 },
+    { wide: 0, tile: 1 },
+  ][count % 4];
+}
+
 export function ShopBrowser({ products, categories }: { products: CardProduct[]; categories: CategoryView[] }) {
   const { params, set } = useFilters();
   const shown = applyFilters(products, params);
-  const active = ["category", "colour", "price", "stock", "q"].filter((k) => params.get(k));
+  const active = filterKeys.filter((k) => params.get(k));
+  const inSheet = active.filter((k) => k !== "category");
   const clear = () => set({ category: null, colour: null, price: null, stock: null, q: null });
-  const category = categories.find((c) => c.slug === params.get("category"));
+  const whole = !active.length && !params.get("sort") && shown.length > 6;
+  const layout = plan(shown.length);
+  const jars = products.filter((p) => cutoutFor(p.slug)).sort((a, b) => a.pfund! - b.pfund!).map((p) => cutoutFor(p.slug)!);
+  const seasonal = shown.findIndex((p) => p.isSeasonal);
+  const wide = whole ? [0, seasonal > 0 ? seasonal : 5].slice(0, layout.wide) : [];
 
   return (
-    <div className="shell grid gap-x-12 pb-20 md:pb-28 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside aria-label="Filters" className="hidden lg:block">
-        <div className="sticky top-28">
-          <Filters categories={categories} total={products.length} idPrefix="side" />
+    <div className="pb-20 md:pb-28">
+      <div className="sticky top-(--header-h) z-30 bg-background">
+        <div className="shell flex items-center gap-6 py-2.5">
+          <Pills
+            id="shop-category"
+            label="Category"
+            value={params.get("category") ?? ""}
+            onChange={(category) => set({ category: category || null })}
+            items={[{ value: "", label: "Everything", count: products.length }, ...categories.map((c) => ({ value: c.slug, label: c.name, count: c.count }))]}
+          />
+          <LiveSearch
+            q={params.get("q") ?? ""}
+            label="Search products"
+            onSearch={(q) => set({ q: q || null }, "replace")}
+            className="ms-auto w-56 shrink-0 max-lg:hidden xl:w-64"
+          />
         </div>
-      </aside>
+      </div>
 
-      <div className="min-w-0">
-        <div className="mb-6 flex flex-wrap items-center gap-2.5 md:mb-8">
+      <div className="shell">
+        <div className="mt-3 flex flex-wrap items-center gap-x-8 gap-y-4 border-b pb-5">
+          <div className="hidden flex-1 flex-wrap items-center gap-x-8 gap-y-3 lg:flex">
+            <ColourBands className="w-76" />
+            <PriceChoice />
+            <StockChoice id="bar-stock" />
+          </div>
+
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="outline" className="flex-1 sm:flex-none lg:hidden">
+              <Button variant="outline" className="flex-1 lg:hidden">
                 <SlidersHorizontal strokeWidth={1.5} />
                 Filter
-                {active.length > 0 && <span className="tabular-nums">({active.length})</span>}
+                {inSheet.length > 0 && <span className="tabular-nums">({inSheet.length})</span>}
               </Button>
             </SheetTrigger>
-            <SheetContent side="left" aria-describedby={undefined} className="w-[min(24rem,90vw)] gap-0 p-0">
-              <SheetHeader className="h-16 justify-center border-b px-5">
+            <SheetContent side="bottom" aria-describedby={undefined} className="max-h-[88svh] gap-0 rounded-t-2xl p-0">
+              <SheetHeader className="h-16 shrink-0 justify-center px-5">
                 <SheetTitle className="text-d4">Filter</SheetTitle>
               </SheetHeader>
-              <div className="flex-1 overflow-y-auto px-5 py-6">
-                <Filters categories={categories} total={products.length} idPrefix="sheet" />
+              <div className="grid flex-1 gap-7 overflow-y-auto px-5 pt-1 pb-6">
+                <LiveSearch q={params.get("q") ?? ""} label="Search products" onSearch={(q) => set({ q: q || null }, "replace")} />
+                <div>
+                  <p className="mb-2.5 font-medium">How dark</p>
+                  <ColourBands />
+                </div>
+                <div>
+                  <p className="mb-2.5 font-medium">Price</p>
+                  <PriceChoice />
+                </div>
+                <StockChoice id="sheet-stock" />
               </div>
-              <div className="border-t p-5">
+              <div className="border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
                 <SheetClose asChild>
-                  <Button className="w-full">Show {plural(shown.length, "product")}</Button>
+                  <Button size="lg" className="w-full">
+                    Show {plural(shown.length, "product")}
+                  </Button>
                 </SheetClose>
               </div>
             </SheetContent>
           </Sheet>
 
-          <p aria-live="polite" className="order-last w-full text-muted-foreground lg:order-none lg:w-auto lg:flex-1">
-            {plural(shown.length, "product")}
-            {category && ` in ${category.name.toLowerCase()}`}
-          </p>
-
           <Select value={params.get("sort") ?? "popular"} onValueChange={(v) => set({ sort: v === "popular" ? null : v })}>
-            <SelectTrigger aria-label="Sort by" className="flex-1 sm:w-56 sm:flex-none">
+            <SelectTrigger aria-label="Sort by" className="max-lg:flex-1 lg:w-52">
               <SelectValue />
             </SelectTrigger>
             <SelectContent align="end">
@@ -91,39 +138,158 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
           </Select>
         </div>
 
-        {active.length > 0 && shown.length > 0 && (
-          <div className="mb-6 flex flex-wrap items-center gap-2">
+        <div className="mt-4 mb-6 flex min-h-10 flex-wrap items-center gap-2">
+          <p aria-live="polite" className="me-3 text-muted-foreground">
+            {plural(shown.length, "product")}
+          </p>
+          <AnimatePresence initial={false} mode="popLayout">
             {active.map((key) => (
-              <button
+              <motion.button
+                layout
                 key={key}
                 type="button"
                 onClick={() => set({ [key]: null })}
-                className="inline-flex h-9 items-center gap-2 rounded-md bg-ivory ps-3 pe-2.5 text-sm transition-colors hover:bg-accent"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-ivory ps-4 pe-3 text-sm transition-colors hover:bg-accent"
               >
                 <span className="sr-only">Remove filter</span>
                 {chipLabel(key, params.get(key)!, categories)}
                 <X className="size-3.5" aria-hidden />
-              </button>
+              </motion.button>
             ))}
-            <button type="button" onClick={clear} className="textlink ms-1 text-sm">
+          </AnimatePresence>
+          {active.length > 1 && (
+            <button type="button" onClick={clear} className="textlink ms-1 py-1 text-sm">
               Clear all
             </button>
-          </div>
-        )}
+          )}
+        </div>
 
         {shown.length ? (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 md:gap-y-14">
-            {shown.map((p, i) => (
-              <li key={p.id} className="grid">
-                <ProductCard product={p} headingLevel="h2" priority={i < 3} sizes="(min-width: 1280px) 21rem, (min-width: 768px) 30vw, 50vw" />
-              </li>
-            ))}
+          <ul className="grid grid-flow-dense gap-x-4 gap-y-10 min-[360px]:grid-cols-2 md:gap-x-6 md:gap-y-14 lg:grid-cols-4">
+            <AnimatePresence initial={false} mode="popLayout">
+              {/* A flat list: the exit animation measures each child, and a fragment has no size. */}
+              {shown.flatMap((p, i) => [
+                whole && i === 4 && (
+                  <motion.li key="finder" layout="position" transition={move} exit={{ opacity: 0, transition: { duration: 0.15 } }} className={cn("col-span-full grid", layout.tile === 2 ? "lg:col-span-2" : "lg:col-span-1")}>
+                    <FinderTile jars={jars} className="min-h-72" />
+                  </motion.li>
+                ),
+                <motion.li
+                  key={p.id}
+                  layout="position"
+                  transition={move}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                  className={cn("grid", wide.includes(i) && "col-span-full lg:col-span-2")}
+                >
+                  <ProductCard
+                    product={p}
+                    wide={wide.includes(i)}
+                    headingLevel="h2"
+                    priority={i < 3}
+                    sizes={wide.includes(i) ? "(min-width: 1024px) 24rem, (min-width: 640px) 50vw, 100vw" : "(min-width: 1024px) 21rem, 50vw"}
+                  />
+                </motion.li>,
+              ])}
+            </AnimatePresence>
           </ul>
         ) : (
-          <Empty title="Nothing matches all of that" action={<Button onClick={clear}>Clear filters</Button>}>
-            Try taking one filter away. Colour only applies to honeys, so it hides honeycomb, pollen and gift sets.
-          </Empty>
+          <NothingLeft
+            options={without(products, params).map((o) => ({ ...o, label: chipLabel(o.key, params.get(o.key)!, categories) }))}
+            onDrop={(key) => set({ [key]: null })}
+            onClear={clear}
+          />
         )}
+      </div>
+    </div>
+  );
+}
+
+/** The colour scale itself is the filter: press the part you like. */
+function ColourBands({ className }: { className?: string }) {
+  const { params, set } = useFilters();
+  const current = params.get("colour");
+  return (
+    <div role="group" aria-label="Honey colour" className={cn("relative grid grid-cols-[34fr_51fr_45fr] gap-1", className)}>
+      {colours.map((c, i) => {
+        const on = current === c.id;
+        const [from, to] = [[0, 0.26], [0.27, 0.65], [0.7, 1]][i];
+        return (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => set({ colour: on ? null : c.id })}
+            className={cn(
+              "flex h-11 items-center justify-center gap-1.5 text-[0.9375rem] font-medium transition-[opacity,box-shadow] duration-200",
+              i === 0 && "rounded-s-xl",
+              i === 2 ? "rounded-e-xl text-cream" : "text-charcoal",
+              current && !on && "opacity-45 hover:opacity-80",
+              on && "shadow-[0_0_0_2px_var(--background),0_0_0_4px_var(--foreground)]",
+            )}
+            style={{ backgroundImage: `linear-gradient(to right, ${scaleColour(from)}, ${scaleColour((from + to) / 2)}, ${scaleColour(to)})` }}
+          >
+            {on && <Check className="size-4" strokeWidth={2} aria-hidden />}
+            {c.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function PriceChoice() {
+  const { params, set } = useFilters();
+  return (
+    <Segment
+      aria-label="Price"
+      size="sm"
+      value={params.get("price") ?? "any"}
+      onChange={(v) => set({ price: v === "any" ? null : v })}
+      items={[{ value: "any", label: "Any", name: "Any price" }, ...prices.map((p) => ({ value: p.id, label: p.label }))]}
+    />
+  );
+}
+
+function StockChoice({ id }: { id: string }) {
+  const { params, set } = useFilters();
+  return (
+    <label htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3 text-[0.9375rem]">
+      <Checkbox id={id} checked={params.get("stock") === "1"} onCheckedChange={(on) => set({ stock: on ? "1" : null })} />
+      In stock only
+    </label>
+  );
+}
+
+function NothingLeft({
+  options,
+  onDrop,
+  onClear,
+}: {
+  options: { key: FilterKey; count: number; label: string }[];
+  onDrop: (key: FilterKey) => void;
+  onClear: () => void;
+}) {
+  return (
+    <div className="flex flex-col items-start gap-4 border-t py-12 md:py-20">
+      <h2 className="text-d3">Nothing matches all of that</h2>
+      <p className="max-w-[52ch] text-muted-foreground">
+        {options.length ? "Take one of these away and there is something to see." : "Colour only applies to honeys, so it hides honeycomb, pollen and gift sets."}
+      </p>
+      <div className="mt-2 flex flex-wrap gap-2.5">
+        {options.map((o) => (
+          <Button key={o.key} variant="outline" onClick={() => onDrop(o.key)}>
+            <X strokeWidth={1.5} />
+            {o.label}
+            <span className="text-muted-foreground">shows {o.count}</span>
+          </Button>
+        ))}
+        <Button onClick={onClear}>Clear filters</Button>
       </div>
     </div>
   );
@@ -135,81 +301,4 @@ function chipLabel(key: string, value: string, categories: CategoryView[]) {
   if (key === "price") return prices.find((c) => c.id === value)?.label ?? value;
   if (key === "stock") return "In stock";
   return `“${value}”`;
-}
-
-function Filters({ categories, total, idPrefix }: { categories: CategoryView[]; total: number; idPrefix: string }) {
-  const { params, set } = useFilters();
-  const category = params.get("category") ?? "";
-  return (
-    <div className="grid gap-8">
-      <LiveSearch q={params.get("q") ?? ""} label="Search products" onSearch={(q) => set({ q: q || null }, "replace")} />
-
-      <fieldset>
-        <legend className="mb-2 font-medium">Category</legend>
-        <ul>
-          {[{ slug: "", name: "Everything", count: total }, ...categories].map((c) => (
-            <li key={c.slug}>
-              <button
-                type="button"
-                aria-pressed={category === c.slug}
-                onClick={() => set({ category: c.slug || null })}
-                className={cn(
-                  "flex w-full items-baseline justify-between py-1.5 text-start text-[0.9375rem] text-muted-foreground transition-colors hover:text-foreground max-lg:py-2.5",
-                  category === c.slug && "font-medium text-foreground",
-                )}
-              >
-                <span className={cn(category === c.slug && "shadow-[0_2px_0_var(--color-gold)]")}>{c.name}</span>
-                <span className="text-sm font-normal text-muted-foreground tabular-nums">{c.count}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </fieldset>
-
-      <fieldset>
-        <legend className="mb-3 font-medium">Honey colour</legend>
-        <div aria-hidden className="h-3 rounded-[2px]" style={{ background: scaleGradient }} />
-        <div className="mt-2 grid grid-cols-[34fr_51fr_45fr] gap-1">
-          {colours.map((c) => {
-            const on = params.get("colour") === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                aria-pressed={on}
-                onClick={() => set({ colour: on ? null : c.id })}
-                className={cn(
-                  "h-9 rounded-sm text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-lg:h-11",
-                  on && "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
-                )}
-              >
-                {c.label}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className="mb-2 font-medium">Price</legend>
-        <RadioGroup value={params.get("price") ?? ""} onValueChange={(v) => set({ price: v || null })} className="gap-0">
-          {[{ id: "", label: "Any price" }, ...prices].map((p) => (
-            <label key={p.id} className="flex cursor-pointer items-center gap-3 py-1.5 text-[0.9375rem] max-lg:py-2.5">
-              <RadioGroupItem value={p.id} />
-              {p.label}
-            </label>
-          ))}
-        </RadioGroup>
-      </fieldset>
-
-      <label htmlFor={`${idPrefix}-stock`} className="flex cursor-pointer items-center gap-3 text-[0.9375rem]">
-        <Checkbox
-          id={`${idPrefix}-stock`}
-          checked={params.get("stock") === "1"}
-          onCheckedChange={(on) => set({ stock: on ? "1" : null })}
-        />
-        In stock only
-      </label>
-    </div>
-  );
 }

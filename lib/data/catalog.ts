@@ -87,6 +87,15 @@ async function readCatalog(phase: string): Promise<ProductView[]> {
     .sort((a, b) => b.sold - a.sold || a.rank - b.rank);
 }
 
+/** What the cart may suggest: the smallest size of everything that's in stock, best sellers first. */
+export async function getExtras() {
+  return (await getCatalog()).flatMap((p) => {
+    const v = p.variants.find((x) => x.stock > 0);
+    if (!v) return [];
+    return [{ variantId: v.id, slug: p.slug, name: p.name, label: v.label, priceCents: v.priceCents, stock: v.stock, image: p.images[0]?.src ?? "" }];
+  });
+}
+
 export async function getProduct(slug: string) {
   return (await getCatalog()).find((p) => p.slug === slug) ?? null;
 }
