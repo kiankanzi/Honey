@@ -54,7 +54,7 @@ export function PageHeader({
       {image && (
         <div className="panel rise p-2.5 shadow-floating" style={{ "--i": 2 } as React.CSSProperties}>
           <div className="relative aspect-[1.6] overflow-hidden rounded-md bg-secondary md:aspect-[1.9]">
-            <Photo src={image} alt={alt} loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 44rem, 100vw" className={position} />
+            <Photo src={image} alt={alt} loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 44rem, calc(100vw - 3.25rem)" className={position} />
           </div>
         </div>
       )}

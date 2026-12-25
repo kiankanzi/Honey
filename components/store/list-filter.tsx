@@ -1,12 +1,13 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { Button } from "@/components/ui/button";
 import type { ArticleView, RecipeView } from "@/lib/data/editorial";
 import { count } from "@/lib/format";
 import { localPath } from "@/lib/i18n";
 import { hits, wordsOf } from "@/lib/search";
+import { useAddress } from "./address";
 import { useLang, useTwo } from "./lang";
 import { LiveSearch } from "./live-search";
 import { settle } from "./motion";
@@ -22,7 +23,7 @@ export type ArticleCardData = Pick<ArticleView, "id" | "slug" | "title" | "excer
 function useList<T extends { id: string; category: string; categoryName: string; words: string }>(path: string, items: T[], extra: (item: T, params: { get(k: string): string | null }) => boolean = () => true) {
   const lang = useLang();
   const t = useTwo();
-  const params = useSearchParams();
+  const params = useAddress();
   const category = params.get("category") ?? "";
   const q = params.get("q") ?? "";
   const base = localPath(lang, path);
@@ -83,16 +84,16 @@ export function RecipeBrowser({ recipes, leadId }: { recipes: RecipeCardData[]; 
       </p>
       {lead && (
         <div className="mt-4 md:mt-5">
-          <RecipeCard recipe={lead} lead headingLevel="h2" sizes="(min-width: 768px) 44rem, 100vw" />
+          <RecipeCard recipe={lead} lead headingLevel="h2" sizes="(min-width: 768px) 44rem, calc(100vw - 3.25rem)" />
         </div>
       )}
       {list.shown.length ? (
-        <ul className="mt-2.5 grid gap-2.5 sm:gap-3 sm:grid-cols-2 md:mt-5 md:gap-5 lg:grid-cols-3">
+        <ul className="held mt-2.5 grid gap-2.5 sm:gap-3 sm:grid-cols-2 md:mt-5 md:gap-5 lg:grid-cols-3">
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((r) => (
-              <motion.li key={r.id} layout="position" transition={move} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.18 } }}>
+              <m.li key={r.id} layout="position" transition={move} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.18 } }}>
                 <RecipeCard recipe={r} row headingLevel="h2" />
-              </motion.li>
+              </m.li>
             ))}
           </AnimatePresence>
         </ul>
@@ -125,16 +126,16 @@ export function ArticleBrowser({ articles, leadId }: { articles: ArticleCardData
       </p>
       {lead && (
         <div className="mt-3 md:mt-5">
-          <ArticleCard article={lead} lead headingLevel="h2" sizes="(min-width: 768px) 44rem, 100vw" />
+          <ArticleCard article={lead} lead headingLevel="h2" sizes="(min-width: 768px) 44rem, calc(100vw - 3.25rem)" />
         </div>
       )}
       {list.shown.length ? (
-        <ul className="mt-2.5 grid gap-2.5 sm:gap-3 sm:grid-cols-2 md:mt-5 md:gap-5 lg:grid-cols-3">
+        <ul className="held mt-2.5 grid gap-2.5 sm:gap-3 sm:grid-cols-2 md:mt-5 md:gap-5 lg:grid-cols-3">
           <AnimatePresence initial={false} mode="popLayout">
             {shown.map((a) => (
-              <motion.li key={a.id} layout="position" transition={move} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.18 } }}>
+              <m.li key={a.id} layout="position" transition={move} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.18 } }}>
                 <ArticleCard article={a} row headingLevel="h2" />
-              </motion.li>
+              </m.li>
             ))}
           </AnimatePresence>
         </ul>

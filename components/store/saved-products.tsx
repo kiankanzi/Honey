@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import type { CardProduct } from "@/lib/card";
@@ -67,7 +68,7 @@ export function SavedProducts({ products }: { products: CardProduct[] }) {
       <ul className={productGrid}>
         <AnimatePresence initial={false} mode="popLayout">
           {saved.map((p) => (
-            <motion.li
+            <m.li
               key={p.id}
               layout="position"
               transition={{ duration: 0.6, ease: settle }}
@@ -77,7 +78,7 @@ export function SavedProducts({ products }: { products: CardProduct[] }) {
               className="grid"
             >
               <ProductCard product={p} headingLevel="h2" sizes="(min-width: 1024px) 24rem, 50vw" />
-            </motion.li>
+            </m.li>
           ))}
         </AnimatePresence>
       </ul>

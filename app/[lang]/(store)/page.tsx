@@ -11,8 +11,9 @@ import { HomeSteps, type Step } from "@/components/store/home-steps";
 import { Link } from "@/components/store/lang";
 import { SeasonalOffer } from "@/components/store/seasonal-offer";
 import { ArticleCard } from "@/components/store/story-cards";
+import { Part } from "@/components/store/part";
 import { getCatalog, getSettings } from "@/lib/data/catalog";
-import { getArticles, getRecipes } from "@/lib/data/editorial";
+import { articleCard, getArticles, getRecipes, recipeCard } from "@/lib/data/editorial";
 import { getFinderHoneys } from "@/lib/data/finder";
 import { faq } from "@/lib/faq";
 import { count, money } from "@/lib/format";
@@ -80,10 +81,10 @@ export default async function HomePage() {
     { href: "/shop?category=honeycomb", name: t("شانهٔ عسل", "Raw honeycomb"), line: from("raw-honeycomb"), image: "/images/honeycomb.webp" },
     { href: "/shop?category=floral-honey", name: t("عسل تک‌گل", "Single-flower honey"), line: from("acacia-honey"), image: "/images/acacia-blossom.webp" },
     { href: "/shop?category=raw-honey", name: t("عسل خام", "Raw honey"), line: from("wildflower-raw-honey"), image: "/images/meadow.webp" },
-    { href: "/gift-sets", name: t("بسته‌های هدیه", "Gift sets"), line: count(lang, gifts.length, "بسته", "set"), image: "/images/fa/set-tasting.webp" },
+    { href: "/gift-sets", name: t("بسته‌های هدیه", "Gift sets"), line: count(lang, gifts.length, "بسته", "set"), image: "/images/dastranj/set-tasting.webp" },
     { href: "/shop?category=bee-products", name: t("فراورده‌های کندو", "From the hive"), line: from("bee-pollen"), image: "/images/pollen-bowl.webp" },
     { href: "/shop/lavender-honey", name: t("عسل اسطوخودوس", "Lavender honey"), line: from("lavender-honey"), image: "/images/lavender.webp" },
-    { href: "/shop", name: t("همهٔ محصولات", "All products"), line: count(lang, catalog.length, "محصول", "product"), image: "/images/fa/lineup.webp" },
+    { href: "/shop", name: t("همهٔ محصولات", "All products"), line: count(lang, catalog.length, "محصول", "product"), image: "/images/dastranj/lineup.webp" },
   ].filter((c) => c.line);
 
   // The shop's own order.
@@ -94,6 +95,7 @@ export default async function HomePage() {
     .slice(0, 3);
   const seasonal = catalog.find((p) => p.isSeasonal);
   const start = Math.max(0, honeys.findIndex((h) => h.card.slug === "wildflower-raw-honey"));
+  const latest = articles.slice(0, 3).map(articleCard);
   const questions = faq(lang, settings).flatMap((g, i) => g.items.slice(0, i ? 2 : 1));
 
   return (
@@ -101,27 +103,27 @@ export default async function HomePage() {
       {honeys.length > 0 && <HomeHero honeys={honeys} />}
 
       {best.length > 0 && (
-        <section aria-labelledby="best" className="shell section">
+        <Part aria-labelledby="best" className="shell section">
           <SectionHead id="best" title={t("پرفروش‌ترین عسل‌ها", "Best sellers")} center />
           <HomeBest honeys={best} />
-        </section>
+        </Part>
       )}
 
       {honeys.length > 1 && (
-        <section aria-labelledby="finder" className="shell section">
+        <Part aria-labelledby="finder" className="shell section">
           <SectionHead id="finder" title={t("کدام عسل به شما می‌خورد؟", "Which honey suits you?")}>
             <p>{t("بگویید برای چه می‌خواهید تا شیشه‌اش را نشان بدهیم.", "Tell us what it’s for and we’ll point at a jar.")}</p>
           </SectionHead>
           <HomeFinder honeys={honeys} start={start} />
-        </section>
+        </Part>
       )}
 
-      <section aria-labelledby="collections" className="shell section">
+      <Part aria-labelledby="collections" className="shell section">
         <SectionHead id="collections" title={t("از کدام قفسه شروع کنیم؟", "Which shelf first?")} more={{ href: "/shop", label: t("رفتن به فروشگاه", "Go to the shop") }} />
         <CollectionIndex items={collections} />
-      </section>
+      </Part>
 
-      <section aria-labelledby="story" className="section comb relative isolate [--comb-ink:#f3e3bd]">
+      <Part aria-labelledby="story" className="section comb relative isolate [--comb-ink:#f3e3bd]">
         <div className="shell">
           <SectionHead id="story" title={t("از کندو تا خانه", "From hive to home")} center>
             <p>
@@ -141,37 +143,35 @@ export default async function HomePage() {
             </Button>
           </p>
         </div>
-      </section>
+      </Part>
 
       {seasonal && (
-        <div className="shell section">
+        <Part className="shell section">
           <SeasonalOffer product={seasonal} catalog={catalog} />
-        </div>
+        </Part>
       )}
 
       {recipes.length > 0 && (
-        <section aria-labelledby="recipes" className="shell section">
+        <Part aria-labelledby="recipes" className="shell section">
           <SectionHead id="recipes" title={t("امروز چه می‌پزید؟", "What are you making?")} more={{ href: "/recipes", label: t(`هر ${number(lang, recipes.length)} دستور`, `All ${recipes.length} recipes`) }} />
-          <HomeRecipes
-            recipes={recipes.map(({ id, slug, title, excerpt, cover, totalMinutes, difficulty, productSlug, category, categoryName }) => ({ id, slug, title, excerpt, cover, totalMinutes, difficulty, productSlug, category, categoryName }))}
-          />
-        </section>
+          <HomeRecipes recipes={recipes.map(recipeCard)} />
+        </Part>
       )}
 
       {articles.length > 0 && (
-        <section aria-labelledby="journal" className="shell section">
+        <Part aria-labelledby="journal" className="shell section">
           <SectionHead id="journal" title={t("از یادداشت‌ها", "From the journal")} more={{ href: "/journal", label: t("همهٔ یادداشت‌ها", "Read the journal") }} />
           <ul className="no-scrollbar -mx-4 -my-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-3 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
-            {articles.slice(0, 3).map((a, i) => (
+            {latest.map((a, i) => (
               <li key={a.id} data-reveal className="w-[82%] shrink-0 snap-center md:w-auto" style={{ "--i": i } as React.CSSProperties}>
-                <ArticleCard article={a} sizes="(min-width: 768px) 26rem, 80vw" />
+                <ArticleCard article={a} sizes="(min-width: 768px) 24rem, 72vw" />
               </li>
             ))}
           </ul>
-        </section>
+        </Part>
       )}
 
-      <section aria-labelledby="questions" className="shell section">
+      <Part aria-labelledby="questions" className="shell section">
         <SectionHead id="questions" title={t("قبل از خرید", "Before you order")} center />
         <FaqList items={questions} className="mx-auto max-w-3xl" />
         <p className="mt-6 text-center">
@@ -179,7 +179,7 @@ export default async function HomePage() {
             <Link href="/faq">{t("همهٔ پرسش‌ها", "All questions")}</Link>
           </Button>
         </p>
-      </section>
+      </Part>
     </>
   );
 }

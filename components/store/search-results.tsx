@@ -2,7 +2,8 @@
 
 import { Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { Button } from "@/components/ui/button";
 import type { CardProduct } from "@/lib/card";
 import { count } from "@/lib/format";
@@ -135,8 +136,8 @@ function Group({ id, title, className, children }: { id: string; title: string; 
 /** Takes the ref on, because the exit animation measures the list item. */
 function Item({ className, children, ref }: { className?: string; children: React.ReactNode; ref?: React.Ref<HTMLLIElement> }) {
   return (
-    <motion.li ref={ref} layout="position" transition={move} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} className={className}>
+    <m.li ref={ref} layout="position" transition={move} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} className={className}>
       {children}
-    </motion.li>
+    </m.li>
   );
 }

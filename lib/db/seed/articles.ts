@@ -12,7 +12,7 @@ export const seedArticles: (typeof articles.$inferInsert)[] = [
     category: "Tasting",
     featured: true,
     publishedAt: on(2026, 12, 8),
-    cover: cover("fa/lineup", "Five jars of honey ordered from pale straw to near black"),
+    cover: cover("dastranj/lineup", "Five jars of honey ordered from pale straw to near black"),
     body: `Put five honeys on a windowsill and you get something close to a paint chart. At one end is acacia, so pale you can read a newspaper through it. At the other is forest honey, which looks black until the sun gets behind it and turns it red.
 
 The trade has a ruler for this. It's called the Pfund scale, and it measures colour in millimetres. A sample of honey is compared with a long wedge of amber glass that is thin at one end and thick at the other, and the grader slides it along until the two match. The distance is the number. Water white honey sits below 8 mm. Dark amber starts above 114.

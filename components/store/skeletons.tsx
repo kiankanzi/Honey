@@ -22,16 +22,6 @@ export function CardSkeletons({ count = 6, className }: { count?: number; classN
   );
 }
 
-export function ShopSkeleton() {
-  const t = useTwo();
-  return (
-    <div role="status" aria-label={t("در حال باز شدن", "Loading")} className="shell grid gap-5 pb-20 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
-      <Skeleton className="h-14 rounded-2xl lg:h-[32rem]" />
-      <CardSkeletons count={6} />
-    </div>
-  );
-}
-
 export function ArticleSkeleton() {
   const t = useTwo();
   return (
@@ -39,21 +29,6 @@ export function ArticleSkeleton() {
       <Skeleton className="h-12 w-full max-w-2xl" />
       <Skeleton className="h-6 w-full max-w-xl" />
       <Skeleton className="mt-6 aspect-2/1 w-full rounded-2xl" />
-    </div>
-  );
-}
-
-export function ProductSkeleton() {
-  const t = useTwo();
-  return (
-    <div role="status" aria-label={t("در حال باز شدن", "Loading")} data-own-bar className="shell grid min-h-[90svh] content-start gap-6 py-10 lg:grid-cols-2 lg:gap-10">
-      <Skeleton className="aspect-square w-full rounded-2xl" />
-      <div className="grid content-start gap-4">
-        <Skeleton className="h-12 w-3/4" />
-        <Skeleton className="h-6 w-full" />
-        <Skeleton className="h-6 w-2/3" />
-        <Skeleton className="mt-4 h-72 w-full rounded-2xl" />
-      </div>
     </div>
   );
 }

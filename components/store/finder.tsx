@@ -103,7 +103,7 @@ export function FinderTile({ jars, className }: { jars: string[]; className?: st
       </div>
       <span aria-hidden className="flex flex-1 items-end justify-center gap-[1.5%] md:max-w-[26rem]">
         {jars.slice(0, 6).map((src) => (
-          <Jar key={src} src={src} sizes="5rem" flies={false} className="min-w-0 flex-1" />
+          <Jar key={src} src={src} sizes="4rem" flies={false} className="min-w-0 flex-1" />
         ))}
       </span>
     </div>

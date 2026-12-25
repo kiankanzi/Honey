@@ -1,13 +1,14 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useMemo, useState } from "react";
 import { rank, wishFrom, wishQuery, type FinderHoney, type Wish } from "@/lib/finder";
 import { money } from "@/lib/format";
 import { cutoutFor, gradeFor, roomFor, roomProps } from "@/lib/honey";
 import { localPath, number } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { useAddress } from "./address";
 import { AddButton } from "./add-button";
 import { Questions, Reasons } from "./finder";
 import { SectionHead } from "./heading";
@@ -25,7 +26,7 @@ const glide = { duration: 0.85, ease: settle } as const;
 export function FindPage({ honeys, harvest }: { honeys: FinderHoney[]; harvest: Record<string, string> }) {
   const lang = useLang();
   const t = useTwo();
-  const wish = wishFrom(useSearchParams());
+  const wish = wishFrom(useAddress());
   const set = (w: Wish) => window.history.replaceState(null, "", `${localPath(lang, "/find")}?${wishQuery(w)}`);
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [opened, setOpened] = useState<string | null>(null);
@@ -40,11 +41,11 @@ export function FindPage({ honeys, harvest }: { honeys: FinderHoney[]; harvest: 
     carry();
   };
   const picture = (slug: string, sizes: string, main: boolean) => (
-    <motion.div layoutId={`match-${slug}`} transition={glide} className="w-full">
+    <m.div layoutId={`match-${slug}`} transition={glide} className="w-full">
       <Carried slug={slug} active={carried && opened === slug}>
         <Jar src={cutoutFor(slug)!} sizes={sizes} flies={main} eager={main} />
       </Carried>
-    </motion.div>
+    </m.div>
   );
 
   return (
@@ -67,7 +68,7 @@ export function FindPage({ honeys, harvest }: { honeys: FinderHoney[]; harvest: 
               <div className="w-[46%] sm:w-[68%]">{picture(card.slug, "(min-width: 1024px) 16rem, 45vw", true)}</div>
             </div>
             <AnimatePresence initial={false} mode="popLayout">
-              <motion.div key={card.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.14 } }} transition={{ duration: 0.6, ease: settle }} className="px-2 pb-2.5 sm:py-5 sm:pe-5">
+              <m.div key={card.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.14 } }} transition={{ duration: 0.6, ease: settle }} className="px-2 pb-2.5 sm:py-5 sm:pe-5">
                 <h2 className="text-d3" role="status">
                   <span className="sr-only">{t("بهترین انتخاب: ", "Best match: ")}</span>
                   <ProductLink slug={card.slug} onCarry={() => open(card.slug)} className="underline-offset-[0.2em] hover:underline">
@@ -78,7 +79,7 @@ export function FindPage({ honeys, harvest }: { honeys: FinderHoney[]; harvest: 
                 <Reasons reasons={best.reasons} className="mt-4 text-[0.9375rem]" />
                 <SizeWords product={card} value={variantId} onChange={(v) => setChosen({ ...chosen, [card.id]: v })} className="mt-5" />
                 <AddButton product={card} variantId={variantId} label={t("افزودن به سبد", "Add to cart")} price className="mt-3 w-full px-5" />
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
 
@@ -86,21 +87,21 @@ export function FindPage({ honeys, harvest }: { honeys: FinderHoney[]; harvest: 
             <h2 className="font-bold">{t("بعد از آن", "Next best")}</h2>
             <ol className="mt-3 grid grid-cols-5 gap-2 md:gap-3">
               {rest.slice(0, 5).map(({ honey, reasons }) => (
-                <motion.li layout="position" key={honey.card.id} transition={glide} className="min-w-0 text-center">
+                <m.li layout="position" key={honey.card.id} transition={glide} className="min-w-0 text-center">
                   <ProductLink slug={honey.card.slug} onCarry={() => open(honey.card.slug)} title={(reasons.find((r) => !r.ok) ?? reasons[0])?.text} className="group block">
                     <span {...roomProps(roomFor(honey.card))} className="room flex aspect-square items-end justify-center rounded-md px-[14%] pb-[10%]">
                       {picture(honey.card.slug, "6rem", false)}
                     </span>
                     <span className="mt-1.5 block text-xs leading-snug font-semibold underline-offset-4 group-hover:underline sm:text-sm">{honey.card.short}</span>
                   </ProductLink>
-                </motion.li>
+                </m.li>
               ))}
             </ol>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="compare" className="shell section">
+      <section aria-labelledby="compare" className="later shell section">
         <SectionHead id="compare" title={t("همه کنار هم", "Side by side")}>
           <p>{t("از روشن‌ترین تا تیره‌ترین؛ اینکه هرکدام چه مزه‌ای دارد و با چه می‌چسبد.", "From the palest to the darkest, with what each one tastes of and what we’d eat it with.")}</p>
         </SectionHead>
@@ -119,7 +120,7 @@ export function FindPage({ honeys, harvest }: { honeys: FinderHoney[]; harvest: 
                   <th key={c.id} scope="col" className={cn("px-2 pt-3 pb-3 text-start font-normal transition-colors duration-500", c.id === card.id && "bg-secondary")}>
                     <Link href={`/shop/${c.slug}`} className="group block">
                       <span {...roomProps(roomFor(c))} className="room flex aspect-[1.2] items-end justify-center overflow-hidden rounded-md pb-[8%]">
-                        <Jar src={cutoutFor(c.slug)!} sizes="8rem" className="w-[54%]" />
+                        <Jar src={cutoutFor(c.slug)!} sizes="6rem" className="w-[54%]" />
                       </span>
                       <span className="mt-2.5 block px-1.5 font-bold underline-offset-4 group-hover:underline">{c.short}</span>
                     </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { CardProduct } from "@/lib/card";
@@ -10,17 +10,10 @@ import { Jar } from "./jar";
 import { Link, useLang, useTwo } from "./lang";
 import { settle } from "./motion";
 import { Photo } from "./photo";
-import { firstSize, Purchase } from "./purchase";
+import { firstSize, jarScale, Purchase } from "./purchase";
 
-/** How big to draw a jar next to the others of its kind. Softened, so the small one isn't lost. */
-export function jarScale(product: CardProduct, variantId: string) {
-  const grams = product.variants.map((v) => v.grams ?? 0);
-  const own = product.variants.find((v) => v.id === variantId)?.grams ?? 0;
-  const most = Math.max(...grams);
-  return own && most ? (own / most) ** 0.2 : 1;
-}
-
-export function QuickView({
+/** A product without leaving the list. */
+export default function QuickView({
   product,
   open,
   onOpenChange,
@@ -41,14 +34,14 @@ export function QuickView({
         <div data-product className="contents">
           <div {...roomProps(roomFor(product))} className="room relative m-2.5 aspect-4/3 overflow-hidden rounded-lg md:aspect-auto md:min-h-[32rem]">
             {cutout ? (
-              <motion.div
+              <m.div
                 className="absolute inset-x-0 bottom-[12%] mx-auto w-[44%] origin-bottom md:w-[62%]"
                 initial={false}
                 animate={{ scale: jarScale(product, variantId) }}
                 transition={{ duration: 0.6, ease: settle }}
               >
                 <Jar src={cutout} alt={image?.alt ?? product.name} sizes="(min-width: 768px) 20rem, 44vw" />
-              </motion.div>
+              </m.div>
             ) : (
               <Photo src={image?.src ?? ""} alt={image?.alt ?? product.name} sizes="(min-width: 768px) 28rem, 100vw" />
             )}

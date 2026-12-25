@@ -35,7 +35,7 @@ export function HomeRecipes({ recipes }: { recipes: HomeRecipe[] }) {
       <ul key={now.id} className="no-scrollbar -mx-4 -my-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-3 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
         {shown.map((r, i) => (
           <li key={r.id} className="rise w-[82%] shrink-0 snap-center md:w-auto" style={{ "--i": i } as React.CSSProperties}>
-            <RecipeCard recipe={r} sizes="(min-width: 768px) 26rem, 80vw" />
+            <RecipeCard recipe={r} sizes="(min-width: 768px) 24rem, 72vw" />
           </li>
         ))}
       </ul>

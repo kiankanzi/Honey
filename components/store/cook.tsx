@@ -1,7 +1,8 @@
 "use client";
 
 import { ChefHat, Timer, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -123,7 +124,7 @@ export function Cook({ title, steps, ingredients, className }: { title: string; 
           </div>
           <div aria-live="polite" className="relative flex flex-col justify-center px-5 py-6 md:px-12 lg:px-20">
             <AnimatePresence initial={false} mode="popLayout">
-              <motion.div key={at} initial={{ opacity: 0, x: lang === "fa" ? -32 : 32 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.5, ease: settle }}>
+              <m.div key={at} initial={{ opacity: 0, x: lang === "fa" ? -32 : 32 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.5, ease: settle }}>
                 <p>
                   <span className="mb-3 block text-lg text-muted-foreground">
                     {t(`مرحلهٔ ${number(lang, at + 1)} از ${number(lang, steps.length)}`, `Step ${at + 1} of ${steps.length}`)}
@@ -138,7 +139,7 @@ export function Cook({ title, steps, ingredients, className }: { title: string; 
                     </Button>
                   ))}
                 </div>
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
         </div>

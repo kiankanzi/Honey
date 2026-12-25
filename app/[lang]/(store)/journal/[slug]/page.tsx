@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { SectionHead } from "@/components/store/heading";
 import { Crumbs } from "@/components/store/page-header";
 import { Photo } from "@/components/store/photo";
 import { Prose } from "@/components/store/prose";
 import { ReadingLine } from "@/components/store/reading-line";
-import { ArticleSkeleton } from "@/components/store/skeletons";
 import { ArticleCard, ArticleMeta } from "@/components/store/story-cards";
-import { getArticles } from "@/lib/data/editorial";
+import { Part } from "@/components/store/part";
+import { articleCard, getArticles } from "@/lib/data/editorial";
 import { two } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
 import { pageMeta } from "@/lib/meta";
@@ -27,15 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/journal/[s
   return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: new Date(article.publishedAt).toISOString() } };
 }
 
-export default function ArticlePage(props: PageProps<"/[lang]/journal/[slug]">) {
-  return (
-    <Suspense fallback={<ArticleSkeleton />}>
-      <Article params={props.params} />
-    </Suspense>
-  );
-}
-
-async function Article({ params }: Pick<PageProps<"/[lang]/journal/[slug]">, "params">) {
+export default async function ArticlePage({ params }: PageProps<"/[lang]/journal/[slug]">) {
   const lang = await pageLang();
   const t = two(lang);
   const { slug } = await params;
@@ -82,16 +73,16 @@ async function Article({ params }: Pick<PageProps<"/[lang]/journal/[slug]">, "pa
           </div>
         </article>
       </ReadingLine>
-      <section aria-labelledby="more" className="shell section pt-0!">
+      <Part aria-labelledby="more" className="shell section pt-0!">
         <SectionHead id="more" title={t("بعدش این را بخوانید", "Read next")} more={{ href: "/journal", label: t("همهٔ یادداشت‌ها", "Read the journal") }} />
         <ul className="no-scrollbar -mx-4 -my-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-3 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
           {related.map((a) => (
             <li key={a.id} className="w-[82%] shrink-0 snap-center md:w-auto">
-              <ArticleCard article={a} />
+              <ArticleCard article={articleCard(a)} />
             </li>
           ))}
         </ul>
-      </section>
+      </Part>
     </>
   );
 }

@@ -72,7 +72,7 @@ export type CheckoutState = FormState & { token?: string; stale?: boolean };
 class OutOfStock extends Error {}
 
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const orderNumber = () => `HV-${Array.from({ length: 7 }, () => LETTERS[randomInt(LETTERS.length)]).join("")}`;
+const orderNumber = () => `DR-${Array.from({ length: 7 }, () => LETTERS[randomInt(LETTERS.length)]).join("")}`;
 
 /**
  * Creates an order that is waiting for payment. No payment provider is connected, so nothing is

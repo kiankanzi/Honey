@@ -64,12 +64,12 @@ export const roomProps = (room: Room) => ({ style: { "--wall": room.wall, "--glo
 
 /** Jars photographed on a clear background, so they can stand in any room. */
 const cutouts: Record<string, string> = {
-  "acacia-honey": "/images/fa/cutout-acacia.webp",
-  "lavender-honey": "/images/fa/cutout-lavender.webp",
-  "honey-ginger-blend": "/images/fa/cutout-ginger.webp",
-  "wildflower-raw-honey": "/images/fa/cutout-wildflower.webp",
-  "chestnut-honey": "/images/fa/cutout-chestnut.webp",
-  "forest-honey": "/images/fa/cutout-forest.webp",
+  "acacia-honey": "/images/dastranj/cutout-acacia.webp",
+  "lavender-honey": "/images/dastranj/cutout-lavender.webp",
+  "honey-ginger-blend": "/images/dastranj/cutout-ginger.webp",
+  "wildflower-raw-honey": "/images/dastranj/cutout-wildflower.webp",
+  "chestnut-honey": "/images/dastranj/cutout-chestnut.webp",
+  "forest-honey": "/images/dastranj/cutout-forest.webp",
 };
 export const cutoutFor = (slug: string): string | null => cutouts[slug] ?? null;
 /** Every cut-out has these dimensions. */

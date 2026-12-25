@@ -14,6 +14,14 @@ import { WishlistButton } from "./wishlist-button";
 
 export const firstSize = (product: CardProduct) => (product.variants.find((v) => v.stock > 0) ?? product.variants[0]).id;
 
+/** How big to draw a jar next to the others of its kind. Softened, so the small one isn't lost. */
+export function jarScale(product: CardProduct, variantId: string) {
+  const grams = product.variants.map((v) => v.grams ?? 0);
+  const own = product.variants.find((v) => v.id === variantId)?.grams ?? 0;
+  const most = Math.max(...grams);
+  return own && most ? (own / most) ** 0.2 : 1;
+}
+
 /** Jar sizes as one control. Sizes we've run out of are struck through. */
 export function Sizes({
   product,

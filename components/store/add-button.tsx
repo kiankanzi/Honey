@@ -1,15 +1,16 @@
 "use client";
 
 import { Check, Plus } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { CardProduct } from "@/lib/card";
 import { cart, lastAdded } from "@/lib/cart";
 import { MAX_PER_LINE } from "@/lib/site";
 import { number, two, type Lang } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 import { flyToCart } from "./fly";
 import { useLang, useTwo } from "./lang";
 import { settle } from "./motion";
@@ -102,7 +103,7 @@ export function AddButton({
       }}
     >
       <AnimatePresence initial={false} mode="popLayout">
-        <motion.span
+        <m.span
           key={done ? "done" : "add"}
           initial={{ y: 14, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -123,7 +124,7 @@ export function AddButton({
               {price && <LivePrice toman={variant.price * qty} />}
             </>
           )}
-        </motion.span>
+        </m.span>
       </AnimatePresence>
     </Button>
   );

@@ -3,7 +3,7 @@ import { latinDigits, type Both } from "./i18n";
 
 /** Shop settings an administrator can change without a deploy. */
 export const defaultSettings = {
-  contactEmail: "hello@hiven.example",
+  contactEmail: "hello@dastranj.example",
   instagram: "",
   pinterest: "",
   facebook: "",

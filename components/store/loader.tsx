@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 import { digits } from "@/lib/i18n";
 import { useLang, useTwo } from "./lang";
 import { LogoTile } from "./logo";
+import { moves } from "./motion";
 
 /** Never keep anyone waiting longer than this from the moment they opened the page, however slow the connection is. */
 const LONGEST = 9000;
 /** Long enough to see the tile fill, even when everything was already in the browser's cache. */
-const SHORTEST = 650;
+const SHORTEST = 500;
 
 /** Asks for a picture without touching the page's own element, which React may not have taken over yet. */
 const ready = (img: HTMLImageElement) => {
@@ -19,6 +20,22 @@ const ready = (img: HTMLImageElement) => {
   copy.src = img.src;
   return copy.decode();
 };
+
+/**
+ * Lets the page take its shape a section at a time, so it can answer in between, and gathers the
+ * pictures this screen shows. The rest of a section's life is up to the "later" rule in globals.css.
+ */
+async function unfold() {
+  const pictures = new Set<HTMLImageElement>();
+  const parts = [...document.querySelectorAll<HTMLElement>("[data-site-header], #main > :not(.later), .held, .later")];
+  for (const part of parts) {
+    if (part.matches(".held")) part.style.contentVisibility = "visible";
+    if (part.matches(".later")) part.style.contentVisibility = "auto";
+    await wait(0);
+    for (const img of part.querySelectorAll("img")) if (img.checkVisibility()) pictures.add(img);
+  }
+  return { parts, pictures: [...pictures] };
+}
 
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
@@ -41,6 +58,7 @@ export function Loader() {
     const el = box.current;
     if (!el || !("loading" in root.dataset)) return;
     let over = false;
+    let undo = () => {};
 
     const show = (part: number) => {
       el.style.setProperty("--level", String(part));
@@ -53,10 +71,11 @@ export function Loader() {
       over = true;
       show(1);
       const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (!still) await wait(320);
+      if (!still) await wait(120);
       el.dataset.leaving = "";
       delete root.dataset.loading;
-      const options = { duration: still ? 150 : 620, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" } as const;
+      undo();
+      const options = { duration: still ? 150 : 540, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "forwards" } as const;
       const moves = [el.querySelector("[data-veil]")!.animate({ opacity: [1, 0] }, { ...options, easing: "ease-out" }), count.current!.animate({ opacity: [1, 0] }, { ...options, duration: 160 })];
       const home = [...document.querySelectorAll("[data-site-header] [data-logo-tile]")].find((x) => x.getClientRects().length);
       if (tile.current && home && !still && scrollY < 200) {
@@ -73,13 +92,16 @@ export function Loader() {
       delete el.dataset.leaving;
     };
 
-    const start = () => {
+    const start = async () => {
+      const code = moves();
       // Pictures wait to be scrolled to by themselves. Here they're all asked for, except the ones this screen never shows.
-      const pictures = [...document.querySelectorAll<HTMLImageElement>("[data-site-header] img, #main img")].filter((img) => img.getClientRects().length);
+      const { parts, pictures } = await unfold();
+      undo = () => parts.forEach((part) => part.style.removeProperty("content-visibility"));
       const jobs = [
+        code,
         document.fonts.ready,
         document.readyState === "complete" ? null : new Promise((done) => addEventListener("load", done, { once: true })),
-        wait(SHORTEST),
+        wait(Math.max(0, SHORTEST - performance.now())),
         ...pictures.map(ready),
       ];
       let here = 0;

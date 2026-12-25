@@ -36,7 +36,7 @@ export async function Header() {
     <header data-site-header style={{ viewTransitionName: "site-header" }} className="sticky top-3 z-40 mt-3">
       <div className="shell max-md:px-3">
         <div className="relative flex h-16 items-center justify-between gap-2 rounded-2xl border border-border bg-card ps-3 pe-2.5 shadow-lying lg:ps-4">
-          <Link href="/" aria-label={t("هایون، صفحهٔ اصلی", "HIVEN, home")} className="rounded-md p-1 pe-2">
+          <Link href="/" aria-label={t("دسترنج، صفحهٔ اصلی", "Dastranj, home")} className="rounded-md p-1 pe-2">
             <Logo lang={lang} />
           </Link>
           <nav aria-label={t("اصلی", "Main")} className="hidden lg:block">

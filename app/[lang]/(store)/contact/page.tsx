@@ -11,7 +11,7 @@ import { pageMeta } from "@/lib/meta";
 export async function generateMetadata(): Promise<Metadata> {
   const lang = await pageLang();
   const t = two(lang);
-  return pageMeta(lang, "/contact", t("تماس", "Contact"), t("دربارهٔ سفارش، یک عسل یا خرید عمده از ما بپرسید.", "Ask about an order, a honey, or stocking HIVEN."));
+  return pageMeta(lang, "/contact", t("تماس", "Contact"), t("دربارهٔ سفارش، یک عسل یا خرید عمده از ما بپرسید.", "Ask about an order, a honey, or stocking Dastranj."));
 }
 
 export default async function ContactPage() {

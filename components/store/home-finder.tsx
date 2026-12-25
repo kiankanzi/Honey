@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useMemo, useState } from "react";
 import { firstWish, rank, wishQuery, type FinderHoney, type Wish } from "@/lib/finder";
 import { cutoutFor, gradeFor, roomFor, roomProps, scaleColour } from "@/lib/honey";
@@ -76,7 +77,7 @@ export function HomeFinder({ honeys, start }: { honeys: FinderHoney[]; start: nu
 
       <div data-product {...roomProps(roomFor(card))} className="room flex flex-col items-center justify-center border-t px-5 py-7 text-center md:p-8 lg:border-s lg:border-t-0">
         <AnimatePresence initial={false} mode="popLayout">
-          <motion.div
+          <m.div
             key={card.id}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -93,7 +94,7 @@ export function HomeFinder({ honeys, start }: { honeys: FinderHoney[]; start: nu
               }
               className="mt-3 text-start text-[0.9375rem]"
             />
-          </motion.div>
+          </m.div>
         </AnimatePresence>
         <AddButton product={card} price className="mt-5 w-full max-w-sm px-5" label={t("افزودن به سبد", "Add to cart")} />
         <Link href={way === "ask" ? `/find?${wishQuery(wish)}` : "/find"} className="group mt-3 inline-flex items-center gap-2 py-1.5 font-bold text-brand">
@@ -110,7 +111,7 @@ function Answer({ card }: { card: FinderHoney["card"] }) {
   return (
     <>
       <Carried slug={card.slug} active={carried}>
-        <Jar src={cutoutFor(card.slug)!} sizes="12rem" className="w-32 md:w-44" />
+        <Jar src={cutoutFor(card.slug)!} sizes="(min-width: 1024px) 12rem, 8rem" className="w-32 md:w-44" />
       </Carried>
       <p role="status" className="heading mt-5 text-d3">
         <ProductLink slug={card.slug} onCarry={carry} className="underline-offset-[0.25em] hover:underline">

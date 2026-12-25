@@ -1,11 +1,12 @@
 {
-  "name": "hiven",
+  "name": "dastranj",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "prebuild": "npm run db:setup",
     "build": "next build",
+    "postbuild": "node --import tsx scripts/compile-hint.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",

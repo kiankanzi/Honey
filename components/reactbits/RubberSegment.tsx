@@ -4,7 +4,9 @@
 'use client';
 
 import React, { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
+import { useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
+import * as m from 'motion/react-m';
+import { animate } from './animate';
 
 export type RubberSegmentSize = 'sm' | 'md' | 'lg';
 export type RubberSegmentItem = string | { value: string; label: ReactNode; icon?: ReactNode; disabled?: boolean; name?: string };
@@ -412,7 +414,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
           {item.label}
         </button>
       ))}
-      <motion.div
+      <m.div
         className="pointer-events-none absolute inset-[var(--rs-inset)] grid grid-flow-col auto-cols-auto group-data-[equal]:auto-cols-[minmax(0,1fr)] [background:var(--rs-thumb)] [color:var(--rs-ink-active)]"
         aria-hidden="true"
         style={{ clipPath }}
@@ -426,7 +428,7 @@ const RubberSegment: React.FC<RubberSegmentProps> = ({
             {item.label}
           </span>
         ))}
-      </motion.div>
+      </m.div>
     </div>
   );
 };

@@ -17,13 +17,16 @@ export const readingTime = (lang: Lang, n: number) => (lang === "fa" ? `${minute
 /** How a card lies down on a phone. */
 const lying = "max-sm:grid max-sm:grid-cols-[7rem_minmax(0,1fr)] max-sm:rounded-xl max-sm:p-2";
 
+/** How wide a card's picture is: a card in a row keeps it small beside the words on a phone. */
+const shown = (row?: boolean) => `(min-width: 1024px) 24rem, (min-width: 640px) calc(50vw - 2rem), ${row ? "7.5rem" : "calc(100vw - 3.25rem)"}`;
+
 /** A dish, with the honey it's cooked with standing in the corner of the picture. */
 export function RecipeCard({
   recipe,
-  sizes = "(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 90vw",
   headingLevel: Heading = "h3",
   lead,
   row,
+  sizes = shown(row),
 }: {
   recipe: Pick<RecipeView, "slug" | "title" | "excerpt" | "cover" | "totalMinutes" | "difficulty" | "productSlug">;
   sizes?: string;
@@ -38,7 +41,7 @@ export function RecipeCard({
   return (
     <article className={cn("panel panel-press relative flex h-full flex-col p-2.5", lead && "md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]", row && lying)}>
       <div className={cn("relative shrink-0 overflow-hidden rounded-md bg-secondary", lead ? "aspect-[1.5] md:aspect-[1.6]" : "aspect-[1.35]", row && "max-sm:aspect-auto")}>
-        <Photo src={recipe.cover.src} alt={recipe.cover.alt} sizes={sizes} loading={lead ? "eager" : "lazy"} />
+        <Photo src={recipe.cover.src} alt={recipe.cover.alt} sizes={sizes} loading={lead ? "eager" : "lazy"} fetchPriority={lead ? "high" : undefined} />
         {jar && (
           <span aria-hidden className={cn("absolute end-2 bottom-2 grid size-14 place-items-end justify-center rounded-[10px] bg-white/95 pb-1.5 shadow-lying", row && "max-sm:hidden")}>
             <Jar src={jar} sizes="3rem" flies={false} className="w-9" />
@@ -75,7 +78,7 @@ export function ArticleMeta({ article, className }: { article: Pick<ArticleLike,
   );
 }
 
-export function ArticleCard({ article, headingLevel: Heading = "h3", lead, row, sizes = "(min-width: 1024px) 26rem, (min-width: 640px) 50vw, 90vw" }: { article: ArticleLike; headingLevel?: "h2" | "h3"; lead?: boolean; row?: boolean; sizes?: string }) {
+export function ArticleCard({ article, headingLevel: Heading = "h3", lead, row, sizes = shown(row) }: { article: ArticleLike; headingLevel?: "h2" | "h3"; lead?: boolean; row?: boolean; sizes?: string }) {
   return (
     <article className={cn("panel panel-press relative flex h-full flex-col p-2.5", lead && "md:grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]", row && lying)}>
       <div className={cn("relative shrink-0 overflow-hidden rounded-md bg-secondary", lead ? "aspect-[1.5] md:aspect-[1.6]" : "aspect-[1.6]", row && "max-sm:aspect-auto")}>

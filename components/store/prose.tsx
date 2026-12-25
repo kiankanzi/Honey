@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  */
 export function Prose({ text, className }: { text: string; className?: string }) {
   const blocks = text.replace(/\r/g, "").trim().split(/\n{2,}/);
-  return <div className={cn("prose-hiven", className)}>{blocks.map((b, i) => block(b, i))}</div>;
+  return <div className={cn("prose-page", className)}>{blocks.map((b, i) => block(b, i))}</div>;
 }
 
 /** A heading's own address on the page, in whatever script it's written. */

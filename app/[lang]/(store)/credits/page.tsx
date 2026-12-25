@@ -21,7 +21,7 @@ export default async function CreditsPage() {
         <div className="panel grid content-start gap-7 p-5 text-muted-foreground md:p-7">
           <section>
             <h2 className="mb-1.5 text-d4 text-foreground">{t("ساختهٔ کامپیوتر", "Made by computer")}</h2>
-            <p>{t("شیشه‌های هایون شبیه‌سازی سه‌بعدی‌اند و هرکدام به رنگ عسل خودش درآمده. این تصویرها هم با هوش مصنوعی ساخته شده‌اند و نشان می‌دهند هر چیز چه شکلی می‌تواند باشد:", "The HIVEN jars are computer renders, coloured to match each honey. These pictures were generated, and show how things may look:")}</p>
+            <p>{t("شیشه‌های دسترنج شبیه‌سازی سه‌بعدی‌اند و هرکدام به رنگ عسل خودش درآمده. این تصویرها هم با هوش مصنوعی ساخته شده‌اند و نشان می‌دهند هر چیز چه شکلی می‌تواند باشد:", "The Dastranj jars are computer renders, coloured to match each honey. These pictures were generated, and show how things may look:")}</p>
             <ul className="mt-3 grid gap-1.5">
               {generated[lang].map((g) => (
                 <li key={g} className="flex gap-3">

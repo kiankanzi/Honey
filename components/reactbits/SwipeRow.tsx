@@ -4,7 +4,9 @@
 'use client';
 
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import { useMotionValue, useReducedMotion, useTransform } from 'motion/react';
+import * as m from 'motion/react-m';
+import { animate } from './animate';
 import { Trash2 } from 'lucide-react';
 
 const HYST = 10;
@@ -426,7 +428,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
       }
     >
       <div className="relative overflow-hidden after:absolute after:inset-0 after:z-[2] after:pointer-events-none after:rounded-[inherit] [height:var(--sr-h)] [border-radius:var(--sr-r)] [background:var(--sr-row)]">
-        <motion.div
+        <m.div
           id={railId}
           onKeyDown={e => {
             if (e.key === 'Escape' || e.key === (s < 0 ? 'ArrowRight' : 'ArrowLeft')) {
@@ -464,11 +466,11 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
             </button>
           ))}
           {primary ? (
-            <motion.div
+            <m.div
               className="absolute top-0 h-full w-full [background:var(--sr-action)] group-data-[direction=left]:[left:calc(100%-var(--sr-a))] group-data-[direction=right]:[right:calc(100%-var(--sr-a))]"
               style={{ transform: blockXf }}
             >
-              <motion.button
+              <m.button
                 type="button"
                 className="group/action focus-visible:after:shadow-[inset_0_0_0_2px_currentColor] focus-visible:after:opacity-50 focus-visible:after:bg-transparent absolute top-0 grid h-full cursor-pointer touch-manipulation place-items-center border-0 bg-transparent p-0 [font:inherit] outline-none select-none [width:var(--sr-a)] [color:var(--sr-on-action)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] group-data-[direction=left]:left-0 group-data-[direction=right]:right-0 after:pointer-events-none after:absolute after:inset-0 after:bg-white after:opacity-0 after:content-[''] [@media(hover:hover)_and_(pointer:fine)]:after:[transition:opacity_150ms_ease] [@media(hover:hover)_and_(pointer:fine)]:hover:after:opacity-[0.08]"
                 style={{ transform: glyphXf }}
@@ -480,11 +482,11 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
                   </span>
                   <span>{primary.label}</span>
                 </span>
-              </motion.button>
-            </motion.div>
+              </m.button>
+            </m.div>
           ) : null}
-        </motion.div>
-        <motion.div
+        </m.div>
+        <m.div
           ref={surface}
           className="relative z-[1] flex h-full touch-pan-y items-center [background:var(--sr-row)] [color:var(--sr-text)] [-webkit-touch-callout:none] [-webkit-tap-highlight-color:transparent] group-data-[dragging]:select-none group-data-[dragging]:[&_*]:select-none"
           style={{ transform: surfaceXf }}
@@ -503,7 +505,7 @@ const SwipeRow: React.FC<SwipeRowProps> = ({
           >
             {n} {n === 1 ? 'action' : 'actions'}
           </button>
-        </motion.div>
+        </m.div>
       </div>
       <span className="sr-only" aria-live="polite">
         {say}

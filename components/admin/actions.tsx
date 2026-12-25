@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
-import { toast } from "sonner";
 import { useLang, useTwo } from "@/components/store/lang";
 import {
   AlertDialog,
@@ -19,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import type { Result } from "@/lib/actions/admin";
 import { localPath } from "@/lib/i18n";
 import { say } from "@/lib/messages";
+import { toast } from "@/lib/toast";
 
 /** Runs an action, says how it went, and hands the answer back. */
 export function useResult() {

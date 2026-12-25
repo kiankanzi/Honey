@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n";
+import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /** The cell of a comb with a drop in it. `level` is how far honey has risen in the tile, for the loading screen. */
@@ -18,7 +19,7 @@ export function Logo({ lang, className }: { lang: Lang; className?: string }) {
   return (
     <span className={cn("flex items-center gap-2.5 text-xl leading-none font-[850]", className)}>
       <LogoTile data-logo-tile="" />
-      {lang === "fa" ? "هایون" : <span className="tracking-[0.04em]">HIVEN</span>}
+      {site.name[lang]}
     </span>
   );
 }

@@ -1,18 +1,17 @@
 import { ChefHat, Check, Flame, Timer, Users } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { Cook } from "@/components/store/cook";
 import { SectionHead } from "@/components/store/heading";
 import { HoneyUsed } from "@/components/store/honey-used";
 import { Crumbs } from "@/components/store/page-header";
 import { Photo } from "@/components/store/photo";
-import { ArticleSkeleton } from "@/components/store/skeletons";
 import { Steps } from "@/components/store/steps";
 import { RecipeCard } from "@/components/store/story-cards";
+import { Part } from "@/components/store/part";
 import { toCard } from "@/lib/card";
 import { getProduct } from "@/lib/data/catalog";
-import { getRecipes } from "@/lib/data/editorial";
+import { getRecipes, recipeCard } from "@/lib/data/editorial";
 import { difficulty } from "@/lib/editorial";
 import { minutes } from "@/lib/format";
 import { two } from "@/lib/i18n";
@@ -32,15 +31,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/recipes/[s
   return pageMeta(lang, `/recipes/${recipe.slug}`, recipe.title, recipe.excerpt, recipe.cover.src);
 }
 
-export default function RecipePage(props: PageProps<"/[lang]/recipes/[slug]">) {
-  return (
-    <Suspense fallback={<ArticleSkeleton />}>
-      <Recipe params={props.params} />
-    </Suspense>
-  );
-}
-
-async function Recipe({ params }: Pick<PageProps<"/[lang]/recipes/[slug]">, "params">) {
+export default async function RecipePage({ params }: PageProps<"/[lang]/recipes/[slug]">) {
   const lang = await pageLang();
   const t = two(lang);
   const { slug } = await params;
@@ -103,7 +94,7 @@ async function Recipe({ params }: Pick<PageProps<"/[lang]/recipes/[slug]">, "par
             </div>
             <div className="panel rise p-2.5 shadow-floating!" style={{ "--i": 2 } as React.CSSProperties}>
               <div className="relative aspect-[1.4] overflow-hidden rounded-md bg-muted lg:aspect-[1.2]">
-                <Photo src={recipe.cover.src} alt={recipe.cover.alt} loading="eager" fetchPriority="high" quality={85} sizes="(min-width: 1024px) 40rem, 100vw" />
+                <Photo src={recipe.cover.src} alt={recipe.cover.alt} loading="eager" fetchPriority="high" quality={85} sizes="(min-width: 1024px) 40rem, calc(100vw - 3.25rem)" />
               </div>
             </div>
           </div>
@@ -149,16 +140,16 @@ async function Recipe({ params }: Pick<PageProps<"/[lang]/recipes/[slug]">, "par
         </div>
       </article>
 
-      <section aria-labelledby="more" className="shell section pt-0!">
+      <Part aria-labelledby="more" className="shell section pt-0!">
         <SectionHead id="more" title={t("بعدش چه بپزیم؟", "Cook next")} more={{ href: "/recipes", label: t("همهٔ دستورها", "All recipes") }} />
         <ul className="no-scrollbar -mx-4 -my-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-3 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0">
           {related.map((r) => (
             <li key={r.id} className="w-[82%] shrink-0 snap-center md:w-auto">
-              <RecipeCard recipe={r} />
+              <RecipeCard recipe={recipeCard(r)} />
             </li>
           ))}
         </ul>
-      </section>
+      </Part>
     </>
   );
 }

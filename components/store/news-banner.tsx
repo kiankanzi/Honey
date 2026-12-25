@@ -8,7 +8,7 @@ import { NewsletterForm } from "./newsletter-form";
 export function NewsBanner({ large }: { large?: boolean }) {
   const t = useTwo();
   return (
-    <section aria-labelledby="news" className={cn("shell", large ? "pt-8 pb-14 md:pt-10 md:pb-20" : "pt-4 pb-10 md:pt-6 md:pb-14")}>
+    <section aria-labelledby="news" className={cn("later shell", large ? "pt-8 pb-14 [--later:28rem] md:pt-10 md:pb-20 md:[--later:35rem]" : "pt-4 pb-10 [--later:18rem] md:pt-6 md:pb-14 lg:[--later:15rem]")}>
       <div className={cn("on-honey comb relative isolate overflow-hidden rounded-3xl shadow-floating [--comb-ink:rgb(255_255_255/0.4)]", large ? "px-5 py-12 text-center md:rounded-4xl md:py-20" : "grid grid-cols-[minmax(0,1fr)] items-center gap-x-10 gap-y-5 p-5 md:px-9 md:py-8 lg:grid-cols-[minmax(0,1fr)_26rem]")}>
         <div>
           <h2 id="news" className={large ? "mx-auto max-w-[24ch] text-d1" : "text-d3"}>

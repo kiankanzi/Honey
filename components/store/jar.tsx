@@ -14,7 +14,7 @@ export function Jar({ src, alt = "", sizes, className, eager, flies = true }: { 
         aria-hidden
         className="absolute inset-x-[4%] -bottom-[4%] h-[12%] bg-[radial-gradient(closest-side,rgb(51_32_15/0.4),transparent)]"
       />
-      <Image src={src} alt={alt} {...JAR} sizes={sizes} loading={eager ? "eager" : "lazy"} data-flies={flies ? "" : undefined} draggable={false} className="relative h-auto w-full" />
+      <Image src={src} alt={alt} {...JAR} sizes={sizes} loading={eager ? "eager" : "lazy"} fetchPriority={eager ? "high" : undefined} data-flies={flies ? "" : undefined} draggable={false} className="relative h-auto w-full" />
     </span>
   );
 }

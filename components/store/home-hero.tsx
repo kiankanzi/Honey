@@ -1,7 +1,8 @@
 "use client";
 
 import { CalendarDays, Plus, Utensils } from "lucide-react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { useScroll, useTransform } from "motion/react";
+import * as m from "motion/react-m";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { FinderHoney } from "@/lib/finder";
@@ -36,7 +37,7 @@ export function HomeHero({ honeys }: { honeys: FinderHoney[] }) {
 
   return (
     <section aria-labelledby="hero-title" className="shell grid items-center gap-x-10 gap-y-8 pt-8 pb-10 md:pt-14 lg:min-h-[calc(100svh-var(--header-h)-2rem)] lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:pt-6 lg:pb-14">
-      <div className="lg:max-w-[36rem]">
+      <div className="held lg:max-w-[36rem]">
         <Link href="/our-story" className="rise inline-flex items-center gap-2 rounded-full border border-edge bg-card px-3.5 py-1 text-sm font-semibold text-brand transition-colors duration-300 hover:border-input hover:bg-secondary">
           <span aria-hidden className="grid size-3.5 place-items-center rounded-full bg-accent">
             <span className="size-2 rounded-full bg-primary" />
@@ -109,8 +110,8 @@ function Fan({ honeys, now }: { honeys: FinderHoney[]; now: FinderHoney }) {
   const here = harvest ? Math.floor(harvest.at) : -1;
 
   return (
-    <div aria-hidden className="relative mx-auto h-[23.5rem] w-full max-w-[23rem] sm:h-[29rem] sm:max-w-[30rem] lg:h-[37rem] lg:max-w-[36rem]">
-      <motion.div style={month} className="absolute end-0 top-0 w-[62%] max-w-[18rem]">
+    <div aria-hidden className="held relative mx-auto h-[23.5rem] w-full max-w-[23rem] sm:h-[29rem] sm:max-w-[30rem] lg:h-[37rem] lg:max-w-[36rem]">
+      <m.div style={month} className="absolute end-0 top-0 w-[62%] max-w-[18rem]">
         <div className="panel rise p-4 shadow-floating" style={{ "--i": 5 } as React.CSSProperties}>
           <p className="flex items-center gap-3 font-bold max-sm:text-sm">
             <span className="tile size-9 rounded-[10px]">
@@ -130,9 +131,9 @@ function Fan({ honeys, now }: { honeys: FinderHoney[]; now: FinderHoney }) {
             <span>{months[lang][11]}</span>
           </p>
         </div>
-      </motion.div>
+      </m.div>
 
-      <motion.div style={jar} className="absolute start-0 top-[14%] z-10 w-[62%] max-w-[20rem] lg:start-[2%] lg:top-[17%]">
+      <m.div style={jar} className="absolute start-0 top-[14%] z-10 w-[62%] max-w-[20rem] lg:start-[2%] lg:top-[17%]">
         <div className="panel rise p-2.5 shadow-floating lg:p-3" style={{ "--i": 6 } as React.CSSProperties}>
           <div {...roomProps(roomFor(card))} className="room relative aspect-[0.98] overflow-hidden rounded-md">
             {honeys.map((h) => (
@@ -157,12 +158,12 @@ function Fan({ honeys, now }: { honeys: FinderHoney[]; now: FinderHoney }) {
             </span>
           </div>
         </div>
-      </motion.div>
+      </m.div>
 
-      <motion.div style={table} className="absolute end-[2%] bottom-0 z-20 w-[58%] max-w-[17rem]">
+      <m.div style={table} className="absolute end-[2%] bottom-0 z-20 w-[58%] max-w-[17rem]">
         <div className="panel rise p-2.5 shadow-floating" style={{ "--i": 7 } as React.CSSProperties}>
           <span className="relative block aspect-[2.3] overflow-hidden rounded-md">
-            <Photo src="/images/fa/sofreh.webp" alt="" sizes="17rem" loading="eager" />
+            <Photo src="/images/fa/sofreh.webp" alt="" sizes="(min-width: 640px) 16rem, 12.5rem" loading="eager" />
           </span>
           <p className="flex items-start gap-2.5 px-1 pt-3 pb-1 text-[0.8125rem] leading-relaxed lg:text-[0.9375rem]">
             <Utensils className="mt-1 size-4 shrink-0 text-brand" strokeWidth={2} />
@@ -171,7 +172,7 @@ function Fan({ honeys, now }: { honeys: FinderHoney[]; now: FinderHoney }) {
             </span>
           </p>
         </div>
-      </motion.div>
+      </m.div>
     </div>
   );
 }

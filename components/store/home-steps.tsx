@@ -27,7 +27,7 @@ export function HomeSteps({ steps }: { steps: Step[] }) {
             <Folding name={s.title} head={<h3 className="px-1.5 text-base font-bold lg:hidden">{s.title}</h3>}>
               <div className="max-lg:pt-3">
                 <span className="relative block aspect-[1.45] overflow-hidden rounded-md">
-                  <Photo src={s.image} alt={s.alt} sizes="(min-width: 1024px) 19rem, 90vw" />
+                  <Photo src={s.image} alt={s.alt} sizes="(min-width: 1024px) 18rem, 72vw" />
                 </span>
                 <div className="px-1.5 pt-3 pb-2 lg:px-2 lg:pt-4">
                   <h3 className="text-d4 max-lg:hidden">{s.title}</h3>

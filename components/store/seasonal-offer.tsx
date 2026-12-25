@@ -25,7 +25,7 @@ export async function SeasonalOffer({ product, catalog, className }: { product: 
         <Photo
           src="/images/fa/yalda.webp"
           alt={t("انار، خرمالو، گردو و یک کاسه عسل کنار شمع‌های روشن", "Pomegranates, persimmons, walnuts and a bowl of honey beside lit candles")}
-          sizes="(min-width: 1024px) 40rem, 100vw"
+          sizes="(min-width: 1024px) 40rem, calc(100vw - 3.25rem)"
         />
       </div>
       <div className="flex flex-col justify-center px-2.5 pt-6 pb-3 lg:px-8 lg:py-10">

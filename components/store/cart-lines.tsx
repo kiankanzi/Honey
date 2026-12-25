@@ -1,11 +1,12 @@
 "use client";
 
 import { X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { toast } from "sonner";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import SwipeRow from "@/components/reactbits/SwipeRow";
 import { cart, cartPanel, type CartLine } from "@/lib/cart";
 import { MAX_PER_LINE } from "@/lib/site";
+import { toast } from "@/lib/toast";
 import { Link, useLang, useTwo } from "./lang";
 import { Photo } from "./photo";
 import { LivePrice } from "./price";
@@ -26,7 +27,7 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
     <ul className="grid grid-cols-[minmax(0,1fr)]">
       <AnimatePresence initial={false}>
         {lines.map((l) => (
-          <motion.li key={l.variantId} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24 }} className="overflow-hidden not-last:border-b">
+          <m.li key={l.variantId} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24 }} className="overflow-hidden not-last:border-b">
             <SwipeRow
               direction={lang === "fa" ? "right" : "left"}
               label={t(`${l.name.fa}، ${l.label.fa}`, `${l.name.en}, ${l.label.en}`)}
@@ -81,7 +82,7 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
                 </div>
               </div>
             </SwipeRow>
-          </motion.li>
+          </m.li>
         ))}
       </AnimatePresence>
     </ul>

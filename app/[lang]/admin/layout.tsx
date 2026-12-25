@@ -11,7 +11,7 @@ import { pageLang } from "@/lib/lang";
 export async function generateMetadata(): Promise<Metadata> {
   const t = two(await pageLang());
   return {
-    title: { default: t("مدیریت فروشگاه", "Shop admin"), template: t("%s | مدیریت هایون", "%s | HIVEN admin") },
+    title: { default: t("مدیریت فروشگاه", "Shop admin"), template: t("%s | مدیریت دسترنج", "%s | Dastranj admin") },
     robots: { index: false, follow: false },
   };
 }
@@ -41,7 +41,7 @@ async function Guarded({ children }: { children: React.ReactNode }) {
     <div className="flex-1 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="border-e bg-muted max-lg:hidden">
         <div className="sticky top-0 flex h-svh flex-col overflow-y-auto p-4">
-          <Link href="/" className="mb-6 self-start px-4 pt-3 text-3xl" aria-label={t("هایون، بازگشت به فروشگاه", "HIVEN, back to the shop")}>
+          <Link href="/" className="mb-6 self-start px-4 pt-3 text-3xl" aria-label={t("دسترنج، بازگشت به فروشگاه", "Dastranj, back to the shop")}>
             <Logo lang={lang} />
           </Link>
           <AdminNav />

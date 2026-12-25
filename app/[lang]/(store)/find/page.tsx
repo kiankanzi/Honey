@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { ByAddress } from "@/components/store/address";
 import { FindPage } from "@/components/store/find-page";
-import { ProductSkeleton } from "@/components/store/skeletons";
 import { getCatalog } from "@/lib/data/catalog";
 import { getFinderHoneys } from "@/lib/data/finder";
 import { harvestOf } from "@/lib/honey";
@@ -20,20 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 }
 
-export default function Page(props: PageProps<"/[lang]/find">) {
-  return (
-    <Suspense fallback={<ProductSkeleton />}>
-      <Finder searchParams={props.searchParams} />
-    </Suspense>
-  );
-}
-
-/** Waits for the address so a shared result arrives already answered. */
-async function Finder({ searchParams }: Pick<PageProps<"/[lang]/find">, "searchParams">) {
-  await searchParams;
+export default async function Page() {
   const lang = await pageLang();
   const [honeys, catalog] = await Promise.all([getFinderHoneys(lang), getCatalog(lang)]);
   const blended = two(lang)("ترکیب پس از برداشت", "Blended after harvest");
   const harvest = Object.fromEntries(catalog.map((p) => [p.slug, harvestOf(lang, p.origin)?.label ?? (/\bblended\b|ترکیب/i.test(p.origin) ? blended : "")]));
-  return <FindPage honeys={honeys} harvest={harvest} />;
+  return (
+    <ByAddress>
+      <FindPage honeys={honeys} harvest={harvest} />
+    </ByAddress>
+  );
 }

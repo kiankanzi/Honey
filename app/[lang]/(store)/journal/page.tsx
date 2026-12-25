@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { ByAddress } from "@/components/store/address";
 import { ArticleBrowser } from "@/components/store/list-filter";
 import { PageHeader } from "@/components/store/page-header";
-import { ArticleSkeleton } from "@/components/store/skeletons";
 import { getArticles } from "@/lib/data/editorial";
 import { two } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
@@ -21,28 +20,21 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 }
 
-export default async function JournalPage(props: PageProps<"/[lang]/journal">) {
+export default async function JournalPage() {
   const lang = await pageLang();
   const t = two(lang);
+  const articles = await getArticles(lang);
   return (
     <>
       <PageHeader title={t("یادداشت‌ها", "Journal")}>
         <p>{t("هرچه دربارهٔ زنبور، چشیدن و نگه‌داری عسل یاد گرفته‌ایم، ساده و کوتاه.", "What we’ve learned about bees, tasting and keeping honey, written down plainly.")}</p>
       </PageHeader>
-      <Suspense fallback={<ArticleSkeleton />}>
-        <Browser searchParams={props.searchParams} />
-      </Suspense>
+      <ByAddress>
+        <ArticleBrowser
+          leadId={leadOf(articles)?.id}
+          articles={articles.map(({ id, slug, title, excerpt, cover, readingMinutes, publishedAt, category, categoryName, words }) => ({ id, slug, title, excerpt, cover, readingMinutes, publishedAt, category, categoryName, words }))}
+        />
+      </ByAddress>
     </>
-  );
-}
-
-async function Browser({ searchParams }: Pick<PageProps<"/[lang]/journal">, "searchParams">) {
-  await searchParams;
-  const articles = await getArticles(await pageLang());
-  return (
-    <ArticleBrowser
-      leadId={leadOf(articles)?.id}
-      articles={articles.map(({ id, slug, title, excerpt, cover, readingMinutes, publishedAt, category, categoryName, words }) => ({ id, slug, title, excerpt, cover, readingMinutes, publishedAt, category, categoryName, words }))}
-    />
   );
 }

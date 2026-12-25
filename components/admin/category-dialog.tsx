@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { toast } from "sonner";
 import { useLang, useTwo } from "@/components/store/lang";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { nameOf } from "@/lib/admin/fields";
 import type { categories } from "@/lib/db/schema";
 import { say } from "@/lib/messages";
+import { toast } from "@/lib/toast";
 import { CategoryForm } from "./editor";
 
 export function CategoryDialog({ category }: { category?: typeof categories.$inferSelect }) {

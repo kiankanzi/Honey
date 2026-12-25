@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/store/page-header";
 import { Photo } from "@/components/store/photo";
 import { Year } from "@/components/store/year";
 import { Button } from "@/components/ui/button";
+import { Part } from "@/components/store/part";
 import { getCatalog } from "@/lib/data/catalog";
 import { toYear } from "@/lib/data/story";
 import { two, type Both } from "@/lib/i18n";
@@ -69,8 +70,8 @@ export default async function OurStoryPage() {
       <PageHeader title={t("عسل نشانی یک جاست", "Honey is a record of a place")} image="/images/dawn-tree.webp" alt={t("نخستین روشنای صبح پشت درختی در دشت", "First light behind a tree in open country")} position="object-[42%_50%]">
         <p>
           {t(
-            "زنبور از چند کیلومتری کندو دورتر نمی‌رود. هرچه آن ماه همان‌جا گل داده باشد، در شان می‌نشیند. هایون برای این است که همان به دست شما برسد، بی‌آنکه صافش کنیم.",
-            "Bees work within a couple of miles of the hive. Whatever flowers there, in that month, is what ends up in the comb. HIVEN exists to get that to you without smoothing it over.",
+            "زنبور از چند کیلومتری کندو دورتر نمی‌رود. هرچه آن ماه همان‌جا گل داده باشد، در شان می‌نشیند. دسترنج برای این است که همان به دست شما برسد، بی‌آنکه صافش کنیم.",
+            "Bees work within a couple of miles of the hive. Whatever flowers there, in that month, is what ends up in the comb. Dastranj exists to get that to you without smoothing it over.",
           )}
         </p>
       </PageHeader>
@@ -93,17 +94,17 @@ export default async function OurStoryPage() {
         </p>
       </section>
 
-      <section className="shell section" aria-labelledby="year">
+      <Part className="shell section" aria-labelledby="year">
         <SectionHead id="year" title={t("یک سال کنار کندوها", "A year at the hives")}>
           <p>{t("اسم هر عسل را از گلی می‌گیریم که زنبورها بیشتر رویش بوده‌اند. برای همین بیشتر شیشه‌های ما چند هفته از یک تابستان‌اند.", "We name a honey after what the bees were mostly working, so most of our jars are a few weeks of one summer.")}</p>
         </SectionHead>
         <Year seasons={toYear(lang, catalog)} />
-      </section>
+      </Part>
 
-      <section aria-labelledby="bees" className="shell section">
+      <Part aria-labelledby="bees" className="shell section">
         <div className="panel grid p-2.5 shadow-floating! lg:grid-cols-2">
           <div className="relative aspect-[1.4] overflow-hidden rounded-md bg-secondary lg:aspect-auto lg:min-h-[32rem]">
-            <Photo src="/images/beekeeper.webp" alt={t("زنبورداری با تور روی صورت که جعبهٔ چوبی کندو را تمیز می‌کند", "A beekeeper in a veil brushing out a wooden hive box")} sizes="(min-width: 1024px) 40rem, 100vw" className="object-[24%_50%]" />
+            <Photo src="/images/beekeeper.webp" alt={t("زنبورداری با تور روی صورت که جعبهٔ چوبی کندو را تمیز می‌کند", "A beekeeper in a veil brushing out a wooden hive box")} sizes="(min-width: 1024px) 40rem, calc(100vw - 3.25rem)" className="object-[24%_50%]" />
           </div>
           <div className="self-center px-2.5 pt-6 pb-3 lg:px-10 lg:py-10">
             <h2 id="bees" className="underlined text-d2" data-reveal>
@@ -124,9 +125,9 @@ export default async function OurStoryPage() {
             </ul>
           </div>
         </div>
-      </section>
+      </Part>
 
-      <section className="shell section" aria-labelledby="standards">
+      <Part className="shell section" aria-labelledby="standards">
         <SectionHead id="standards" title={t("پیش از آنکه برچسب بخورد", "Before it gets a label")} center />
         <ul className="grid gap-2.5 md:grid-cols-2 lg:grid-cols-6 lg:gap-4">
           {standards[lang].map(([name, text], i) => {
@@ -144,9 +145,9 @@ export default async function OurStoryPage() {
             );
           })}
         </ul>
-      </section>
+      </Part>
 
-      <section className="shell section" aria-labelledby="next">
+      <Part className="shell section" aria-labelledby="next">
         <SectionHead id="next" title={t("خودتان بچشید", "Taste the difference yourself")}>
           <p>{t("از یک سر خط شروع کنید و جلو بروید. شاید آنی که بیشتر دوست دارید، همانی نباشد که فکرش را می‌کردید.", "Start at one end of the scale and work along. The one you like best may not be the one you expected.")}</p>
         </SectionHead>
@@ -164,7 +165,7 @@ export default async function OurStoryPage() {
             {t("شیشهٔ عسل در چهار پرده", "See the jar in four scenes")}
           </Link>
         </div>
-      </section>
+      </Part>
     </>
   );
 }

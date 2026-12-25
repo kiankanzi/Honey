@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useId } from "react";
 import { money } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -20,10 +20,10 @@ export function JarMeter({ level, className }: { level: number; className?: stri
       </defs>
       <rect x="3" y="10" width="34" height="37" rx="7" fill="#fff1d0" />
       <g clipPath={`url(#${id})`}>
-        <motion.g initial={false} animate={{ y }} transition={{ duration: 0.7, ease: settle }}>
+        <m.g initial={false} animate={{ y }} transition={{ duration: 0.7, ease: settle }}>
           <rect x="0" y="0" width="40" height="50" fill="#f6a80d" />
           <rect x="0" y="0" width="40" height="2.5" fill="#ffce63" />
-        </motion.g>
+        </m.g>
       </g>
       <rect x="3" y="10" width="34" height="37" rx="7" fill="none" stroke="#2a1a06" strokeOpacity="0.4" />
       <rect x="4" y="2" width="32" height="8" rx="2.5" fill="#c99a6b" />

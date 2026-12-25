@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { ByAddress } from "@/components/store/address";
 import { PageHeader } from "@/components/store/page-header";
 import { ShopBrowser } from "@/components/store/shop-browser";
-import { ShopSkeleton } from "@/components/store/skeletons";
 import { toCard } from "@/lib/card";
 import { getCatalog, getCategories } from "@/lib/data/catalog";
 import { two } from "@/lib/i18n";
@@ -20,24 +19,18 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 }
 
-export default async function ShopPage(props: PageProps<"/[lang]/shop">) {
-  const t = two(await pageLang());
+export default async function ShopPage() {
+  const lang = await pageLang();
+  const t = two(lang);
+  const [catalog, categories] = await Promise.all([getCatalog(lang), getCategories(lang)]);
   return (
     <>
       <PageHeader title={t("فروشگاه", "The shop")} className="md:pb-9">
         <p>{t("همهٔ عسل‌های ما، با شان، گرده و بره‌مومی که از همان کندوها می‌آید.", "Every honey we carry, along with the comb, pollen and propolis that come from the same hives.")}</p>
       </PageHeader>
-      <Suspense fallback={<ShopSkeleton />}>
-        <Results searchParams={props.searchParams} />
-      </Suspense>
+      <ByAddress>
+        <ShopBrowser products={catalog.map(toCard)} categories={categories} />
+      </ByAddress>
     </>
   );
-}
-
-/** Waits for the address so a filtered link arrives already filtered. */
-async function Results({ searchParams }: Pick<PageProps<"/[lang]/shop">, "searchParams">) {
-  await searchParams;
-  const lang = await pageLang();
-  const [catalog, categories] = await Promise.all([getCatalog(lang), getCategories(lang)]);
-  return <ShopBrowser products={catalog.map(toCard)} categories={categories} />;
 }

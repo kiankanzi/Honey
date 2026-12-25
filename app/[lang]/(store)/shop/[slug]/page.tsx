@@ -12,15 +12,15 @@ import { OnTheScale, ProductStage } from "@/components/store/product-stage";
 import { Prose } from "@/components/store/prose";
 import { ReviewForm } from "@/components/store/review-form";
 import { insideOf } from "@/components/store/seasonal-offer";
-import { ProductSkeleton } from "@/components/store/skeletons";
 import { Stars } from "@/components/store/stars";
 import { RecipeCard } from "@/components/store/story-cards";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Part } from "@/components/store/part";
 import { currentUser } from "@/lib/auth";
 import { toCard } from "@/lib/card";
 import { getReviewStatus } from "@/lib/data/account";
 import { getCatalog, getProduct, getRelated, getReviews, getSettings } from "@/lib/data/catalog";
-import { getRecipes } from "@/lib/data/editorial";
+import { getRecipes, recipeCard } from "@/lib/data/editorial";
 import { longDate, money } from "@/lib/format";
 import { cutoutFor, harvestOf, roomFor, roomProps } from "@/lib/honey";
 import { localPath, two, type Lang } from "@/lib/i18n";
@@ -41,15 +41,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/shop/[slug
   return pageMeta(lang, `/shop/${product.slug}`, product.name, product.summary, product.images[0]?.src);
 }
 
-export default function ProductPage(props: PageProps<"/[lang]/shop/[slug]">) {
-  return (
-    <Suspense fallback={<ProductSkeleton />}>
-      <Product params={props.params} />
-    </Suspense>
-  );
-}
-
-async function Product({ params }: Pick<PageProps<"/[lang]/shop/[slug]">, "params">) {
+export default async function ProductPage({ params }: PageProps<"/[lang]/shop/[slug]">) {
   const lang = await pageLang();
   const t = two(lang);
   const product = await getProduct(lang, (await params).slug);
@@ -92,11 +84,11 @@ async function Product({ params }: Pick<PageProps<"/[lang]/shop/[slug]">, "param
 
       <OnTheScale product={card} lighter={neighbour(at - 1)} darker={neighbour(at + 1)} />
 
-      <section aria-labelledby="about" className="shell section">
+      <Part aria-labelledby="about" className="shell section">
         <div className={cn("panel p-2.5", scene && "lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]")}>
           {scene && (
             <figure className="relative aspect-[1.4] overflow-hidden rounded-md bg-secondary lg:order-last lg:aspect-auto lg:min-h-[28rem]">
-              <Photo src={scene.src} alt={scene.alt} sizes="(min-width: 1024px) 42rem, 100vw" className="object-[50%_72%]" />
+              <Photo src={scene.src} alt={scene.alt} sizes="(min-width: 1024px) 42rem, calc(100vw - 3.25rem)" className="object-[50%_72%]" />
               {harvest && product.pfund != null && (
                 <figcaption className="absolute start-3 bottom-3 flex items-center gap-2 rounded-[10px] bg-card px-3.5 py-2 text-[0.9375rem] font-bold shadow-lying">
                   <CalendarDays aria-hidden className="size-4.5 text-brand" strokeWidth={2} />
@@ -126,10 +118,10 @@ async function Product({ params }: Pick<PageProps<"/[lang]/shop/[slug]">, "param
             )}
           </div>
         </div>
-      </section>
+      </Part>
 
       {inside.length > 0 && (
-        <section aria-labelledby="inside" className="shell section pt-0!">
+        <Part aria-labelledby="inside" className="shell section pt-0!">
           <SectionHead id="inside" title={t("توی جعبه چیست؟", "What’s inside")} center>
             {product.contents.length > inside.length && (
               <p>
@@ -153,11 +145,11 @@ async function Product({ params }: Pick<PageProps<"/[lang]/shop/[slug]">, "param
               </li>
             ))}
           </ul>
-        </section>
+        </Part>
       )}
 
       {(goodWith.length > 0 || cookWith.length > 0) && inside.length === 0 && (
-        <section aria-labelledby="good-with" className="shell section pt-0!">
+        <Part aria-labelledby="good-with" className="shell section pt-0!">
           <SectionHead id="good-with" title={goodWith.length ? t("با چه بخوریم", "Good with") : t("با این می‌پزیم", "Recipes that use it")} more={product.pfund != null ? { href: "/find", label: t("برای چیز دیگری می‌خواهید؟", "Match a honey to something else") } : undefined} />
           {goodWith.length > 0 && (
             <ul className="flex flex-wrap gap-2.5">
@@ -173,15 +165,15 @@ async function Product({ params }: Pick<PageProps<"/[lang]/shop/[slug]">, "param
             <ul className={cn("no-scrollbar -mx-4 mt-1 -mb-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-3 md:mx-0 md:grid md:snap-none md:gap-4 md:overflow-visible md:px-0", cookWith.length > 2 ? "md:grid-cols-3" : cookWith.length === 2 && "md:grid-cols-2")}>
               {cookWith.map((r) => (
                 <li key={r.id} className={cn("shrink-0 snap-center md:w-auto", cookWith.length > 1 ? "w-[82%]" : "w-full")}>
-                  <RecipeCard recipe={r} lead={cookWith.length === 1} sizes="(min-width: 768px) 40rem, 90vw" />
+                  <RecipeCard recipe={recipeCard(r)} lead={cookWith.length === 1} sizes="(min-width: 768px) 24rem, 72vw" />
                 </li>
               ))}
             </ul>
           )}
-        </section>
+        </Part>
       )}
 
-      <div className="shell section grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-12 pt-0! lg:grid-cols-2">
+      <div className="later shell section grid grid-cols-[minmax(0,1fr)] items-start gap-x-8 gap-y-12 pt-0! lg:grid-cols-2">
         <section aria-labelledby="details">
           <h2 id="details" className="underlined text-d2">
             {t("خوب است بدانید", "Good to know")}
@@ -277,7 +269,7 @@ async function Product({ params }: Pick<PageProps<"/[lang]/shop/[slug]">, "param
         </section>
       </div>
 
-      <section className="shell section pt-0!" aria-labelledby="related">
+      <Part className="shell section pt-0!" aria-labelledby="related">
         <SectionHead id="related" title={t("کنار این‌ها هم بنشینید", "You might also like")} />
         <ul className="no-scrollbar -mx-4 -my-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-3 md:mx-0 md:grid md:snap-none md:grid-cols-4 md:gap-4 md:overflow-visible md:px-0">
           {related.map((p) => (
@@ -286,7 +278,7 @@ async function Product({ params }: Pick<PageProps<"/[lang]/shop/[slug]">, "param
             </li>
           ))}
         </ul>
-      </section>
+      </Part>
     </>
   );
 }

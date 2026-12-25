@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/store/page-header";
 import { Photo } from "@/components/store/photo";
 import { LivePrice } from "@/components/store/price";
 import { insideOf } from "@/components/store/seasonal-offer";
+import { Part } from "@/components/store/part";
 import { toCard } from "@/lib/card";
 import { getCatalog } from "@/lib/data/catalog";
 import { cutoutFor, roomFor, roomProps } from "@/lib/honey";
@@ -69,7 +70,7 @@ export default async function GiftSetsPage() {
         <GiftBuilder honeys={honeys.map(toCard)} />
       </div>
 
-      <section aria-labelledby="sets" className="shell section">
+      <Part aria-labelledby="sets" className="shell section">
         <SectionHead id="sets" title={t("بسته‌های آماده", "Ready to give")} center />
         <ul className="grid gap-3 lg:grid-cols-3 lg:items-stretch lg:gap-5">
           {sets.map((set, i) => (
@@ -78,9 +79,9 @@ export default async function GiftSetsPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Part>
 
-      <section aria-labelledby="pairs" className="shell section">
+      <Part aria-labelledby="pairs" className="shell section">
         <SectionHead id="pairs" title={t("دوتایی‌ها", "Good pairs")}>
           <p>{t("دو چیزی که کنار هم بهترند، در کوچک‌ترین اندازه.", "Two things that are better together, in their smallest sizes.")}</p>
         </SectionHead>
@@ -95,7 +96,7 @@ export default async function GiftSetsPage() {
                     const cutout = cutoutFor(p.slug);
                     return (
                       <Link key={p.id} href={`/shop/${p.slug}`} {...(cutout && roomProps(roomFor(p)))} className={cn("relative flex aspect-[1.05] items-end justify-center overflow-hidden rounded-md", cutout ? "room pb-[5%]" : "bg-secondary")}>
-                        {cutout ? <Jar src={cutout} alt={p.name} sizes="9rem" className="w-[58%]" /> : <Photo src={p.images[0].src} alt={p.name} sizes="12rem" />}
+                        {cutout ? <Jar src={cutout} alt={p.name} sizes="7rem" className="w-[58%]" /> : <Photo src={p.images[0].src} alt={p.name} sizes="12rem" />}
                       </Link>
                     );
                   })}
@@ -117,7 +118,7 @@ export default async function GiftSetsPage() {
             "Sending it straight to someone? Enter their address at checkout and write your message in the parcel note.",
           )}
         </p>
-      </section>
+      </Part>
     </>
   );
 }
@@ -136,7 +137,7 @@ function Set({ lang, set, catalog, first }: { lang: Lang; set: ProductView; cata
         head={
           <div className="flex items-center gap-4 lg:block">
             <span className="relative block size-20 shrink-0 overflow-hidden rounded-md bg-secondary lg:aspect-[1.4] lg:size-auto">
-              <Photo src={set.images[0].src} alt="" sizes="(min-width: 1024px) 26rem, 6rem" className="object-[50%_68%]" />
+              <Photo src={set.images[0].src} alt="" sizes="(min-width: 1024px) 24rem, 6rem" className="object-[50%_68%]" />
             </span>
             <div className="min-w-0 lg:mt-5">
               <h3 className="text-d4 lg:text-d3">

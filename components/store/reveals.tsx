@@ -5,10 +5,11 @@ import { useEffect } from "react";
 const calm = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 /**
- * Brings [data-reveal] elements to rest as they're scrolled into view, once each. One observer for
- * the whole shop. An element that starts below the fold is held at the first frame of an animation
- * and let go when it arrives, so nothing is written to the page itself. Whatever is on screen when
- * this starts stays put, and without scripts, or with less motion asked for, everything is simply there.
+ * Brings [data-reveal] elements to rest as they're scrolled into view, once each. One pair of
+ * observers for the whole shop. An element that comes near the screen is held at the first frame of an
+ * animation and let go when it arrives, so nothing is written to the page itself, and nothing far
+ * below is touched. Whatever is already on screen stays put, and without scripts, or with less motion
+ * asked for, everything is simply there.
  */
 export function Reveals() {
   useEffect(() => {
@@ -27,8 +28,6 @@ export function Reveals() {
       { rootMargin: "0px 0px -9% 0px" },
     );
     const hold = (el: HTMLElement) => {
-      if (known.has(el)) return;
-      known.add(el);
       const delay = (Number(getComputedStyle(el).getPropertyValue("--i")) || 0) * 70;
       const moves = [
         el.animate({ opacity: [0, 1] }, { duration: 700, delay, easing: calm, fill: "backwards" }),
@@ -39,23 +38,35 @@ export function Reveals() {
       held.set(el, moves);
       seen.observe(el);
     };
-    const watch = (within: ParentNode) => within.querySelectorAll<HTMLElement>("[data-reveal]").forEach(hold);
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          near.unobserve(e.target);
+          // On screen already, or passed by a jump down the page: leave it as it is.
+          if (e.boundingClientRect.top >= innerHeight) hold(e.target as HTMLElement);
+        }
+      },
+      { rootMargin: "0px 0px 70% 0px" },
+    );
+    const watch = (el: Element) => {
+      if (known.has(el)) return;
+      known.add(el);
+      near.observe(el);
+    };
 
-    document.querySelectorAll<HTMLElement>("[data-reveal]").forEach((el) => {
-      const box = el.getBoundingClientRect();
-      if (box.height && box.top < innerHeight) known.add(el);
-    });
-    watch(document);
+    document.querySelectorAll("[data-reveal]").forEach(watch);
     const added = new MutationObserver((changes) => {
       for (const c of changes)
         c.addedNodes.forEach((n) => {
           if (!(n instanceof HTMLElement)) return;
-          if (n.matches("[data-reveal]")) hold(n);
-          watch(n);
+          if (n.matches("[data-reveal]")) watch(n);
+          n.querySelectorAll("[data-reveal]").forEach(watch);
         });
     });
     added.observe(document.body, { childList: true, subtree: true });
     return () => {
+      near.disconnect();
       seen.disconnect();
       added.disconnect();
       held.forEach((moves) => moves.forEach((a) => a.cancel()));

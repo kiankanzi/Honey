@@ -43,7 +43,7 @@ function Best({ honey: { card, goodWith, texture, harvest }, first }: { honey: F
           <div className="flex items-center gap-4 lg:block">
             <div {...roomProps(first ? { wall: "#ffd576", glow: "#fff3d6" } : roomFor(card))} className="room flex size-20 shrink-0 items-end justify-center overflow-hidden rounded-md pb-1.5 lg:aspect-[1.5] lg:size-auto lg:pb-4">
               <Carried slug={card.slug} active={carried}>
-                <Jar src={cutout} alt={card.images[0]?.alt ?? card.name} sizes="(min-width: 1024px) 13rem, 5rem" className="w-14 lg:w-[42%]" />
+                <Jar src={cutout} alt={card.images[0]?.alt ?? card.name} sizes="(min-width: 1024px) 13rem, 3.5rem" className="w-14 lg:w-[42%]" />
               </Carried>
             </div>
             <div className="min-w-0 lg:mt-5">

@@ -9,7 +9,7 @@ import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { dbMode, localFile, openClient, openDb, sampleFile } from "../lib/db/connect";
 import { products, sessions, users } from "../lib/db/schema";
-import { fillPersian, seed } from "../lib/db/seed";
+import { fillPersian, renameSamples, seed } from "../lib/db/seed";
 import { hashPassword } from "../lib/password";
 
 async function main() {
@@ -32,6 +32,7 @@ async function main() {
     console.log("Added the sample catalogue, recipes and journal.");
   }
   await fillPersian(db);
+  await renameSamples(db);
 
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;

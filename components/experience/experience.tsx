@@ -71,7 +71,7 @@ export function Experience({ className }: { className: string }) {
         <Link href="/shop">Shop</Link>
       </nav>
 
-      <section id="hero" className={`${styles.layer} ${styles.hero}`} aria-label="Hiven raw honey">
+      <section id="hero" className={`${styles.layer} ${styles.hero}`} aria-label="Dastranj raw honey">
         <div id="heroFrame" className={styles.frame}>
           <img id="plate" alt="" draggable={false} fetchPriority="high" src={from("hf_20261123_060932_bb1e06e4-8bd5-45a0-b4a4-24854cffb528")} />
           {/* Two copies of one clip, crossfaded into a loop. */}
@@ -79,7 +79,7 @@ export function Experience({ className }: { className: string }) {
           <video id="waterB" muted playsInline preload="none" tabIndex={-1} aria-hidden="true" src={WATER} />
         </div>
         <h1 id="mark" className={styles.mark}>
-          HIVEN
+          DASTRANJ
         </h1>
       </section>
 
@@ -128,7 +128,7 @@ export function Experience({ className }: { className: string }) {
       </section>
 
       {/* story.ts cuts these two out of their pictures and sets the source. */}
-      <img id="jar" className={styles.jar} alt="Jar of Hiven raw honey with a wooden lid" draggable={false} />
+      <img id="jar" className={styles.jar} alt="Jar of Dastranj raw honey with a wooden lid" draggable={false} />
       <img id="hand" className={styles.hand} alt="" draggable={false} />
     </main>
   );

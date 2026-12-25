@@ -30,8 +30,12 @@ function runtimeUrl() {
       return `file:${localFile()}`;
     case "sample": {
       // The deployed bundle is read-only, and SQLite wants to write beside its file.
-      const copy = path.join(os.tmpdir(), "hiven-sample.db");
-      if (!fs.existsSync(copy)) fs.copyFileSync(sampleFile(), copy);
+      // Named after its age, so a copy left by an earlier version isn't picked up again.
+      const copy = path.join(os.tmpdir(), `hiven-sample-${Math.round(fs.statSync(sampleFile()).mtimeMs)}.db`);
+      if (!fs.existsSync(copy)) {
+        fs.copyFileSync(sampleFile(), `${copy}.${process.pid}`);
+        fs.renameSync(`${copy}.${process.pid}`, copy);
+      }
       return `file:${copy}`;
     }
   }

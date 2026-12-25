@@ -1,12 +1,13 @@
 "use client";
 
 import { MessageCircle, Search } from "lucide-react";
-import { useState } from "react";
+import { Activity, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Faq } from "@/lib/faq";
 import { count } from "@/lib/format";
 import { number } from "@/lib/i18n";
 import { fold, hits, wordsOf } from "@/lib/search";
+import { cn } from "@/lib/utils";
 import { FaqList } from "./faq-list";
 import { Go } from "./heading";
 import { Link, useLang, useTwo } from "./lang";
@@ -51,14 +52,16 @@ export function FaqBrowser({ groups }: { groups: { title: string; items: Faq[] }
           </ul>
         </nav>
         <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:gap-10">
-          {found.map((g) => (
-            <section key={g.title} id={anchor(groups, g.title)} aria-labelledby={`${anchor(groups, g.title)}-title`} className="scroll-mt-28">
-              <h2 id={`${anchor(groups, g.title)}-title`} className="mb-3 text-d3">
-                {g.title}
-              </h2>
-              {/* A short list opens by itself. */}
-              <FaqList key={n <= 2 ? "open" : "shut"} items={g.items} open={words.length > 0 && n <= 2} />
-            </section>
+          {found.map((g, i) => (
+            <Activity key={g.title}>
+              <section id={anchor(groups, g.title)} aria-labelledby={`${anchor(groups, g.title)}-title`} className={cn("scroll-mt-28", i > 0 && "later")}>
+                <h2 id={`${anchor(groups, g.title)}-title`} className="mb-3 text-d3">
+                  {g.title}
+                </h2>
+                {/* A short list opens by itself. */}
+                <FaqList key={n <= 2 ? "open" : "shut"} items={g.items} open={words.length > 0 && n <= 2} />
+              </section>
+            </Activity>
           ))}
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 rounded-2xl bg-primary p-5 md:p-7">
             <p className="heading max-w-[28ch] text-d4">{n ? t("جوابتان اینجا نبود؟", "Didn’t find it?") : t(`هنوز چیزی دربارهٔ «${q}» ننوشته‌ایم.`, `Nothing about “${q}” yet.`)}</p>

@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Season } from "@/lib/data/story";
@@ -55,15 +56,15 @@ export function Year({ seasons }: { seasons: Season[] }) {
       <div className="mt-2.5 grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         <div className="relative aspect-[1.5] overflow-hidden rounded-md bg-secondary lg:aspect-auto lg:min-h-[27rem]">
           <AnimatePresence initial={false}>
-            <motion.div key={now.image} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0.999 }} transition={{ duration: 0.7, ease: settle }}>
-              <Photo src={now.image} alt={now.alt} sizes="(min-width: 1024px) 42rem, 100vw" />
-            </motion.div>
+            <m.div key={now.image} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0.999 }} transition={{ duration: 0.7, ease: settle }}>
+              <Photo src={now.image} alt={now.alt} sizes="(min-width: 1024px) 42rem, calc(100vw - 3.25rem)" />
+            </m.div>
           </AnimatePresence>
         </div>
         <div className="flex flex-col px-2.5 pt-5 pb-2.5 lg:px-9 lg:py-8">
           <div aria-live="polite" className="relative my-auto min-h-[15rem] lg:min-h-0">
             <AnimatePresence initial={false} mode="popLayout">
-              <motion.div key={now.title} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.14 } }} transition={{ duration: 0.6, ease: settle }}>
+              <m.div key={now.title} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.14 } }} transition={{ duration: 0.6, ease: settle }}>
                 <p className="font-bold text-brand">{now.when}</p>
                 <h3 className="mt-1 text-d2">{now.title}</h3>
                 <p className="mt-2 max-w-[48ch] text-[1.0625rem] text-pretty text-muted-foreground">{now.text}</p>
@@ -73,7 +74,7 @@ export function Year({ seasons }: { seasons: Season[] }) {
                     <Go />
                   </Link>
                 )}
-              </motion.div>
+              </m.div>
             </AnimatePresence>
           </div>
           <div className="mt-5 flex items-center gap-2">

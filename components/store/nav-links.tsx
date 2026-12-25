@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { JAR, roomFor, roomProps } from "@/lib/honey";
@@ -84,7 +85,7 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
             onPointerLeave={(e) => e.pointerType === "mouse" && shop && later(false)}
           >
             {lit === href && (
-              <motion.span
+              <m.span
                 layoutId="nav-pill"
                 aria-hidden
                 transition={{ duration: 0.45, ease: settle }}
@@ -120,7 +121,7 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
       })}
       <AnimatePresence>
         {open && (
-          <motion.li
+          <m.li
             id={id}
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -131,7 +132,7 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
             className="absolute inset-x-0 top-full pt-2"
           >
             <ShopPanel {...panel} />
-          </motion.li>
+          </m.li>
         )}
       </AnimatePresence>
     </ul>

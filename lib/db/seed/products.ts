@@ -70,7 +70,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Yogurt, dressings, roast vegetables" },
     ],
     images: [
-      img("fa/jar-wildflower", "Jar of HIVEN wildflower honey, clear light amber, with a wooden lid"),
+      img("dastranj/jar-wildflower", "Jar of Dastranj wildflower honey, clear light amber, with a wooden lid"),
       img("meadow", "Poppies standing above a pale summer meadow"),
       img("dipper", "A hand lifting a wooden dipper out of an open jar of honey"),
     ],
@@ -100,7 +100,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Fresh cheese, green tea, fruit" },
     ],
     images: [
-      img("fa/jar-acacia", "Jar of HIVEN acacia honey, pale straw gold, with a wooden lid"),
+      img("dastranj/jar-acacia", "Jar of Dastranj acacia honey, pale straw gold, with a wooden lid"),
       img("acacia-blossom", "White black locust blossom hanging among new leaves"),
     ],
     sizes: [
@@ -128,7 +128,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Toast, goat's cheese, shortbread" },
     ],
     images: [
-      img("fa/jar-lavender", "Jar of HIVEN lavender honey, clear gold, with a wooden lid"),
+      img("dastranj/jar-lavender", "Jar of Dastranj lavender honey, clear gold, with a wooden lid"),
       img("lavender", "Lavender stems in soft evening light"),
     ],
     sizes: [
@@ -156,7 +156,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Aged cheese, lamb, rye bread" },
     ],
     images: [
-      img("fa/jar-chestnut", "Jar of HIVEN chestnut honey, deep reddish amber, with a wooden lid"),
+      img("dastranj/jar-chestnut", "Jar of Dastranj chestnut honey, deep reddish amber, with a wooden lid"),
       img("chestnuts", "Sweet chestnuts in a lined basket beside their burrs and leaves"),
     ],
     sizes: [
@@ -184,7 +184,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Porridge, marinades, blue cheese" },
     ],
     images: [
-      img("fa/jar-forest", "Jar of HIVEN forest honey, almost black with a red glow, with a wooden lid"),
+      img("dastranj/jar-forest", "Jar of Dastranj forest honey, almost black with a red glow, with a wooden lid"),
       img("fir-forest", "Mist lifting off a dark conifer forest"),
     ],
     sizes: [
@@ -213,7 +213,7 @@ export const seedProducts: Product[] = [
       { label: "Good with", value: "Hot water and lemon, glazes, stir-fries" },
     ],
     images: [
-      img("fa/jar-ginger", "Jar of HIVEN honey and ginger blend, warm gold, with a wooden lid"),
+      img("dastranj/jar-ginger", "Jar of Dastranj honey and ginger blend, warm gold, with a wooden lid"),
       img("ginger-lemon", "A bowl of honey with ginger root and sliced lemon on pale wood"),
     ],
     sizes: [{ id: "var-ginger-250", label: "250 g", sku: "HV-GIN-250", priceCents: 1300, stock: 45, position: 1 }],
@@ -295,7 +295,7 @@ export const seedProducts: Product[] = [
       { label: "Allergy advice", value: "Not for anyone allergic to bee products" },
     ],
     images: [
-      img("fa/propolis", "Amber dropper bottle labelled HIVEN propolis extract on pale stone"),
+      img("dastranj/propolis", "Amber dropper bottle labelled Dastranj propolis extract on pale stone"),
       img("propolis-raw", "Rough pieces of raw propolis resin"),
     ],
     sizes: [{ id: "var-propolis-30", label: "30 ml", sku: "HV-PRO-30", priceCents: 1900, stock: 0, position: 1 }],
@@ -319,7 +319,7 @@ export const seedProducts: Product[] = [
     ],
     contents: ["Acacia honey, 250 g", "Wildflower raw honey, 250 g", "Forest honey, 250 g", "A plain card with your note"],
     images: [
-      img("fa/gift-box", "Open forest green gift box holding three jars of HIVEN honey in cream paper"),
+      img("dastranj/gift-box", "Open forest green gift box holding three jars of Dastranj honey in cream paper"),
       img("honey-ribbon", "Honey folding into itself as it pours"),
     ],
     sizes: [{ id: "var-gift-box", label: "3 × 250 g", sku: "HV-GFT-BOX", priceCents: 4900, stock: 24, position: 1 }],
@@ -345,7 +345,7 @@ export const seedProducts: Product[] = [
     ],
     contents: ["Chestnut honey, 250 g", "Forest honey, 250 g", "Honey and ginger blend, 250 g"],
     images: [
-      img("fa/set-winter", "Three HIVEN jars together: chestnut, forest, and honey and ginger"),
+      img("dastranj/set-winter", "Three Dastranj jars together: chestnut, forest, and honey and ginger"),
       img("winter-table", "A jar of honey with mandarin segments and pale flowers on a dark table"),
     ],
     sizes: [{ id: "var-winter", label: "3 × 250 g", sku: "HV-SET-WIN", priceCents: 3900, stock: 19, position: 1 }],
@@ -376,8 +376,8 @@ export const seedProducts: Product[] = [
       "Tasting card",
     ],
     images: [
-      img("fa/set-tasting", "Five HIVEN jars in a line running from pale acacia to dark forest honey"),
-      img("fa/lineup", "Five HIVEN jars side by side, ordered from light to dark"),
+      img("dastranj/set-tasting", "Five Dastranj jars in a line running from pale acacia to dark forest honey"),
+      img("dastranj/lineup", "Five Dastranj jars side by side, ordered from light to dark"),
     ],
     sizes: [{ id: "var-tasting", label: "5 × 60 g", sku: "HV-SET-TAS", priceCents: 3400, stock: 26, position: 1 }],
   },

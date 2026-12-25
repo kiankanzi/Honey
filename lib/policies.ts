@@ -71,7 +71,7 @@ You can cancel any time before the order is packed. [Send us a message](/contact
 const privacy: Both<(s: Settings) => Policy> = {
   fa: (s) => ({
     title: "حریم خصوصی",
-    intro: "هایون چه چیزی از شما نگه می‌دارد، چرا، و چطور می‌توانید پاکش کنید.",
+    intro: "دسترنج چه چیزی از شما نگه می‌دارد، چرا، و چطور می‌توانید پاکش کنید.",
     body: `
 فقط چیزی را می‌گیریم که برای فرستادن عسل و جواب دادن به پیامتان لازم است. تبلیغ نشان نمی‌دهیم، از ابزار آمارگیری و ردیابی استفاده نمی‌کنیم و اطلاعاتتان را نمی‌فروشیم.
 
@@ -104,7 +104,7 @@ const privacy: Both<(s: Settings) => Policy> = {
   }),
   en: (s) => ({
     title: "Privacy policy",
-    intro: "What HIVEN stores about you, why, and how to have it removed.",
+    intro: "What Dastranj stores about you, why, and how to have it removed.",
     body: `
 We collect what we need to send you honey and answer your messages. We don't run ads, we don't use analytics or tracking, and we don't sell your details.
 
@@ -140,7 +140,7 @@ Write to ${s.contactEmail} to see what we hold about you, correct it, have it de
 const terms: Both<Policy> = {
   fa: {
     title: "شرایط فروش",
-    intro: "شرایطی که وقتی از هایون سفارش می‌دهید برقرار است.",
+    intro: "شرایطی که وقتی از دسترنج سفارش می‌دهید برقرار است.",
     body: `
 این شرایط برای هر سفارشی است که از این سایت می‌دهید.
 
@@ -175,7 +175,7 @@ const terms: Both<Policy> = {
   },
   en: {
     title: "Terms of sale",
-    intro: "The terms that apply when you order from HIVEN.",
+    intro: "The terms that apply when you order from Dastranj.",
     body: `
 These terms apply when you order from this site.
 

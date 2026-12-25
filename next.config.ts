@@ -7,11 +7,15 @@ const nextConfig: NextConfig = {
   // The sample database is only written on hosts that have no database configured.
   outputFileTracingIncludes: { "/**": ["./data/sample.db"] },
   images: {
-    formats: ["image/webp"],
+    formats: ["image/avif", "image/webp"],
+    // A changed picture gets a new address, so what's been resized can be kept for a month.
+    minimumCacheTTL: 2_678_400,
     qualities: [75, 85],
     localPatterns: [{ pathname: "/images/**" }, { pathname: "/media/**" }],
   },
   experimental: {
+    // The styles arrive with the page, so the first paint waits for one answer instead of two.
+    inlineCss: true,
     // Admin image uploads are capped at 4 MB in lib/actions/admin-media.ts.
     serverActions: { bodySizeLimit: "5mb" },
   },
@@ -30,6 +34,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: "/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
         source: "/:path*",
         headers: [

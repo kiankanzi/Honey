@@ -3,6 +3,51 @@
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+/* The direction is only ever set on <html>. Tailwind's own versions are written out as a list of forty languages. */
+@custom-variant rtl (&:where(html[dir="rtl"] *));
+@custom-variant ltr (&:where(html[dir="ltr"] *));
+
+/*
+ * One file for each language, cut down to the characters the shop uses, spaces and digits included, so
+ * a page is set once and never again when a second file arrives. How they were made: public/fonts/LICENSE.txt
+ */
+@font-face {
+  font-family: "Vazirmatn";
+  font-weight: 400 850;
+  font-display: swap;
+  src: url("/fonts/vazirmatn-1.woff2") format("woff2");
+}
+/* The same file for the Persian words on an English page. */
+@font-face {
+  font-family: "Vazirmatn Persian";
+  font-weight: 400 850;
+  font-display: swap;
+  src: url("/fonts/vazirmatn-1.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+200B-200F, U+FDFC;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-weight: 400 850;
+  font-display: swap;
+  src: url("/fonts/hanken-grotesk-1.woff2") format("woff2");
+}
+/* What shows until they arrive, stretched to take the same room. */
+@font-face {
+  font-family: "Vazirmatn Fallback";
+  src: local("Arial");
+  ascent-override: 101.87%;
+  descent-override: 53.36%;
+  line-gap-override: 0%;
+  size-adjust: 100.66%;
+}
+@font-face {
+  font-family: "Hanken Grotesk Fallback";
+  src: local("Arial");
+  ascent-override: 99.07%;
+  descent-override: 30.02%;
+  line-gap-override: 0%;
+  size-adjust: 100.94%;
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -62,7 +107,7 @@
 }
 
 :root {
-  --sans: var(--font-vazirmatn), var(--font-hanken), system-ui, sans-serif;
+  --sans: "Vazirmatn", "Vazirmatn Fallback", system-ui, sans-serif;
 
   --background: #fffcf6;
   --foreground: #2a1a06;
@@ -95,7 +140,7 @@
   --comb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='145.492' viewBox='0 0 84 145.492'%3E%3Cpath d='M42 0V24.249M42 24.249L84 48.497V96.995L42 121.243L0 96.995V48.497ZM42 121.243V145.492' fill='none' stroke='%23000'/%3E%3C/svg%3E");
 }
 :root:lang(en) {
-  --sans: var(--font-hanken), var(--font-vazirmatn), system-ui, sans-serif;
+  --sans: "Hanken Grotesk", "Vazirmatn Persian", "Hanken Grotesk Fallback", system-ui, sans-serif;
   --text-d0--line-height: 1.06;
   --text-d1--line-height: 1.12;
   --text-d2--line-height: 1.16;
@@ -247,7 +292,7 @@
     transform-origin: 0 50%;
     transition: transform 900ms var(--ease-settle) 200ms;
   }
-  &:dir(rtl)::after {
+  html[dir="rtl"] &::after {
     background: linear-gradient(to left, var(--primary), transparent);
     transform-origin: 100% 50%;
   }
@@ -288,7 +333,7 @@
   overflow: hidden;
   pointer-events: none;
   background: radial-gradient(46rem 34rem at 0% 8%, rgb(251 180 31 / 0.2), transparent 70%), radial-gradient(40rem 30rem at 100% 78%, rgb(251 180 31 / 0.12), transparent 70%);
-  &:dir(ltr) {
+  html[dir="ltr"] & {
     background: radial-gradient(46rem 34rem at 100% 8%, rgb(251 180 31 / 0.2), transparent 70%), radial-gradient(40rem 30rem at 0% 78%, rgb(251 180 31 / 0.12), transparent 70%);
   }
   &::before {
@@ -330,6 +375,20 @@
   padding-block: clamp(2rem, 1.2rem + 4.4vw, 5rem);
 }
 
+/*
+ * A stretch of the page below the first screen, laid out when it's nearly in view and not before.
+ * That clips what hangs over its edge, so there is room left for shadows. Browsers that can't leave
+ * that room lay everything out at once, as they always did.
+ */
+@utility later {
+  @supports (overflow-clip-margin: 1px) {
+    content-visibility: auto;
+    /* The height assumed until it has been drawn once. */
+    contain-intrinsic-size: none auto var(--later, 40rem);
+    overflow-clip-margin: 5rem;
+  }
+}
+
 /* Quiet link in the accent, for text links that stand alone. */
 @utility textlink {
   color: var(--brand);
@@ -346,7 +405,7 @@
 
 /* Directional icons are drawn for left to right. */
 @utility flip {
-  :dir(rtl) & {
+  html[dir="rtl"] & {
     transform: scaleX(-1);
   }
 }
@@ -530,7 +589,7 @@
 }
 
 /* Long-form text: journal articles, product descriptions, policies. */
-.prose-hiven {
+.prose-page {
   font-size: 1.125rem;
   line-height: 1.7;
   &:lang(fa) {
@@ -630,8 +689,29 @@ html[data-loading] #loader,
 #loader[data-leaving] {
   display: grid;
 }
+/* A page opened with filters in its address waits for them, but never longer than this. */
+html[data-asked] [data-by-address] {
+  animation: by-address 3s step-end !important;
+}
+@keyframes by-address {
+  from {
+    visibility: hidden;
+  }
+}
+
 html[data-loading] {
   overflow: hidden;
+  /*
+   * On a phone, let go one after another by the loading screen, so its own first paint isn't held up by what's behind it.
+   * A held element must not have a background or a border itself, or letting it go counts as a jump.
+   */
+  @media (width < 64rem) {
+    & #main .later,
+    & .held {
+      content-visibility: hidden;
+      contain-intrinsic-size: none auto var(--held, 30rem);
+    }
+  }
   & .rise,
   & .grow {
     animation-play-state: paused;

@@ -8,7 +8,7 @@ import { money } from "@/lib/format";
 import { number } from "@/lib/i18n";
 import { shippingOptions, type Settings } from "@/lib/settings";
 import { CartLines } from "./cart-lines";
-import { Suggestion, type Extra } from "./cart-panel";
+import { Suggestion, type Extra } from "./cart-sheet";
 import { Go } from "./heading";
 import { FreeShipping } from "./jar-meter";
 import { Link, useLang, useTwo } from "./lang";

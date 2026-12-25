@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { ByAddress } from "@/components/store/address";
 import { RecipeBrowser } from "@/components/store/list-filter";
 import { PageHeader } from "@/components/store/page-header";
-import { ShopSkeleton } from "@/components/store/skeletons";
 import { getRecipes } from "@/lib/data/editorial";
 import { two } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
@@ -21,27 +20,21 @@ export async function generateMetadata(): Promise<Metadata> {
   );
 }
 
-export default async function RecipesPage(props: PageProps<"/[lang]/recipes">) {
-  const t = two(await pageLang());
+export default async function RecipesPage() {
+  const lang = await pageLang();
+  const t = two(lang);
+  const recipes = await getRecipes(lang);
   return (
     <>
       <PageHeader title={t("آشپزی با عسل", "What are you cooking?")}>
         <p>{t("هر دستور می‌گوید کدام عسل به آن می‌آید و چرا. بگویید چقدر وقت دارید.", "Each recipe says which honey we’d reach for, and why. Tell us how long you’ve got.")}</p>
       </PageHeader>
-      <Suspense fallback={<ShopSkeleton />}>
-        <Browser searchParams={props.searchParams} />
-      </Suspense>
+      <ByAddress>
+        <RecipeBrowser
+          leadId={leadOf(recipes)?.id}
+          recipes={recipes.map(({ id, slug, title, excerpt, cover, totalMinutes, difficulty, category, categoryName, productSlug, words }) => ({ id, slug, title, excerpt, cover, totalMinutes, difficulty, category, categoryName, productSlug, words }))}
+        />
+      </ByAddress>
     </>
-  );
-}
-
-async function Browser({ searchParams }: Pick<PageProps<"/[lang]/recipes">, "searchParams">) {
-  await searchParams;
-  const recipes = await getRecipes(await pageLang());
-  return (
-    <RecipeBrowser
-      leadId={leadOf(recipes)?.id}
-      recipes={recipes.map(({ id, slug, title, excerpt, cover, totalMinutes, difficulty, category, categoryName, productSlug, words }) => ({ id, slug, title, excerpt, cover, totalMinutes, difficulty, category, categoryName, productSlug, words }))}
-    />
   );
 }

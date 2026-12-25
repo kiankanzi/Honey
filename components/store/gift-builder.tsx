@@ -1,7 +1,8 @@
 "use client";
 
 import { Plus, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { CardProduct } from "@/lib/card";
@@ -67,7 +68,7 @@ export function GiftBuilder({ honeys }: { honeys: CardProduct[] }) {
                   )}
                 >
                   <span {...roomProps(roomFor(h))} className="room relative flex aspect-[1.1] items-end justify-center rounded-[10px] pb-[8%]">
-                    <Jar src={cutoutFor(h.slug)!} sizes="7rem" flies={false} className="w-[58%]" />
+                    <Jar src={cutoutFor(h.slug)!} sizes="(min-width: 768px) 6.25rem, 3.5rem" flies={false} className="w-[58%]" />
                     <span aria-hidden className={cn("absolute end-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-card text-sm font-bold shadow-lying transition-colors duration-300 group-enabled:group-hover:bg-primary", times > 0 && "bg-primary")}>
                       {times > 0 ? number(lang, times) : <Plus className="size-3.5" strokeWidth={2.5} />}
                     </span>
@@ -92,7 +93,7 @@ export function GiftBuilder({ honeys }: { honeys: CardProduct[] }) {
                 </span>
                 <AnimatePresence initial={false}>
                   {honey && (
-                    <motion.div
+                    <m.div
                       key={p.key}
                       className="panel absolute inset-0 flex flex-col p-1.5 shadow-floating!"
                       initial={{ y: -28, opacity: 0 }}
@@ -101,7 +102,7 @@ export function GiftBuilder({ honeys }: { honeys: CardProduct[] }) {
                       transition={{ duration: 0.65, ease: settle }}
                     >
                       <span {...roomProps(roomFor(honey))} className="room flex flex-1 items-end justify-center rounded-md pb-[8%]">
-                        <Jar src={cutoutFor(honey.slug)!} alt={honey.name} sizes="(min-width: 1024px) 10rem, 24vw" className="w-[72%]" />
+                        <Jar src={cutoutFor(honey.slug)!} alt={honey.name} sizes="(min-width: 1024px) 8rem, 17vw" eager className="w-[72%]" />
                       </span>
                       <span className="block truncate px-1 pt-1.5 pb-0.5 text-center text-xs font-bold md:text-sm">{honey.short}</span>
                       <button
@@ -112,7 +113,7 @@ export function GiftBuilder({ honeys }: { honeys: CardProduct[] }) {
                       >
                         <X className="size-4" strokeWidth={2} />
                       </button>
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
               </li>

@@ -23,10 +23,10 @@ export function ColourScale({ lang, products, className }: { lang: Lang; product
               <li key={p.id} data-reveal className="absolute bottom-0 -ms-[6.5%] w-[13%]" style={{ insetInlineStart: `${at[i]}%`, "--i": i } as React.CSSProperties}>
                 <Link href={`/shop/${p.slug}`} aria-label={p.name} className="group block">
                   {cutoutFor(p.slug) ? (
-                    <Jar src={cutoutFor(p.slug)!} sizes="12rem" className="transition-transform duration-700 ease-settle group-hover:-translate-y-1.5" />
+                    <Jar src={cutoutFor(p.slug)!} sizes="(min-width: 1024px) 12rem, 6rem" className="transition-transform duration-700 ease-settle group-hover:-translate-y-1.5" />
                   ) : (
                     <span className="relative block aspect-square overflow-hidden rounded-md">
-                      <Photo src={p.images[0].src} alt="" sizes="12rem" />
+                      <Photo src={p.images[0].src} alt="" sizes="(min-width: 1024px) 12rem, 6rem" />
                     </span>
                   )}
                 </Link>

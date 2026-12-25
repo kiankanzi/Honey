@@ -7,15 +7,18 @@ const host =
     : "http://localhost:3000");
 
 export const site = {
-  /** «هایون» is how the name is written in Persian, here and beside the logo. */
-  name: { fa: "هایون", en: "HIVEN" } satisfies Both,
+  /** The name in each alphabet, here and beside the logo. */
+  name: { fa: "دسترنج", en: "Dastranj" } satisfies Both,
   url: host.replace(/\/$/, ""),
-  title: { fa: "هایون، عسل خام از روشن تا تیره", en: "HIVEN, raw honey from light to dark" } satisfies Both,
+  title: { fa: "دسترنج، عسل خام از روشن تا تیره", en: "Dastranj, raw honey from light to dark" } satisfies Both,
   description: {
     fa: "عسل خام، شانهٔ عسل و فراورده‌های کندو؛ هر عسل با گل و رنگ خودش، از اقاقیای روشن تا عسل تیرهٔ جنگل.",
     en: "Raw honey, honeycomb and hive goods, sold by flower and by colour, from pale acacia to dark forest honey.",
   } satisfies Both,
 };
+
+/** Who built the shop. Credited at the bottom of every page. */
+export const maker = { name: "ravand.dev", href: "https://ravand.dev", by: { fa: "تولید شده توسط", en: "Powered by" } satisfies Both };
 
 /** The most of one size a single order can hold. */
 export const MAX_PER_LINE = 99;

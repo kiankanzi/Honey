@@ -24,6 +24,8 @@ const JAR: Cutout = { x: 214, y: 158, w: 592, h: 680, nw: 1024,
   url: SRC + "hf_20261123_061027_50e61758-34cf-4e20-b115-380d40ae9a87.png&w=1024&q=85" };
 const HAND: Cutout = { x: 0, y: 240, w: 858, h: 262, nw: 1024,
   url: SRC + "hf_20261123_061028_dd300bd1-4172-4809-abac-c1b9e7660381.png&w=1024&q=85" };
+/** What the label in the jar's photo says, and the box it fills there, in the cut-out's own pixels. */
+const NAME = { was: { x: 140, y: 258, w: 316, h: 88 }, says: "DASTRANJ", width: 292 };
 const JAR_R = JAR.h / JAR.w, HAND_R = HAND.h / HAND.w;
 
 function trimAlpha(px: Uint8ClampedArray, w: number, h: number) {
@@ -55,6 +57,34 @@ function trimAlpha(px: Uint8ClampedArray, w: number, h: number) {
 /** Made once, then kept, so coming back to the page doesn't do it again. */
 const made = new Map<string, Promise<string>>();
 
+/**
+ * The photo was taken with the brand's first name on the label. The paper is mended from the blank
+ * strips above and below that word, column by column, and today's name is set in its place.
+ */
+function relabel(g: CanvasRenderingContext2D, font: string) {
+  const { x, y, w, h } = NAME.was, strip = 6;
+  const area = g.getImageData(x, y, w, h), px = area.data;
+  const mean = (x0: number, y0: number, c: number) => {
+    let sum = 0, n = 0;
+    for (let yy = y0; yy < y0 + strip; yy++) for (let xx = Math.max(0, x0 - 5); xx <= Math.min(w - 1, x0 + 5); xx++, n++) sum += px[(yy * w + xx) * 4 + c];
+    return sum / n;
+  };
+  for (let i = 0; i < w; i++) {
+    const top = [0, 1, 2].map(c => mean(i, 0, c)), low = [0, 1, 2].map(c => mean(i, h - strip, c));
+    for (let j = strip; j < h - strip; j++) {
+      const t = (j - strip) / (h - 2 * strip), grain = (((i * 73 + j * 151) ^ (i * j)) % 7 - 3) * .6;
+      for (let c = 0; c < 3; c++) px[(j * w + i) * 4 + c] = top[c] * (1 - t) + low[c] * t + grain;
+    }
+  }
+  g.putImageData(area, x, y);
+  g.fillStyle = "#33200f";
+  g.textAlign = "center";
+  g.font = `600 100px ${font}`;
+  const size = 100 * NAME.width / g.measureText(NAME.says).width;
+  g.font = `600 ${size}px ${font}`;
+  g.fillText(NAME.says, x + w / 2, y + h / 2 + .354 * size);   // .354em is half of Playfair's capitals
+}
+
 function trimmed(o: Cutout) {
   let job = made.get(o.url);
   if (!job) {
@@ -77,6 +107,11 @@ async function cut(o: Cutout) {
   const data = g.getImageData(0, 0, o.w, o.h);
   trimAlpha(data.data, o.w, o.h);
   g.putImageData(data, 0, 0);
+  if (o.url === JAR.url) {
+    const font = getComputedStyle(document.getElementById("mark")!).fontFamily;
+    await document.fonts.load(`600 40px ${font}`, NAME.says).catch(() => {});
+    relabel(g, font);
+  }
   const blob = await new Promise<Blob | null>((ok) => cv.toBlob(ok, "image/webp", 0.92));
   if (!blob) throw new Error("canvas export failed");
   return URL.createObjectURL(blob);

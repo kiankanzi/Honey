@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Activity, Suspense } from "react";
 import { getExtras, getSettings } from "@/lib/data/catalog";
 import { two } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
@@ -25,7 +25,9 @@ export async function StoreFrame({ children }: { children: React.ReactNode }) {
       <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
         {children}
       </main>
-      <Footer />
+      <Activity>
+        <Footer />
+      </Activity>
       <CartPanel freeOver={freeOver} extras={extras} />
       <CartNotice freeOver={freeOver} />
       <Reveals />

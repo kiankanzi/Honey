@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useActionState, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
@@ -16,7 +17,7 @@ import { settle } from "./motion";
 
 /** The topics the server accepts, what helps us answer each one, and which questions (by place in lib/faq.ts) may already answer it. */
 const topics: { value: string; label: Both; hint: Both; answers: number[] }[] = [
-  { value: "An order", label: { fa: "یک سفارش", en: "An order" }, hint: { fa: "شمارهٔ سفارش را بنویسید. با HV شروع می‌شود.", en: "Include your order number. It starts with HV." }, answers: [2, 6, 4] },
+  { value: "An order", label: { fa: "یک سفارش", en: "An order" }, hint: { fa: "شمارهٔ سفارش را بنویسید. با DR شروع می‌شود.", en: "Include your order number. It starts with DR." }, answers: [2, 6, 4] },
   { value: "A product", label: { fa: "یک محصول", en: "A product" }, hint: { fa: "بگویید کدام عسل، و برای چه می‌خواهیدش.", en: "Tell us which honey, and what you’d like to use it for." }, answers: [7, 8, 9] },
   { value: "Wholesale", label: { fa: "خرید عمده", en: "Wholesale" }, hint: { fa: "از مغازه یا آشپزخانه‌تان بگویید، کجاست و تقریباً چقدر لازم دارید.", en: "Tell us about your shop or kitchen, where it is, and roughly how much you’d need." }, answers: [5, 0] },
   { value: "Something else", label: { fa: "چیز دیگر", en: "Something else" }, hint: { fa: "هرچه هست، به زبان خودتان.", en: "Whatever it is, in your own words." }, answers: [3, 0, 10] },
@@ -40,15 +41,15 @@ export function ContactForm({ questions, children }: { questions: Faq[]; childre
           setTopic("");
         }}
       />
-      <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
+      <div className="held grid grid-cols-[minmax(0,1fr)] content-start gap-5 [--held:27rem]">
         <section aria-labelledby="quick">
           <h2 id="quick" className="mb-3 text-d4">
             {t("شاید جوابش همین‌جا باشد", "It might be one of these")}
           </h2>
           <AnimatePresence initial={false} mode="wait">
-            <motion.div key={topic} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.45, ease: settle }}>
+            <m.div key={topic} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.45, ease: settle }}>
               <FaqList items={answers} />
-            </motion.div>
+            </m.div>
           </AnimatePresence>
           <Link href="/faq" className="textlink mt-3 inline-block py-1">
             {t("همهٔ پرسش‌ها", "All questions and answers")}
@@ -67,13 +68,13 @@ function Form({ topic, hint, onTopic, onAgain }: { topic: string; hint?: Both; o
   const sheet = "panel p-4 shadow-floating! sm:p-7 md:p-9";
   if (state.ok)
     return (
-      <motion.div role="status" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: settle }} className={cn(sheet, "on-honey self-start border-transparent! bg-primary!")}>
+      <m.div role="status" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: settle }} className={cn(sheet, "on-honey self-start border-transparent! bg-primary!")}>
         <h2 className="text-d2">{t("پیامتان رسید", "Your message is with us")}</h2>
         <p className="mt-2 max-w-[48ch] text-[1.0625rem]">{t("جواب را به ایمیلی که نوشتید می‌فرستیم.", "We’ll reply by email to the address you gave.")}</p>
         <Button size="lg" variant="outline" className="mt-6" onClick={onAgain}>
           {t("نوشتن یک پیام دیگر", "Write another message")}
         </Button>
-      </motion.div>
+      </m.div>
     );
   return (
     <form action={action} onSubmit={submitWith(action)} noValidate className={cn(sheet, "relative grid grid-cols-[minmax(0,1fr)] content-start gap-4 sm:grid-cols-2 md:gap-5")}>

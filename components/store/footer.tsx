@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { getSettings } from "@/lib/data/catalog";
 import { two } from "@/lib/i18n";
 import { pageLang } from "@/lib/lang";
-import { footerNav, smallPrint } from "@/lib/site";
+import { footerNav, maker, smallPrint } from "@/lib/site";
 import { LangSwitch, Link } from "./lang";
 import { Logo } from "./logo";
 import { NewsBanner, NewsBannerHere } from "./news-banner";
@@ -25,7 +25,8 @@ export async function Footer() {
         <NewsBannerHere />
       </Suspense>
 
-      <div className="border-t bg-card">
+      {/* The heights are close to the real ones, so the End key lands at the end. */}
+      <div className="later border-t bg-card [--later:63rem] sm:[--later:52rem] lg:[--later:35rem]">
         <div className="shell grid gap-x-16 gap-y-10 py-12 md:py-16 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
           <div>
             <Logo lang={lang} className="text-2xl" />
@@ -86,6 +87,12 @@ export async function Footer() {
               <p className="max-w-[60ch]">{t("این فروشگاه هنوز باز نشده. محصولات، قیمت‌ها و نوشته‌ها نمونه‌اند.", "This shop hasn’t opened yet. The products, prices and stories are samples.")}</p>
             )}
           </div>
+          <p className="border-t py-4 text-center text-sm text-muted-foreground">
+            {maker.by[lang]}{" "}
+            <a href={maker.href} target="_blank" rel="noopener" dir="ltr" className="inline-block py-1.5 font-bold text-brand underline decoration-edge underline-offset-4 transition-colors duration-300 hover:decoration-current">
+              {maker.name}
+            </a>
+          </p>
         </div>
       </div>
     </footer>

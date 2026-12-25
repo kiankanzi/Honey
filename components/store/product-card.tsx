@@ -1,7 +1,7 @@
 "use client";
 
 import { Eye, Plus } from "lucide-react";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { CardProduct } from "@/lib/card";
 import { cutoutFor, roomFor, roomProps } from "@/lib/honey";
 import { cn } from "@/lib/utils";
@@ -11,9 +11,11 @@ import { useLang, useTwo } from "./lang";
 import { Photo } from "./photo";
 import { LivePrice } from "./price";
 import { firstSize, SizeWords } from "./purchase";
-import { QuickView } from "./quick-view";
 import { Stars } from "./stars";
 import { WishlistButton } from "./wishlist-button";
+
+const loadQuickView = () => import("./quick-view");
+const QuickView = lazy(loadQuickView);
 
 /** The list these cards stand in. */
 export const productGrid = "grid gap-2.5 min-[360px]:grid-cols-2 md:gap-4 lg:grid-cols-3";
@@ -52,7 +54,7 @@ export function ProductCard({
         <div {...roomProps(roomFor(product))} className="room relative aspect-square overflow-hidden rounded-md md:aspect-[1.12]">
           {cutout ? (
             <Carried slug={product.slug} active={carried}>
-              <Jar src={cutout} alt={first?.alt ?? product.name} sizes={sizes} eager={priority} className={cn("absolute! inset-x-0 bottom-[10%] mx-auto w-[62%] md:w-[54%]", !product.inStock && "opacity-60")} />
+              <Jar src={cutout} alt={first?.alt ?? product.name} sizes="(min-width: 768px) 11rem, 28vw" eager={priority} className={cn("absolute! inset-x-0 bottom-[10%] mx-auto w-[62%] md:w-[54%]", !product.inStock && "opacity-60")} />
             </Carried>
           ) : (
             <Carried slug={product.slug} active={carried}>
@@ -66,6 +68,8 @@ export function ProductCard({
         <button
           type="button"
           aria-label={t(`نگاه سریع به ${product.name}`, `Quick view of ${product.name}`)}
+          onPointerEnter={loadQuickView}
+          onFocus={loadQuickView}
           onClick={() => setQuick(true)}
           className={cn(round, "end-2 top-14 grid place-items-center transition-[opacity,background-color] duration-300 focus-visible:opacity-100 max-md:hidden [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100")}
         >
@@ -90,7 +94,11 @@ export function ProductCard({
         </div>
       </div>
 
-      {quick && <QuickView product={product} open={quick} onOpenChange={setQuick} />}
+      {quick && (
+        <Suspense>
+          <QuickView product={product} open={quick} onOpenChange={setQuick} />
+        </Suspense>
+      )}
     </article>
   );
 }

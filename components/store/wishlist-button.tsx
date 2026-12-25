@@ -1,11 +1,11 @@
 "use client";
 
 import { Heart } from "lucide-react";
-import { motion } from "motion/react";
-import { toast } from "sonner";
+import * as m from "motion/react-m";
 import { Button } from "@/components/ui/button";
 import { useWishlist, wishlist } from "@/lib/wishlist";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/toast";
 import { useTwo } from "./lang";
 import { settle } from "./motion";
 
@@ -37,14 +37,14 @@ export function WishlistButton({
         });
       }}
     >
-      <motion.span
+      <m.span
         key={saved ? "saved" : "not"}
         initial={saved ? { opacity: 0, scale: 0.8 } : false}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.35, ease: settle }}
       >
         <Heart className={cn(saved && "fill-primary")} strokeWidth={1.75} />
-      </motion.span>
+      </m.span>
       {withLabel && (saved ? t("پسندیده شد", "Saved") : t("پسندیدن", "Save"))}
     </Button>
   );

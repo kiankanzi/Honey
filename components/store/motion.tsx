@@ -1,7 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { motion, MotionConfig } from "motion/react";
+import { LazyMotion, MotionConfig } from "motion/react";
+import * as m from "motion/react-m";
+import { rolling } from "./price";
 
 /** The site's one curve, shared with --ease-settle in globals.css. */
 export const settle = [0.16, 1, 0.3, 1] as const;
@@ -16,12 +18,20 @@ const watch = (changed: () => void) => {
 /** Whether this device asks for less motion. The server can't know, so it's asked again once the page is live. */
 export const useStill = () => useSyncExternalStore(watch, () => matchMedia(query).matches, () => false);
 
+/**
+ * The part of the animation library that moves things. The page can be read and used without it, so it
+ * comes beside the page and not in front of it. The loading screen waits for it.
+ */
+export const moves = () => Promise.all([import("./moves"), rolling()]).then(([x]) => x.default);
+
 /** Anyone who has asked their device for less motion gets changes without the movement. */
 export function Motion({ children }: { children: React.ReactNode }) {
   return (
-    <MotionConfig reducedMotion="user" transition={{ duration: 0.35, ease: settle }}>
-      {children}
-    </MotionConfig>
+    <LazyMotion features={moves} strict>
+      <MotionConfig reducedMotion="user" transition={{ duration: 0.35, ease: settle }}>
+        {children}
+      </MotionConfig>
+    </LazyMotion>
   );
 }
 
@@ -29,7 +39,7 @@ export function Motion({ children }: { children: React.ReactNode }) {
 export function Fold({ open, children, className }: { open: boolean; children: React.ReactNode; className?: string }) {
   const still = useStill();
   return (
-    <motion.div
+    <m.div
       initial={false}
       animate={open ? { height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } } : { height: 0, opacity: 0, overflow: "hidden" }}
       transition={{ duration: still ? 0 : 0.36, ease: settle }}
@@ -37,6 +47,6 @@ export function Fold({ open, children, className }: { open: boolean; children: R
       className={className}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

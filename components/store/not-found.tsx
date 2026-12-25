@@ -11,7 +11,7 @@ export async function NotFound() {
     <div className="shell py-6 md:py-12">
       <div className="panel mx-auto grid max-w-5xl p-2.5 shadow-floating! lg:grid-cols-2">
         <div className="relative aspect-[1.7] overflow-hidden rounded-md bg-secondary lg:order-last lg:aspect-auto lg:min-h-[28rem]">
-          <Photo src="/images/bee-flower.webp" alt={t("زنبوری روی گلی زرد", "A bumblebee on a yellow flower")} loading="eager" sizes="(min-width: 1024px) 30rem, 100vw" />
+          <Photo src="/images/bee-flower.webp" alt={t("زنبوری روی گلی زرد", "A bumblebee on a yellow flower")} loading="eager" sizes="(min-width: 1024px) 30rem, calc(100vw - 3.25rem)" />
         </div>
         <div className="self-center px-3 pt-6 pb-4 sm:px-8 lg:px-10 lg:py-10">
           <h1 className="rise underlined text-d2">{t("این صفحه کوچ کرده", "This page has swarmed")}</h1>

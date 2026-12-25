@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useRef } from "react";
 import { number } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -46,7 +46,7 @@ export function Pills({
               onClick={() => onChange(c.value)}
               className={cn("relative h-11 shrink-0 rounded-[10px] px-4 text-[0.9375rem] font-semibold transition-colors duration-300", !on && "hover:bg-muted")}
             >
-              {on && <motion.span layoutId={id} aria-hidden transition={{ duration: 0.5, ease: settle }} className="absolute inset-0 rounded-[10px] bg-primary" />}
+              {on && <m.span layoutId={id} aria-hidden transition={{ duration: 0.5, ease: settle }} className="absolute inset-0 rounded-[10px] bg-primary" />}
               <span className="relative">
                 {c.label}
                 {c.count != null && <span className={cn("ms-1.5 text-sm font-medium tabular-nums", on ? "opacity-75" : "text-muted-foreground")}>{number(lang, c.count)}</span>}

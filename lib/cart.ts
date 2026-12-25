@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { Both } from "./i18n";
+import { shared } from "./shared";
 import { MAX_PER_LINE } from "./site";
 
 export type CartLine = {
@@ -38,11 +39,14 @@ const isLine = (l: unknown): l is CartLine => {
   );
 };
 
+/** The jars got new labels, and their photographs a new address, while people had carts open. */
+const moved = (image?: string) => image?.replace(/^\/images\/fa\/(?=(jar|set)-|lineup|gift-box|propolis)/, "/images/dastranj/") ?? "";
+
 function read(): CartLine[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     const valid: CartLine[] = Array.isArray(parsed)
-      ? parsed.filter(isLine).map((l) => ({ ...l, qty: Math.min(l.qty, MAX_PER_LINE) }))
+      ? parsed.filter(isLine).map((l) => ({ ...l, image: moved(l.image), qty: Math.min(l.qty, MAX_PER_LINE) }))
       : [];
     return valid.length ? valid : empty;
   } catch {
@@ -116,27 +120,6 @@ export const cart = {
 
 export const subtotalOf = (items: CartLine[]) =>
   items.reduce((sum, l) => sum + l.price * l.qty, 0);
-
-/** A value outside React that any component can set and read. */
-function shared<T>(first: T) {
-  let value = first;
-  const watching = new Set<() => void>();
-  return {
-    set(next: T) {
-      value = next;
-      watching.forEach((l) => l());
-    },
-    use: () =>
-      useSyncExternalStore(
-        (l) => {
-          watching.add(l);
-          return () => watching.delete(l);
-        },
-        () => value,
-        () => first,
-      ),
-  };
-}
 
 /** Whether the cart panel is open. It can be opened from anywhere. */
 export const cartPanel = shared(false);

@@ -1,8 +1,9 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { Check, SlidersHorizontal, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
+import { Activity } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -14,6 +15,7 @@ import { localPath, number, type Lang } from "@/lib/i18n";
 import { applyFilters, colours, filterKeys, prices, sorts, without, type FilterKey } from "@/lib/shop-filters";
 import type { CategoryView } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useAddress } from "./address";
 import { FinderTile } from "./finder";
 import { useLang, useTwo } from "./lang";
 import { LiveSearch } from "./live-search";
@@ -25,7 +27,7 @@ import { ProductCard, productGrid } from "./product-card";
 /** The address bar holds the filters, so a view can be shared, bookmarked and gone back to. */
 function useFilters() {
   const lang = useLang();
-  const params = useSearchParams();
+  const params = useAddress();
   const set = (changes: Partial<Record<FilterKey | "sort", string | null>>, mode: "push" | "replace" = "push") => {
     // From the address itself: two quick changes can both come before the next render.
     const next = new URLSearchParams(window.location.search);
@@ -82,7 +84,7 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
                 onClick={() => set({ category: c.slug || null })}
                 className={cn("relative flex h-10 items-center justify-between rounded-[10px] px-3 text-start text-[0.9375rem] transition-colors duration-300", on ? "font-bold" : "hover:bg-muted")}
               >
-                {on && <motion.span layoutId="shop-side" aria-hidden transition={{ duration: 0.5, ease: settle }} className="absolute inset-0 rounded-[10px] bg-secondary" />}
+                {on && <m.span layoutId="shop-side" aria-hidden transition={{ duration: 0.5, ease: settle }} className="absolute inset-0 rounded-[10px] bg-secondary" />}
                 <span className="relative">{c.name}</span>
                 <span className="relative text-sm text-muted-foreground tabular-nums">{number(lang, c.count)}</span>
               </button>
@@ -144,7 +146,7 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
           </p>
           <AnimatePresence initial={false} mode="popLayout">
             {active.map((key) => (
-              <motion.button
+              <m.button
                 layout
                 key={key}
                 type="button"
@@ -158,7 +160,7 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
                 <span className="sr-only">{t("برداشتن فیلتر", "Remove filter")}</span>
                 {chipLabel(lang, key, params.get(key)!, categories)}
                 <X className="size-4" strokeWidth={2} aria-hidden />
-              </motion.button>
+              </m.button>
             ))}
           </AnimatePresence>
           {active.length > 1 && (
@@ -186,21 +188,24 @@ export function ShopBrowser({ products, categories }: { products: CardProduct[];
               {/* A flat list: the exit animation measures each child, and a fragment has no size. */}
               {shown.flatMap((p, i) => [
                 whole && i === 6 && (
-                  <motion.li key="finder" layout="position" transition={move} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="col-span-full">
+                  <m.li key="finder" layout="position" transition={move} exit={{ opacity: 0, transition: { duration: 0.15 } }} className="held col-span-full [--held:17rem]">
                     <FinderTile jars={jars} />
-                  </motion.li>
+                  </m.li>
                 ),
-                <motion.li
+                <m.li
                   key={p.id}
                   layout="position"
                   transition={move}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, transition: { duration: 0.18 } }}
-                  className="grid"
+                  className={cn("grid [--held:26rem]", i > 1 && "held")}
                 >
-                  <ProductCard product={p} headingLevel="h2" priority={i < 3} sizes="(min-width: 1024px) 20rem, 50vw" />
-                </motion.li>,
+                  {/* Each card comes alive in a turn of its own. */}
+                  <Activity>
+                    <ProductCard product={p} headingLevel="h2" priority={i < 2} sizes="(min-width: 1024px) 20rem, 50vw" />
+                  </Activity>
+                </m.li>,
               ])}
             </AnimatePresence>
           </ul>

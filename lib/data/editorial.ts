@@ -74,3 +74,7 @@ async function readRecipes(lang: Lang, phase: string) {
   }));
 }
 export type RecipeView = Awaited<ReturnType<typeof getRecipes>>[number];
+
+/** What a card shows. Whole recipes and stories are long, and a page would carry them along unseen. */
+export const recipeCard = ({ id, slug, title, excerpt, cover, totalMinutes, difficulty, productSlug, category, categoryName }: RecipeView) => ({ id, slug, title, excerpt, cover, totalMinutes, difficulty, productSlug, category, categoryName });
+export const articleCard = ({ id, slug, title, excerpt, cover, readingMinutes, publishedAt, category, categoryName }: ArticleView) => ({ id, slug, title, excerpt, cover, readingMinutes, publishedAt, category, categoryName });
