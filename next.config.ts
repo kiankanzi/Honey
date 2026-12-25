@@ -25,10 +25,13 @@ const nextConfig: NextConfig = {
   async rewrites() {
     // Persian lives at the plain addresses: /shop is app/[lang]/shop with "fa" in it.
     const persian = { source: "/:path((?!(?:fa|en|_next|experience|images|media)(?:/|$)|.*\\.).*)", destination: "/fa/:path" };
-    // Both places are for Vercel. A click asks for the page's data, and from the files step on that is
-    // /shop.rsc, which this rule takes for a file: the link then opened the wrong page. Forms and the
+    // /favicon.ico or /index.html, when there's no such file: without this the name counts as a language,
+    // and the answer is the whole front page.
+    const noSuchFile = { source: "/:file([^/]+\\.[^/]+)", destination: "/fa/:file" };
+    // The Persian rule is in both places for Vercel. A click asks for the page's data, and from the files step on that is
+    // /shop.rsc, which it takes for a file: the link then opened the wrong page. Forms and the
     // cart (server actions) skip the first step there, so they need the second.
-    return { beforeFiles: [persian], afterFiles: [persian] };
+    return { beforeFiles: [persian], afterFiles: [persian, noSuchFile] };
   },
   async redirects() {
     return [

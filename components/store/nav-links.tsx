@@ -62,6 +62,12 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
     timer.current = setTimeout(() => setOpen(next), next ? 120 : 220);
   };
 
+  // Links may lead to the page that's already open, so closing can't wait for the address to change.
+  const shut = () => {
+    clearTimeout(timer.current);
+    setOpen(false);
+  };
+
   return (
     <ul
       ref={root}
@@ -99,6 +105,7 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
             <span className="relative flex items-center">
               <Link
                 href={href}
+                onClick={shut}
                 aria-current={active === href ? "page" : undefined}
                 className={cn("block py-2 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-300", active === href && "text-brand", shop ? "ps-3.5 pe-0.5" : "px-3 xl:px-3.5")}
               >
@@ -133,6 +140,12 @@ function List({ panel, current }: { panel: ShopPanelData; current: string }) {
             transition={{ duration: 0.45, ease: settle }}
             onPointerEnter={(e) => e.pointerType === "mouse" && later(true)}
             onPointerLeave={(e) => e.pointerType === "mouse" && later(false)}
+            onClick={(e) => {
+              if (!(e.target as Element).closest("a")) return;
+              // The panel goes from under the pointer, which then never leaves it.
+              wanted.current = false;
+              shut();
+            }}
             className="absolute inset-x-0 top-full pt-2"
           >
             <ShopPanel {...panel} />

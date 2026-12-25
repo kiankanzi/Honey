@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import SwipeRow from "@/components/reactbits/SwipeRow";
-import { cart, cartPanel, type CartLine } from "@/lib/cart";
+import { cart, type CartLine } from "@/lib/cart";
 import { MAX_PER_LINE } from "@/lib/site";
 import { toast } from "@/lib/toast";
 import { Link, useLang, useTwo } from "./lang";
@@ -44,7 +44,6 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
               <div className="flex h-full w-full gap-4 py-4">
                 <Link
                   href={`/shop/${l.slug}`}
-                  onClick={() => cartPanel.set(false)}
                   tabIndex={-1}
                   aria-hidden
                   className="relative size-[102px] shrink-0 overflow-hidden rounded-lg bg-secondary"
@@ -54,7 +53,7 @@ export function CartLines({ lines, surface = "var(--popover)" }: { lines: CartLi
                 <div className="flex min-w-0 flex-1 flex-col text-base">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <Link href={`/shop/${l.slug}`} onClick={() => cartPanel.set(false)} className="line-clamp-1 font-bold underline-offset-4 hover:underline">
+                      <Link href={`/shop/${l.slug}`} className="line-clamp-1 font-bold underline-offset-4 hover:underline">
                         {l.name[lang]}
                       </Link>
                       <p className="text-sm text-muted-foreground">{l.label[lang]}</p>

@@ -80,6 +80,8 @@ export default function CartSheet({ freeOver, extras }: { freeOver: number; extr
       <SheetContent
         side={lang === "fa" ? "left" : "right"}
         aria-describedby={undefined}
+        // A link may lead to the page that's already open, and then nothing else would close it.
+        onClick={(e) => (e.target as Element).closest("a") && cartPanel.set(false)}
         className="gap-0 p-0 data-[side=left]:w-[min(29rem,100vw)] data-[side=left]:sm:max-w-none data-[side=right]:w-[min(29rem,100vw)] data-[side=right]:sm:max-w-none sm:data-[side=left]:inset-y-3 sm:data-[side=left]:left-3 sm:data-[side=left]:h-auto sm:data-[side=right]:inset-y-3 sm:data-[side=right]:right-3 sm:data-[side=right]:h-auto sm:rounded-2xl sm:border! sm:border-border"
       >
         <SheetHeader className="h-18 justify-center px-6">
